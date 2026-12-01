@@ -2,12 +2,12 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Active-brightgreen)](https://dastanramazan.github.io/STEM-Bridge-AI/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.21.0-cyan)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.21.1-cyan)](CHANGELOG.md)
 [![Open Source](https://img.shields.io/badge/Open%20Source-Free%20for%20Schools-orange)](LICENSE)
 
 > **A free, open-source AI tool designed to give K–12 students feedback on science writing, code, and handwritten work. Built for schools with limited resources: students need only a web browser, and a school needs only a Google account to run its own copy.**
 
-**Status (v0.21.0):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
+**Status (v0.21.1):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
 
 ---
 
@@ -46,7 +46,7 @@ Gives feedback on student scientific writing calibrated to grade level and assig
 | **Assignment types** | Lab Report, Research Essay, Hypothesis, Data Analysis, Scientific Explanation, Engineering Notebook Entry (robotics) |
 | **Grade levels** | K–1, 2, 3–5, 6–8, 9–10, 11–12 |
 | **Input options** | Type, or speak ("Speak Instead of Type") for Kindergarten–1st Grade |
-| **Output** | Overall score, strengths, improvements, specific next steps — with Read Aloud, progress-since-last-attempt comparison, and **Save as Word** |
+| **Output** | Overall score, strengths, improvements, specific next steps — with Read Aloud, progress-since-last-attempt comparison, **Save as Word**, and **Print or save as PDF** |
 | **Standards** | Rubric informed by the Next Generation Science Standards (NGSS) practices; not yet validated |
 
 ### 💻 Coding Helper — CS Coding Tutor

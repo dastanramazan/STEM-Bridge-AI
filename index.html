@@ -435,6 +435,22 @@
       .print-privacy,.print-privacy .dash-modal,.print-privacy .dash-head{background:#fff;color:#000;}
       .print-privacy .dash-head{border-bottom:2px solid #000;}
     }
+    .print-brand{font-weight:800;}
+    @media print{
+      /* The gradient on "Bridge" is clipped text, which printing drops; use a plain colour instead. */
+      .logo-name .cyan{background:none !important;-webkit-text-fill-color:#0e7490;color:#0e7490 !important;}
+      .stars,.skill .stars,.sec-label,.lvl,.verify,.ai-note,.next{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+      /* Print or save as PDF on a result: only the feedback, no form, buttons or page chrome. */
+      .print-result > *:not(main){display:none !important;}
+      .print-result main > *:not(#workspace){display:none !important;}
+      .print-result #workspace{display:block !important;}
+      .print-result #workspace > *:not(#output-panel){display:none !important;}
+      .print-result #output-panel{border:0;box-shadow:none;background:#fff;margin:0;padding:0;}
+      .print-result #output-panel .panel-head,.print-result #output-panel .res-save,.print-result #output-panel .res-tools,
+      .print-result #output-panel .sample-btn,.print-result #output-panel .err-fix{display:none !important;}
+      .print-result .print-brand{display:block !important;font-size:1.1rem;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #000;color:#000;}
+      .print-result .verify,.print-result .skill,.print-result .next,.print-result .ai-note{break-inside:avoid;}
+    }
     .reg-card{margin-top:12px;border:2px solid var(--border2);border-radius:14px;background:var(--surf);padding:12px 14px;}
     .reg-card h3{font-size:1rem;margin:0 0 4px;}
     .reg-card fieldset{border:0;margin:10px 0 0;padding:0;min-width:0;}
@@ -823,6 +839,7 @@
         </select>
       </label>
     </div>
+    <div class="print-brand" id="printBrand" hidden></div>
     <div class="out-body" id="output-body">
       <div class="empty-state">
         <div class="empty-icon">🌟</div>
@@ -837,7 +854,7 @@
 
 <!-- ═══════════════════════════════ FOOTER ══ -->
 <footer class="mission">
-  <span>Free and open source · MIT License · v0.21.0</span>
+  <span>Free and open source · MIT License · v0.21.1</span>
   <button type="button" onclick="openAbout()">About</button>
   <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();openPrivacy()">Privacy</a>
   <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -1006,7 +1023,7 @@
       <p><b>Why we built it:</b> every student benefits from quick, personalized feedback, but it is hard for one teacher to give it to everyone. This tool is designed to help teachers offer it, especially in schools with limited resources.</p>
       <p><button type="button" class="apikey-btn" onclick="openFeedback()">💬 Rate this tool (about a minute)</button></p>
       <p>For teachers: <a href="lesson.html" target="_blank" rel="noopener noreferrer">try it in one 45-minute class period</a>.</p>
-      <p>Version 0.21.0 · MIT License · <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">Source code</a> · <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();closeAbout();openPrivacy()">Privacy at a glance</a></p>
+      <p>Version 0.21.1 · MIT License · <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">Source code</a> · <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();closeAbout();openPrivacy()">Privacy at a glance</a></p>
     </div>
   </div>
 </div>
@@ -1264,6 +1281,20 @@
   function printPrivacy() {
     document.body.classList.add('print-privacy');
     const done = () => { document.body.classList.remove('print-privacy'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+    setTimeout(done, 1500); // in case the browser never reports afterprint
+  }
+
+  // Prints only the feedback on screen (a print style hides the form, buttons and the rest of the page while this runs).
+  function printResult() {
+    const brand = document.getElementById('printBrand');
+    const name = getStudentName();
+    const date = new Date().toLocaleDateString(resultLang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    brand.textContent = tx('My feedback from STEM Bridge AI') + (name ? ' · ' + name : '') + ' · ' + date;
+    brand.hidden = false;
+    document.body.classList.add('print-result');
+    const done = () => { document.body.classList.remove('print-result'); brand.hidden = true; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     window.print();
     setTimeout(done, 1500); // in case the browser never reports afterprint
@@ -1908,7 +1939,7 @@
      script (DEFAULT_LOG_ENDPOINT), never to a school's script, and never
      include student information.
   ════════════════════════════════════════ */
-  const APP_VERSION = '0.21.0';
+  const APP_VERSION = '0.21.1';
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
   const FEEDBACK_INTENT = [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']];
@@ -3291,6 +3322,31 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     feedbackLang = v === 'es' ? 'es' : 'en';
     safeSet('local', FEEDBACK_LANG_STORAGE, feedbackLang === 'es' ? 'es' : '');
   }
+  /* ── Fixed words on a result (section names, level names, the "check this yourself" box, the Word file).
+     They follow the language the feedback was asked for, set when the result is drawn, so a Spanish result
+     does not mix Spanish text with English labels. Buttons and menus stay in English. ── */
+  let resultLang = 'en';
+  const ES_UI = {
+    'Your next step': 'Tu próximo paso', "How you're doing": 'Cómo vas', "What's working": 'Lo que va bien',
+    'Try this next': 'Para probar ahora', 'More ideas': 'Más ideas', 'Things to look at': 'Cosas para revisar',
+    "Here's what's going on": 'Lo que está pasando', 'How your code is doing': 'Cómo va tu código',
+    'Check this yourself': 'Compruébalo tú', 'Compare this feedback with your textbook, your notes, or ask your teacher.': 'Compara esta retroalimentación con tu libro de texto, tus apuntes, o pregunta a tu maestro o maestra.',
+    'AI can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.': 'La IA puede cometer errores. Comprueba los datos con tu libro de texto o con tu maestro o maestra, y usa esta retroalimentación para mejorar tu propio trabajo.',
+    'Awesome': 'Excelente', 'Strong': 'Fuerte', 'Growing': 'Creciendo', 'Getting started': 'Empezando', 'Keep going': 'Sigue adelante',
+    'Scientific accuracy': 'Exactitud científica', 'Using evidence': 'Uso de evidencia', 'Clear writing': 'Escritura clara', 'Organization': 'Organización', 'Explaining why': 'Explicar por qué',
+    'Telling what happened': 'Contar lo que pasó', 'Using a science word': 'Usar una palabra científica', 'Saying the goal': 'Decir la meta', 'Comparing ideas': 'Comparar ideas',
+    'Explaining your choice': 'Explicar tu elección', 'Testing and results': 'Pruebas y resultados', 'Planning what to change': 'Planear qué cambiar',
+    'Code quality': 'Calidad del código', 'Working correctly': 'Funciona bien', 'Fits your grade level': 'Va con tu grado',
+    'My feedback from STEM Bridge AI': 'Mi retroalimentación de STEM Bridge AI', 'Name': 'Nombre', 'Date': 'Fecha', 'Tool': 'Herramienta', 'Assignment': 'Tarea', 'Grade': 'Grado', 'Language': 'Lenguaje', 'Help': 'Ayuda',
+    'My next step': 'Mi próximo paso', "How I'm doing": 'Cómo voy', 'My writing': 'Mi escritura', 'My code': 'Mi código', 'What the AI read from my page': 'Lo que la IA leyó en mi página',
+    'I checked this in: ☐ my textbook   ☐ my notes   ☐ with my teacher': 'Lo comprobé en: ☐ mi libro de texto   ☐ mis apuntes   ☐ con mi maestro o maestra',
+    'Where I got stuck': 'Dónde me atoré', 'My question for my teacher': 'Mi pregunta para mi maestro o maestra', 'What I checked myself': 'Lo que comprobé yo mismo', 'Student': 'Estudiante',
+    'Awesome work': '¡Excelente trabajo', 'Nice work': '¡Buen trabajo', 'Good start': '¡Buen comienzo', 'Here\'s your feedback': '¡Aquí está tu retroalimentación',
+    'Print or save as PDF': 'Imprimir o guardar como PDF'
+  };
+  function tx(en) { return resultLang === 'es' && ES_UI[en] ? ES_UI[en] : en; }
+  function skillLabel(key) { return tx(SKILL_LABELS[key] || key); }
+
   // Added to the student-facing prompts. Empty for English, so English requests are unchanged.
   function feedbackLanguageRule() {
     if (feedbackLang !== 'es') return '';
@@ -3333,21 +3389,22 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
   function checkItemsFor(d) {
     return d.checkYourself && d.checkYourself.length
       ? d.checkYourself
-      : ['Compare this feedback with your textbook, your notes, or ask your teacher.'];
+      : [tx('Compare this feedback with your textbook, your notes, or ask your teacher.')];
   }
 
   function verifyHtml(d) {
     return `
       <div class="verify">
-        <div class="lab">🔎 Check this yourself</div>
+        <div class="lab">🔎 ${escHtml(tx('Check this yourself'))}</div>
         <ul>${checkItemsFor(d).map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>
       </div>
-      <div class="ai-note">🤖 ${escHtml(AI_NOTE_TEXT)}</div>`;
+      <div class="ai-note">🤖 ${escHtml(tx(AI_NOTE_TEXT))}</div>`;
   }
 
   const EXPORT_ROW_HTML = `
     <div class="res-save">
       <button type="button" class="read-aloud-btn" onclick="saveFeedbackAsWord()">📄 Save as Word</button>
+      <button type="button" class="read-aloud-btn" onclick="printResult()">🖨️ Print or save as PDF</button>
       <label class="toggle"><input type="checkbox" id="exportInclude" checked> Include my work in the file</label>
       <span class="export-msg" id="exportMsg" role="status" aria-live="polite"></span>
     </div>`;
@@ -3471,31 +3528,31 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const bullets = arr => arr.forEach(x => body.push(wP(wRuns(x), { bullet: true, after: 40 })));
     const lines = n => { for (let i = 0; i < n; i++) body.push(wP('', { line: true, after: 200 })); };
     const d = fb.d;
-    const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const date = new Date().toLocaleDateString(resultLang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-    title('My feedback from STEM Bridge AI');
-    para([`Name: ${fb.name || 'Student'}`, `Date: ${date}`, `Tool: ${fb.tool}`, ...fb.details.map(([k, v]) => `${k}: ${v}`)].join('   ·   '), { color: '46526E' });
+    title(tx('My feedback from STEM Bridge AI'));
+    para([`${tx('Name')}: ${fb.name || tx('Student')}`, `${tx('Date')}: ${date}`, `${tx('Tool')}: ${fb.tool}`, ...fb.details.map(([k, v]) => `${tx(k)}: ${v}`)].join('   ·   '), { color: '46526E' });
 
     h1(fb.headline);
     if (fb.summary) para(fb.summary);
-    if (fb.next) { h2('My next step'); para(fb.next, { bold: true }); }
+    if (fb.next) { h2(tx('My next step')); para(fb.next, { bold: true }); }
 
     if (fb.skills.length) {
-      h2("How I'm doing");
+      h2(tx("How I'm doing"));
       body.push(wTable(fb.skills.map(s => {
         const lv = levelFor(s.score);
-        return [{ text: s.label, run: { bold: true } }, { text: '★'.repeat(lv.stars) + '☆'.repeat(5 - lv.stars), run: { color: 'D4A000' } }, { text: lv.label }];
+        return [{ text: s.label, run: { bold: true } }, { text: '★'.repeat(lv.stars) + '☆'.repeat(5 - lv.stars), run: { color: 'D4A000' } }, { text: tx(lv.label) }];
       }), [4400, 2200, 2400]));
       body.push(wP('', { after: 0 }));
     }
     fb.sections.forEach(sec => { if (sec.items.length) { h2(sec.title); bullets(sec.items); } });
 
-    h2('Check this yourself');
+    h2(tx('Check this yourself'));
     checkItemsFor(d).forEach(x => body.push(wP(wRuns('☐  ' + x), { after: 60 })));
-    para('I checked this in: ☐ my textbook   ☐ my notes   ☐ with my teacher', { italic: true, color: '46526E' });
+    para(tx('I checked this in: ☐ my textbook   ☐ my notes   ☐ with my teacher'), { italic: true, color: '46526E' });
 
     if (includeWork && fb.work && fb.work.text.trim()) {
-      h2(fb.work.label);
+      h2(tx(fb.work.label));
       para(fb.work.text, fb.work.mono ? { mono: true, size: 20 } : {});
     }
     if (fb.revealedCode && d.correctedCode) {
@@ -3503,11 +3560,11 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
       para(d.correctedCode, { mono: true, size: 20 });
     }
 
-    h2('Where I got stuck'); lines(3);
-    h2('My question for my teacher'); lines(3);
-    h2('What I checked myself'); lines(2);
+    h2(tx('Where I got stuck')); lines(3);
+    h2(tx('My question for my teacher')); lines(3);
+    h2(tx('What I checked myself')); lines(2);
 
-    para(AI_NOTE_TEXT, { italic: true, color: '46526E', size: 20 });
+    para(tx(AI_NOTE_TEXT), { italic: true, color: '46526E', size: 20 });
     return packDocx(body.join(''));
   }
 
@@ -3564,11 +3621,11 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
       headline: cheerFor(avg, name)[1],
       summary: d.overallSummary,
       next: d.suggestions[0] || d.improvements[0] || '',
-      skills: d.scores.map(s => ({ label: SKILL_LABELS[s.dimension] || s.dimension, score: safeScore(s.score) })),
+      skills: d.scores.map(s => ({ label: skillLabel(s.dimension), score: safeScore(s.score) })),
       sections: [
-        { title: "What's working", items: d.strengths },
-        { title: 'Try this next', items: d.improvements },
-        { title: 'More ideas', items: d.suggestions.slice(1) }
+        { title: tx("What's working"), items: d.strengths },
+        { title: tx('Try this next'), items: d.improvements },
+        { title: tx('More ideas'), items: d.suggestions.slice(1) }
       ]
     };
   }
@@ -3580,18 +3637,18 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
       kind: 'coding', d, name, tool: 'Coding Helper', revealedCode: false,
       details: [['Language', currentLang], ['Help', help], ['Grade', selText('gradeC')]],
       work: { label: 'My code', text: document.getElementById('codingText').value, mono: true },
-      headline: `Here's your feedback, ${name}!`,
+      headline: resultLang === 'es' ? `¡Aquí está tu retroalimentación, ${name}!` : `Here's your feedback, ${name}!`,
       summary: d.explanation,
       next: d.nextStep[0] || '',
       skills: [
-        q > 0 ? { label: 'Code quality', score: q } : null,
-        c > 0 ? { label: 'Working correctly', score: c } : null,
-        { label: 'Fits your grade level', score: g }
+        q > 0 ? { label: tx('Code quality'), score: q } : null,
+        c > 0 ? { label: tx('Working correctly'), score: c } : null,
+        { label: tx('Fits your grade level'), score: g }
       ].filter(Boolean),
       sections: [
-        { title: "What's working", items: d.whatIsGood || [] },
-        { title: 'Things to look at', items: d.issues || [] },
-        { title: 'More ideas', items: d.nextStep.slice(1) }
+        { title: tx("What's working"), items: d.whatIsGood || [] },
+        { title: tx('Things to look at'), items: d.issues || [] },
+        { title: tx('More ideas'), items: d.nextStep.slice(1) }
       ]
     };
   }
@@ -3631,17 +3688,17 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     return `
       <div class="skill">
         <b>${escHtml(label)}</b>
-        <span class="stars" role="img" aria-label="${lv.stars} out of 5 stars">${starsHtml(lv.stars)}</span>
-        <small><span class="lvl">${lv.label}</span><span class="numbers"> · ${n}/100</span></small>
+        <span class="stars" role="img" aria-label="${resultLang === 'es' ? `${lv.stars} de 5 estrellas` : `${lv.stars} out of 5 stars`}">${starsHtml(lv.stars)}</span>
+        <small><span class="lvl">${escHtml(tx(lv.label))}</span><span class="numbers"> · ${n}/100</span></small>
       </div>`;
   }
 
   function cheerFor(avg, name) {
     name = name ? `, ${name}` : ''; // no name yet (a visitor looking at the sample)
-    if (avg >= 85) return ['🎉', `Awesome work${name}!`];
-    if (avg >= 70) return ['🌟', `Nice work${name}!`];
-    if (avg >= 55) return ['💪', `Good start${name}!`];
-    return ['🌱', `Keep going${name}!`];
+    if (avg >= 85) return ['🎉', `${tx('Awesome work')}${name}!`];
+    if (avg >= 70) return ['🌟', `${tx('Nice work')}${name}!`];
+    if (avg >= 55) return ['💪', `${tx('Good start')}${name}!`];
+    return ['🌱', `${tx('Keep going')}${name}!`];
   }
 
   const SHOW_SCORES_TOGGLE = `<label class="toggle"><input type="checkbox" onchange="document.getElementById('resWrap').classList.toggle('show-nums', this.checked)"> Show scores</label>`;
@@ -3652,26 +3709,27 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const [emoji, headline] = cheerFor(avg, name);
     const next = d.suggestions[0] || d.improvements[0] || '';
     const more = d.suggestions.slice(1);
-    const skills = d.scores.map(s => skillRowHtml(SKILL_LABELS[s.dimension] || s.dimension, s.score)).join('');
+    const skills = d.scores.map(s => skillRowHtml(skillLabel(s.dimension), s.score)).join('');
     return `
       <div id="resWrap">
         <div class="cheer"><div class="em" aria-hidden="true">${emoji}</div><div><b>${escHtml(headline)}</b><p>${escHtml(d.overallSummary)}</p></div></div>
-        ${next ? `<div class="next"><div class="lab">Your next step</div><p>${escHtml(next)}</p></div>` : ''}
+        ${next ? `<div class="next"><div class="lab">${tx('Your next step')}</div><p>${escHtml(next)}</p></div>` : ''}
         <div class="res-tools">${readAloudButton()}${SHOW_SCORES_TOGGLE}</div>
         ${EXPORT_ROW_HTML}
         ${extraHtml || ''}
-        <div class="sec-label">How you're doing</div>
+        <div class="sec-label">${tx("How you're doing")}</div>
         <div class="skills">${skills}</div>
         <div class="two">
-          <div><div class="sec-label">What's working</div><ul class="hl-list">${listItemsHtml(d.strengths, 'li-str', 'd-str')}</ul></div>
-          <div><div class="sec-label">Try this next</div><ul class="hl-list">${listItemsHtml(d.improvements, 'li-imp', 'd-imp')}</ul></div>
+          <div><div class="sec-label">${tx("What's working")}</div><ul class="hl-list">${listItemsHtml(d.strengths, 'li-str', 'd-str')}</ul></div>
+          <div><div class="sec-label">${tx('Try this next')}</div><ul class="hl-list">${listItemsHtml(d.improvements, 'li-imp', 'd-imp')}</ul></div>
         </div>
-        ${more.length ? `<div class="sec-label">More ideas</div><ul class="hl-list">${listItemsHtml(more, 'li-sug', 'd-sug')}</ul>` : ''}
+        ${more.length ? `<div class="sec-label">${tx('More ideas')}</div><ul class="hl-list">${listItemsHtml(more, 'li-sug', 'd-sug')}</ul>` : ''}
         ${verifyHtml(d)}
       </div>`;
   }
 
   function renderWritingFeedback(d) {
+    resultLang = showingSample ? 'en' : feedbackLang; // a sample is always in English
     const grade = document.getElementById('gradeW').value;
     const atype = document.getElementById('assignType').value;
     const speechParts = [
@@ -3788,14 +3846,15 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
   }
 
   function renderCodingFeedback(d) {
+    resultLang = showingSample ? 'en' : feedbackLang; // a sample is always in English
     const quality = safeScore(d.quality);
     const correctness = safeScore(d.correctness);
     const gradeReadiness = safeScore(d.gradeReadiness);
 
     const skills = [
-      quality     > 0 ? skillRowHtml('Code quality', quality) : '',
-      correctness > 0 ? skillRowHtml('Working correctly', correctness) : '',
-      skillRowHtml('Fits your grade level', gradeReadiness)
+      quality     > 0 ? skillRowHtml(tx('Code quality'), quality) : '',
+      correctness > 0 ? skillRowHtml(tx('Working correctly'), correctness) : '',
+      skillRowHtml(tx('Fits your grade level'), gradeReadiness)
     ].filter(Boolean).join('');
 
     const li = (arr,cls,dotCls) =>
@@ -3847,23 +3906,23 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
         ${EXPORT_ROW_HTML}
         ${progressHtml}
 
-        <div class="sec-label vi">Here's what's going on</div>
+        <div class="sec-label vi">${tx("Here's what's going on")}</div>
         <div class="sec-txt">${escHtml(d.explanation)}</div>
 
-        ${d.nextStep[0] ? `<div class="next vi"><div class="lab">Your next step</div><p>${escHtml(d.nextStep[0])}</p></div>` : ''}
+        ${d.nextStep[0] ? `<div class="next vi"><div class="lab">${tx('Your next step')}</div><p>${escHtml(d.nextStep[0])}</p></div>` : ''}
 
-        ${d.whatIsGood?.length ? `<div class="sec-label vi">What's working</div>
+        ${d.whatIsGood?.length ? `<div class="sec-label vi">${tx("What's working")}</div>
         <ul class="hl-list">${li(d.whatIsGood,'li-str','d-str')}</ul>` : ''}
 
-        ${d.issues?.length ? `<div class="sec-label vi">Things to look at</div>
+        ${d.issues?.length ? `<div class="sec-label vi">${tx('Things to look at')}</div>
         <ul class="hl-list">${li(d.issues,'li-err','d-err')}</ul>` : ''}
 
         ${codeBlock}
 
-        <div class="sec-label vi">How your code is doing</div>
+        <div class="sec-label vi">${tx('How your code is doing')}</div>
         <div class="skills">${skills}</div>
 
-        ${d.nextStep.length > 1 ? `<div class="sec-label vi">More ideas</div>
+        ${d.nextStep.length > 1 ? `<div class="sec-label vi">${tx('More ideas')}</div>
         <ul class="hl-list">${li(d.nextStep.slice(1),'li-sug vi','d-sug vi')}</ul>` : ''}
         ${verifyHtml(d)}
       </div>
@@ -4152,6 +4211,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
   }
 
   function renderPhotoFeedback(d, ctx) {
+    resultLang = showingSample ? 'en' : feedbackLang; // a sample is always in English
     photoLast = { d, ctx };
     const warn = d.legibility === 'poor'
       ? `<div class="photo-warn bad">⚠️ This photo was hard to read, so the scores below may not be reliable. Please retake it flat, in good light, and close enough to read the writing.</div>`
