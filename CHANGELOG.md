@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.21.1] — 2026-12-02 — Print or Save as PDF, and Spanish Labels
+
+- **Print or save as PDF.** A new button on a result prints only the feedback: the student's name and date at the top, the next step, the stars, the lists, the "Check this yourself" box and the AI note. The form, buttons and the rest of the page are left out, so there is no half-empty first page or last page.
+- **The logo word "Bridge" printed as blank space** (its gradient colour is dropped when printing). It now has a plain colour in print.
+- **Spanish labels follow the Spanish feedback.** When the feedback is asked for in Español, the fixed words on the result (the greeting, "Tu próximo paso", "Cómo vas", "Lo que va bien", "Para probar ahora", "Más ideas", level names, skill names and the "Compruébalo tú" box with the AI note) and in the Word file are in Spanish too. Before, only the AI's own text was Spanish and these labels stayed English. Buttons and menus stay in English, and the sample result stays in English.
+- Not translated: the progress panel, the code-lock messages in Coding Helper, and Read Aloud buttons.
+
 ## [0.21.0] — 2026-12-01 — A School Can Choose Its Own AI Provider
 
 - **Any OpenAI-style AI provider, by address.** In the Sheet menu **STEM Bridge AI → Set up / check my setup**, a new **Another AI provider** section takes an address, a model name and a key. It works with any service that accepts OpenAI-style chat requests (for example OpenAI, OpenRouter, Groq, Mistral, a district gateway, or Claude and Gemini through their OpenAI-compatible addresses). Only when all three are set does the school script use it instead of Gemini; **Go back to Google Gemini** clears them. Nothing changes for a school that does not set it.
