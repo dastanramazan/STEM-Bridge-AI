@@ -117,6 +117,30 @@ If you prefer to paste the code yourself and keep your PIN and key in the script
    never need one of their own to use the app.
 6. Click the **Save** icon (or press Ctrl+S / Cmd+S).
 
+### Optional: use another AI provider instead of Gemini
+
+If your school prefers a different AI service, open the Sheet menu
+**STEM Bridge AI → Set up / check my setup** and fill in **Another AI provider**:
+the **address**, the **model name** and the **key**, all three. It works with any
+service that accepts OpenAI-style chat requests, for example OpenAI, OpenRouter, Groq,
+Mistral, Azure OpenAI's v1 address, a district gateway, or Claude and Gemini through
+their OpenAI-compatible addresses (look for "OpenAI compatibility" in your provider's
+documentation).
+
+- The address starts with `https://`, has a real host name, no port, and is reachable
+  from the internet (your script calls it from Google's servers, so a computer or model
+  inside your school network will not work). Example: `https://api.openai.com/v1`.
+- The form makes one tiny test request (no student content) and refuses a provider
+  that rejects the address, model or key. The key is stored only in the script and is
+  never shown again; leave the key box empty to keep it. **Go back to Google Gemini**
+  removes the provider settings.
+- The provider's answers must be JSON when the tool asks for it, and weaker models do
+  this less reliably. Photo Check needs a model that can read photos.
+- Student writing is sent to this provider, so read its terms first. The page's
+  Privacy window then names your provider (its host and model) instead of Gemini.
+- Results from a different model are not comparable with the project's own checks of
+  the writing rubric, which have not been done for any provider yet.
+
 ## Step 3: Deploy it as a Web App
 
 1. Click **Deploy → New deployment**.
@@ -224,7 +248,7 @@ question is faster). It never records what the student wrote.
 - **No submitted writing or code is ever stored** — only names,
   timestamps, tool used, and scores are logged. (Details of what goes
   where are in [PRIVACY.md](PRIVACY.md).)
-- **Your Gemini key never reaches a student's browser.** It lives only
+- **Your AI key never reaches a student's browser.** It lives only
   inside the Apps Script; the app talks to your script, and your script
   talks to Gemini. This is meaningfully safer than putting a key directly
   in the app's code, where anyone could view the page source and copy it.

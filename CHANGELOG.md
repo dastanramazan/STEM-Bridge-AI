@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.21.0] — 2026-12-01 — A School Can Choose Its Own AI Provider
+
+- **Any OpenAI-style AI provider, by address.** In the Sheet menu **STEM Bridge AI → Set up / check my setup**, a new **Another AI provider** section takes an address, a model name and a key. It works with any service that accepts OpenAI-style chat requests (for example OpenAI, OpenRouter, Groq, Mistral, a district gateway, or Claude and Gemini through their OpenAI-compatible addresses). Only when all three are set does the school script use it instead of Gemini; **Go back to Google Gemini** clears them. Nothing changes for a school that does not set it.
+- **Safeguards.** The address must be https with a real host name (no IP address, localhost, port, login or query), and the script never follows redirects with the key. The form makes one tiny test request with no student content and saves nothing if the provider rejects the address, model or key. The key is stored only in Script Properties and is never shown or returned again. The provider's own error text is never passed on to the page.
+- **Same page, same log.** The reply is turned into the shape the page already reads, so the page needs no change to work; photos are sent as image parts (a provider must read photos for Photo Check), the daily limits and the **Model** column work as before, and a failed request gives its count back. Provider-style model names such as `meta-llama/Llama-3.3-70B` are now kept in the Model column.
+- **The page says which provider.** The public `?action=info` reply adds `ai: { kind, host, model }` (no secrets), and the **Privacy at a glance** window names the school's provider instead of Gemini.
+- Not checked: any real provider. Only the Gemini path has had live checks; other providers, and how well they follow the JSON the tool asks for, need a trial by the school. The writing rubric has not been checked against any provider.
+- **School script 0.21.0.** Update it (new `Code.gs`, then Deploy → New version) to get the provider setting.
+
 ## 2026-11-28 — Page version in submissions corrected (no version change)
 
 - The page version sent with feedback and school registrations (`APP_VERSION` in `index.html`) said 0.13.0 while the page was 0.20.1; it now says 0.20.1. Only the version text stored in the Feedback and Schools tabs changes. Earlier rows keep the old value.

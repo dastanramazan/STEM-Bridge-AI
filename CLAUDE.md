@@ -14,6 +14,12 @@ how student data is handled, `PRIVACY.md`.
   unchanged except for one added field, `_stemModel` (the model that answered). With "Use our own AI key" in Settings the browser calls
   Anthropic or Gemini directly with the visitor's own key, kept only in
   `sessionStorage`.
+- **A school may set its own AI provider by address** (any OpenAI-style chat service): address, model and key
+  in the Sheet setup form, stored in Script Properties (`setting_PROVIDER_URL`, `_MODEL`, `_KEY`), winning over
+  Gemini only when all three are set. `cleanProviderUrl_` allows only https, a real host name, no IP, localhost,
+  port, login or query, and calls never follow redirects. The reply is turned into Gemini's shape (plus
+  `_stemModel`) so the page is unchanged; the provider's own error text is never passed on; the key is never
+  echoed (the public info lists only `ai: {kind, host, model}`). The Privacy window names a custom provider.
 - **Never put a real secret in `index.html`** or any committed file. The
   Dashboard PIN and the Gemini key live only in the deployed script; never
   ask for or guess them.
