@@ -58,14 +58,18 @@ the browser. They contain no student information.
 - **Default connection.** The browser sends the request to the teacher's own
   Google Apps Script, which forwards it to Google's Gemini API using a key
   that only the teacher's script holds. The script does not save what it
-  forwards.
+  forwards. A school can instead set another AI provider by address in the
+  Sheet menu (any service that accepts OpenAI-style requests); the script then
+  sends the request to that provider with the school's key, the same way, and
+  the page's Privacy window names it.
 - **"Use our own AI key" (Settings).** The browser sends the request directly to
   Anthropic (Claude) or Google (Gemini) with the key the visitor entered.
 - Whatever is sent is then governed by that provider's terms. As far as we
   know, Google's **free** Gemini tier may use submitted content to improve its
   products, while paid tiers do not; **check Google's current terms yourself.**
   For real student work, especially photos, use a paid Gemini key or an AI
-  provider your school has approved.
+  provider your school has approved. If your school chose another provider,
+  that provider's terms apply instead.
 
 ## Other services the page contacts
 
