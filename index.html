@@ -476,6 +476,8 @@
     .apikey-bar{border:2px solid var(--border);border-radius:14px;padding:14px;background:var(--faint);}
     .apikey-provider-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
     .apikey-icon{font-size:1.3rem;}
+    #otherProviderFields{margin:0 0 12px;}
+    #otherProviderFields .fl{display:block;margin:8px 0 4px;}
     .apikey-inner{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
     .apikey-inner input{flex:1 1 220px;}
     .apikey-btn,.apikey-toggle{min-height:46px;padding:8px 16px;border-radius:12px;font-weight:700;border:2px solid var(--border2);background:var(--surf);color:var(--txt);}
@@ -854,7 +856,7 @@
 
 <!-- ═══════════════════════════════ FOOTER ══ -->
 <footer class="mission">
-  <span>Free and open source · MIT License · v0.21.1</span>
+  <span>Free and open source · MIT License · v0.22.0</span>
   <button type="button" onclick="openAbout()">About</button>
   <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();openPrivacy()">Privacy</a>
   <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -892,7 +894,7 @@
       <h3>What students enter</h3>
       <p>A first name (saved only in their own browser) and their writing, code, or a photo of paper work.</p>
       <h3>Where it goes</h3>
-      <p id="privWhere">Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic or Google.</p>
+      <p id="privWhere">Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic, Google, or the provider they typed in.</p>
       <h3>What your school's Google Sheet records</h3>
       <p>Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.</p>
       <h3>What stays on the device</h3>
@@ -970,6 +972,13 @@
               <span class="apikey-icon">🔑</span>
               <button class="provider-pill active" id="provider-anthropic" type="button" onclick="setProvider('anthropic')">Claude</button>
               <button class="provider-pill" id="provider-gemini" type="button" onclick="setProvider('gemini')">Gemini (Free)</button>
+              <button class="provider-pill" id="provider-other" type="button" onclick="setProvider('other')">Other provider</button>
+            </div>
+            <div id="otherProviderFields" hidden>
+              <label class="fl" for="otherUrlInput">Address of the provider</label>
+              <input type="text" class="t-input" id="otherUrlInput" autocomplete="off" placeholder="https://api.openai.com/v1" />
+              <label class="fl" for="otherModelInput">Model name</label>
+              <input type="text" class="t-input" id="otherModelInput" autocomplete="off" placeholder="gpt-4o-mini" />
             </div>
             <div class="apikey-inner">
               <input type="password" id="apiKeyInput" placeholder="Paste your Anthropic API key (sk-ant-...)"
@@ -1023,7 +1032,7 @@
       <p><b>Why we built it:</b> every student benefits from quick, personalized feedback, but it is hard for one teacher to give it to everyone. This tool is designed to help teachers offer it, especially in schools with limited resources.</p>
       <p><button type="button" class="apikey-btn" onclick="openFeedback()">💬 Rate this tool (about a minute)</button></p>
       <p>For teachers: <a href="lesson.html" target="_blank" rel="noopener noreferrer">try it in one 45-minute class period</a>.</p>
-      <p>Version 0.21.1 · MIT License · <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">Source code</a> · <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();closeAbout();openPrivacy()">Privacy at a glance</a></p>
+      <p>Version 0.22.0 · MIT License · <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">Source code</a> · <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();closeAbout();openPrivacy()">Privacy at a glance</a></p>
     </div>
   </div>
 </div>
@@ -1105,6 +1114,40 @@
     }
   };
 
+  PROVIDERS.other = {
+    shortName: 'your provider',
+    placeholder: "Paste the key from your provider",
+    keyLink: 'https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/TEACHER_SETUP.md',
+    keyLinkText: 'Which providers work? →',
+    note: "Any service that accepts OpenAI-style chat requests (for example OpenAI, OpenRouter, Groq, Mistral). Your key stays in this browser tab's session memory only and is sent only to the address above, so use a provider you trust. Some providers do not allow calls from a web page; then ask your teacher to set the provider in the school's Sheet menu instead."
+  };
+  const OTHER_PROVIDER_STORAGE = 'stemBridgeOtherProvider';
+
+  // https only, a real host name (no IP address, localhost or internal name), no port, login or query.
+  // Returns the chat address, or '' when it is not acceptable. Same rule as the school script.
+  function cleanProviderUrl(value) {
+    const v = String(value || '').trim();
+    if (!v || v.length > 200 || /\s/.test(v)) return '';
+    const m = /^https:\/\/([a-z0-9](?:[a-z0-9\-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?)+)((?:\/[A-Za-z0-9._~\-]+)*)\/?$/i.exec(v);
+    if (!m) return '';
+    const host = m[1].toLowerCase();
+    if (/^[0-9.]+$/.test(host) || /(^|\.)(localhost|local|internal|lan|home|corp|intranet|test|invalid|example)$/.test(host)) return '';
+    let path = m[2];
+    if (!/\/chat\/completions$/.test(path)) path += '/chat/completions';
+    return 'https://' + host + path;
+  }
+  function cleanProviderModel(value) {
+    const v = String(value || '').trim();
+    return /^[A-Za-z0-9][A-Za-z0-9._:\/\-]{0,79}$/.test(v) ? v : '';
+  }
+  function getOtherProvider() {
+    try {
+      const o = JSON.parse(safeGet('local', OTHER_PROVIDER_STORAGE) || 'null');
+      const url = o && cleanProviderUrl(o.url), model = o && cleanProviderModel(o.model);
+      return url && model ? { url, model } : null;
+    } catch (e) { return null; }
+  }
+
   function providerKeyStorageName(provider) {
     return `stemBridgeApiKey_${provider}`;
   }
@@ -1113,6 +1156,13 @@
     currentProvider = provider;
     document.getElementById('provider-anthropic').classList.toggle('active', provider === 'anthropic');
     document.getElementById('provider-gemini').classList.toggle('active', provider === 'gemini');
+    document.getElementById('provider-other').classList.toggle('active', provider === 'other');
+    document.getElementById('otherProviderFields').hidden = provider !== 'other';
+    if (provider === 'other') {
+      const saved = getOtherProvider();
+      document.getElementById('otherUrlInput').value = saved ? saved.url.replace(/\/chat\/completions$/, '') : '';
+      document.getElementById('otherModelInput').value = saved ? saved.model : '';
+    }
 
     const cfg = PROVIDERS[provider];
     const input = document.getElementById('apiKeyInput');
@@ -1134,6 +1184,24 @@
   function saveApiKey() {
     const val = document.getElementById('apiKeyInput').value.trim();
     const storageKey = providerKeyStorageName(currentProvider);
+    if (currentProvider === 'other') {
+      const url = cleanProviderUrl(document.getElementById('otherUrlInput').value);
+      const model = cleanProviderModel(document.getElementById('otherModelInput').value);
+      if (!val && !url && !model) {
+        safeRemove('local', OTHER_PROVIDER_STORAGE);
+      } else if (!url) {
+        setApiKeyError('That address is not accepted. Use an https address with a host name (no IP address, no port), for example https://api.openai.com/v1.');
+        return;
+      } else if (!model) {
+        setApiKeyError('Type the model name from your provider, for example gpt-4o-mini.');
+        return;
+      } else if (!val || /\s/.test(val) || val.length < 8) {
+        setApiKeyError('Paste the key from your provider (one piece of text without spaces).');
+        return;
+      } else {
+        safeSet('local', OTHER_PROVIDER_STORAGE, JSON.stringify({ url, model }));
+      }
+    }
     if (!val) {
       safeRemove('session', storageKey);
       setApiKeyStatus(false);
@@ -1149,6 +1217,13 @@
     const el = document.getElementById('apiKeyStatus');
     el.textContent = saved ? '✓ Saved for this session' : '';
     el.style.color = saved ? 'var(--a3)' : 'var(--mut)';
+    el.setAttribute('role', 'status');
+  }
+  function setApiKeyError(msg) {
+    const el = document.getElementById('apiKeyStatus');
+    el.textContent = msg;
+    el.style.color = 'var(--bad, #b91c1c)';
+    el.setAttribute('role', 'status');
   }
 
   function toggleKeyVisibility() {
@@ -1232,7 +1307,7 @@
     let mode = 'Using free AI access';
     if (useOwnKey) {
       mode = safeGet('session', providerKeyStorageName(currentProvider))
-        ? `Using your own ${PROVIDERS[currentProvider].shortName} key`
+        ? (currentProvider === 'other' && getOtherProvider() ? `Using your own provider (${getOtherProvider().url.replace(/^https:\/\//, '').split('/')[0]})` : `Using your own ${PROVIDERS[currentProvider].shortName} key`)
         : '⚙️ Add your AI key in Settings to begin';
     }
     document.getElementById('helloMode').textContent = mode;
@@ -1272,7 +1347,7 @@
       const ai = info && info.ai;
       if (!ai || ai.kind !== 'custom' || typeof ai.host !== 'string') return;
       const model = typeof ai.model === 'string' ? ai.model : '';
-      document.getElementById('privWhere').textContent = "Through your school's own Google Apps Script to the AI provider your school chose (" + ai.host + (model ? ', model ' + model : '') + '), which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic or Google.';
+      document.getElementById('privWhere').textContent = "Through your school's own Google Apps Script to the AI provider your school chose (" + ai.host + (model ? ', model ' + model : '') + '), which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic, Google, or the provider they typed in.';
       document.getElementById('privAI').textContent = 'Your school chose this AI provider (' + ai.host + '). Its terms decide whether submitted content may be kept or used to improve its products. Check them before using the tool with students. For real student work, especially photos, use a paid or district-approved account.';
     } catch (e) { /* keep the standard text */ }
   }
@@ -1369,7 +1444,7 @@
 
   // The model that answered the last request, written to the log next to the scores so a score can be traced to a model.
   let lastModelUsed = '';
-  function modelNameForLog(name) { return String(name || '').replace(/[^A-Za-z0-9._\-]/g, '').slice(0, 40); }
+  function modelNameForLog(name) { return String(name || '').replace(/[^A-Za-z0-9._:\/\-]/g, '').slice(0, 60); }
 
   function logUsage(payload) {
     if (!LOG_ENDPOINT) return;
@@ -1939,7 +2014,7 @@
      script (DEFAULT_LOG_ENDPOINT), never to a school's script, and never
      include student information.
   ════════════════════════════════════════ */
-  const APP_VERSION = '0.21.1';
+  const APP_VERSION = '0.22.0';
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
   const FEEDBACK_INTENT = [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']];
@@ -5047,6 +5122,51 @@ Return ONLY valid JSON (no markdown, no preamble):
     return text;
   }
 
+  // Your own provider, called straight from this page with the key kept in this tab. Needs a provider
+  // that allows calls from a web page (CORS); if it does not, the message says what to do instead.
+  async function callOther(system, userContent, apiKey, opts = {}) {
+    const prov = getOtherProvider();
+    if (!prov) throw ownKeyError('Type the address and model name of your provider in Settings (⚙️), or use the free access instead.');
+    const images = opts.images || [];
+    const content = images.length
+      ? images.map(img => ({ type: 'image_url', image_url: { url: `data:${img.mime};base64,${img.data}` } })).concat([{ type: 'text', text: userContent }])
+      : userContent;
+    const send = async field => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), opts.timeoutMs || API_TIMEOUT_MS);
+      try {
+        return await fetch(prov.url, {
+          method: 'POST', redirect: 'error', signal: controller.signal,
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
+          body: JSON.stringify({ model: prov.model, messages: [{ role: 'system', content: system }, { role: 'user', content }], [field]: images.length ? 8192 : 4096 })
+        });
+      } finally { clearTimeout(timer); }
+    };
+    let r;
+    try {
+      r = await send('max_tokens');
+      if (r.status === 400) {
+        const t = await r.clone().text();
+        if (/max_completion_tokens/i.test(t)) r = await send('max_completion_tokens');
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') throw retryableError('The request timed out because the provider is slow right now. Please try again.');
+      throw ownKeyError("The page could not reach that provider. Check the address and your internet connection. Some providers do not allow calls from a web page; then ask your teacher to set the provider in the school's Sheet menu, or use the free access instead.");
+    }
+    if (r.status === 401 || r.status === 403) throw ownKeyError('Your provider did not accept the key. Check the key in Settings (⚙️).');
+    if (r.status === 404) throw ownKeyError('Your provider did not find that address or model name. Check them in Settings (⚙️).');
+    if (r.status === 429 || r.status >= 500) throw retryableError('The AI provider is busy right now. Your text is still here. Wait a minute, then press Try again.');
+    let data = null;
+    try { data = await r.json(); } catch (e) { /* handled below */ }
+    let text = data?.choices?.[0]?.message?.content;
+    if (Array.isArray(text)) text = text.map(x => (x && typeof x.text === 'string' ? x.text : '')).join('');
+    if (typeof text !== 'string' || !text.trim()) {
+      throw new Error(r.status === 400 ? 'The provider did not accept this request.' + (images.length ? ' It may not read photos.' : '') : 'The provider sent an answer the page could not read. Please try again.');
+    }
+    lastModelUsed = modelNameForLog(data.model || prov.model);
+    return text;
+  }
+
   async function callGeminiViaProxy(system, userContent, opts = {}) {
     const images = opts.images || [];
     if (!LOG_ENDPOINT) {
@@ -5077,12 +5197,13 @@ Return ONLY valid JSON (no markdown, no preamble):
     if (!useOwnKey) {
       return callGeminiViaProxy(system, userContent, opts);
     }
-    if (opts.images?.length && currentProvider !== 'gemini') {
-      throw ownKeyError('Photo Check works with the default connection or your own Gemini key. Switch the provider to Gemini in Settings, or use the free access instead.');
+    if (opts.images?.length && currentProvider === 'anthropic') {
+      throw ownKeyError('Photo Check works with the default connection, your own Gemini key, or another provider that reads photos. Switch the provider in Settings, or use the free access instead.');
     }
     const apiKey = getApiKey();
     if (!apiKey) throw ownKeyError(`Add your ${PROVIDERS[currentProvider].shortName} API key in Settings (⚙️) before requesting feedback, or use the free access instead.`);
 
+    if (currentProvider === 'other') return callOther(system, userContent, apiKey, opts);
     return currentProvider === 'gemini'
       ? callGemini(system, userContent, apiKey, opts)
       : callAnthropic(system, userContent, apiKey);

@@ -16,7 +16,7 @@ The app has no accounts and no passwords. It collects as little as it can.
 **For teachers and school administrators.** This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.
 
 - **What students enter.** A first name (saved only in their own browser) and their writing, code, or a photo of paper work.
-- **Where it goes.** Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic or Google.
+- **Where it goes.** Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic, Google, or the provider they typed in.
 - **What your school's Google Sheet records.** Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.
 - **What stays on the device.** The name, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. Photos exist only in memory while in use.
 - **Accounts.** None for students. Teachers may sign in with Google; their email, name, classes, and assignments are kept in your school's Sheet.
@@ -63,7 +63,10 @@ the browser. They contain no student information.
   sends the request to that provider with the school's key, the same way, and
   the page's Privacy window names it.
 - **"Use our own AI key" (Settings).** The browser sends the request directly to
-  Anthropic (Claude) or Google (Gemini) with the key the visitor entered.
+  Anthropic (Claude), Google (Gemini) or any other provider the visitor chose by address
+  (an OpenAI-style service), with the key the visitor entered. The key stays in that
+  browser tab's session memory; only the provider's address and model name are
+  remembered on the device.
 - Whatever is sent is then governed by that provider's terms. As far as we
   know, Google's **free** Gemini tier may use submitted content to improve its
   products, while paid tiers do not; **check Google's current terms yourself.**
