@@ -136,6 +136,10 @@ documentation).
   removes the provider settings.
 - The provider's answers must be JSON when the tool asks for it, and weaker models do
   this less reliably. Photo Check needs a model that can read photos.
+- The same kind of provider can also be chosen by any visitor on the website:
+  **⚙️ Settings → Use our own AI key → Other provider** (address, model name and key; the key stays
+  in that browser tab). That calls the provider straight from the web page, and some providers
+  do not allow that; the school Sheet menu above always works.
 - Student writing is sent to this provider, so read its terms first. The page's
   Privacy window then names your provider (its host and model) instead of Gemini.
 - Results from a different model are not comparable with the project's own checks of

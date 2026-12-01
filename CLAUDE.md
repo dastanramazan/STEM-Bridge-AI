@@ -12,8 +12,9 @@ how student data is handled, `PRIVACY.md`.
   (`LOG_ENDPOINT`, script at `google-apps-script/Code.gs`), which holds the
   Gemini key and calls Gemini itself, passing the response through
   unchanged except for one added field, `_stemModel` (the model that answered). With "Use our own AI key" in Settings the browser calls
-  Anthropic or Gemini directly with the visitor's own key, kept only in
-  `sessionStorage`.
+  Anthropic, Gemini or "Other provider" (an OpenAI-style address and model the visitor types; checked by
+  `cleanProviderUrl`, the same rule as the school script, sent with `redirect: 'error'`) directly with the
+  visitor's own key, kept only in `sessionStorage` (only the address and model name go to `localStorage`).
 - **A school may set its own AI provider by address** (any OpenAI-style chat service): address, model and key
   in the Sheet setup form, stored in Script Properties (`setting_PROVIDER_URL`, `_MODEL`, `_KEY`), winning over
   Gemini only when all three are set. `cleanProviderUrl_` allows only https, a real host name, no IP, localhost,

@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.22.0] — 2026-12-02 — Other AI Providers in Settings
+
+- **A third choice in Settings.** Under **Use our own AI key** there are now three buttons: Claude, Gemini and **Other provider**. Other provider takes an address, a model name and a key, and works with any service that accepts OpenAI-style chat requests (for example OpenAI, OpenRouter, Groq, Mistral). Before, only Claude and Gemini could be chosen there.
+- **How it is kept.** The key stays in that browser tab only (cleared when the tab closes). Only the address and model name are remembered on the device. The address must be https with a real host name (no IP address, localhost or port) and the page never follows a redirect with the key.
+- **Plain messages.** A wrong key, a wrong address or model, a busy provider, and a provider that does not allow calls from a web page each get a short message, never the provider's own error text. A provider that wants `max_completion_tokens` is retried once. Photos go as image parts; a provider that cannot read photos says so.
+- The Privacy window and docs say a visitor's key can go to the provider they typed in.
+- Not checked: any real provider, and which ones allow calls from a web page. The school's Sheet menu (0.21.0) always works for a provider and keeps the key out of the browser.
+
 ## [0.21.1] — 2026-12-02 — Print or Save as PDF, and Spanish Labels
 
 - **Print or save as PDF.** A new button on a result prints only the feedback: the student's name and date at the top, the next step, the stars, the lists, the "Check this yourself" box and the AI note. The form, buttons and the rest of the page are left out, so there is no half-empty first page or last page.

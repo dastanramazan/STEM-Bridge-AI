@@ -2,12 +2,12 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Active-brightgreen)](https://dastanramazan.github.io/STEM-Bridge-AI/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.21.1-cyan)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.22.0-cyan)](CHANGELOG.md)
 [![Open Source](https://img.shields.io/badge/Open%20Source-Free%20for%20Schools-orange)](LICENSE)
 
 > **A free, open-source AI tool designed to give K–12 students feedback on science writing, code, and handwritten work. Built for schools with limited resources: students need only a web browser, and a school needs only a Google account to run its own copy.**
 
-**Status (v0.21.1):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
+**Status (v0.22.0):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
 
 ---
 
@@ -78,7 +78,7 @@ Photograph a student's handwritten page on a phone and the AI reads it, shows wh
 Use a paid Gemini key before photographing real student work — see [TEACHER_SETUP.md](TEACHER_SETUP.md).
 
 ### 🔑 Works With No Setup, or Bring Your Own Key
-By default the app runs on a free Google Gemini connection configured by whoever deploys it — students need no API key, no signup, nothing. A "Use our own AI key" option in Settings (⚙️) lets anyone switch to their own Anthropic (Claude) or Gemini key when they'd rather not use the shared default. A school can also choose a different AI provider for the shared connection (any service that accepts OpenAI-style requests, set by address, model and key in the Sheet menu); see [TEACHER_SETUP.md](TEACHER_SETUP.md). Other providers have not been checked against the writing rubric.
+By default the app runs on a free Google Gemini connection configured by whoever deploys it — students need no API key, no signup, nothing. A "Use our own AI key" option in Settings (⚙️) lets anyone switch to their own Anthropic (Claude) or Gemini key, or to another provider by address (any OpenAI-style service) when they'd rather not use the shared default. A school can also choose a different AI provider for the shared connection (any service that accepts OpenAI-style requests, set by address, model and key in the Sheet menu); see [TEACHER_SETUP.md](TEACHER_SETUP.md). Other providers have not been checked against the writing rubric.
 
 ### 📊 Optional Usage Tracking & Teacher Dashboard
 Students enter their name once per device; the app can log usage (name, timestamp, tool, scores — never the submitted writing or code) to a Google Sheet the teacher connects themselves, and unlock a PIN-protected in-app Dashboard. See [TEACHER_SETUP.md](TEACHER_SETUP.md).
