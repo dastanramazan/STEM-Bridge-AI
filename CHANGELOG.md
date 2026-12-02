@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.23.0] — 2026-12-02 — A First Screen That Says What the Tool Is
+
+- **A short introduction on the first screen.** Before anyone has typed a name, the page now says in one sentence what STEM Bridge AI is (a free feedback helper for STEM classes that gives hints, not answers) and offers an **I'm a teacher: how does it work?** button. A student who opens a school or class link does not see it, and it goes away once a name is saved.
+- **A "Start here, teachers" window.** It lists the three tools and three steps: try it yourself now with no setup (on the shared free connection, with a test name), try it with one class using the 45-minute lesson page, and later, if wanted, connect the school's own Sheet for a class list and dashboard. It says the tool has not had a classroom pilot and that its scores should not be used for grades. Also linked from About.
+- **School setup says it is optional.** The **For teachers: set up my school** section in Settings now opens by saying the tools already work without it, what it adds, and how long it takes. When the site has no template link yet, it points to the step-by-step guide instead of telling the teacher to wait for a link.
+- Page only; the school script is unchanged.
+
 ## 2026-12-01 — Version kept in one place (no version change)
 
 - The page's version is now written once (`APP_VERSION` in `index.html`); the footer and About show it from there, so they and the version sent with feedback cannot disagree. From now on the version number changes only when something a visitor sees or uses changes (a new feature raises the middle number, a fix the last one). Documentation, tests and wording fixes go in a dated entry like this one, without a new version.
