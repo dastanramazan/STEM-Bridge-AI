@@ -156,6 +156,11 @@ how student data is handled, `PRIVACY.md`.
 - One feature = one branch (`claude/<short-topic>`) = one PR, squash-merged.
   Always branch from fresh `origin/main`, never from another feature branch.
   Open or merge a PR only when asked.
+- **Versions:** raise the page version only when something a visitor sees or uses changes (new feature: the
+  middle number; fix: the last number). Docs, tests and wording-only changes get a dated CHANGELOG entry
+  "(no version change)". The version is written once, `APP_VERSION` in `index.html` (the footer and About fill
+  from it); on a release also update README's badge and status line and the CHANGELOG. `SCRIPT_VERSION` in
+  `Code.gs` changes only when `Code.gs` changes.
 - Test changes in a headless browser (Playwright is installed; run with
   `NODE_PATH=/opt/node22/lib/node_modules node script.js`), not just a
   syntax check. Keep test scripts outside the repo.
