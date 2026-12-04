@@ -84,6 +84,11 @@ function doPost(e) {
     return handleFeedback_(data);
   }
 
+  // A student's anonymous answers (three face questions and an optional school name). No name, email or free text.
+  if (data.action === 'student_feedback') {
+    return handleStudentFeedback_(data);
+  }
+
   // A teacher or coordinator tells the project which school set the tools up (optional, adults only).
   if (data.action === 'registerSchool') {
     return handleRegisterSchool_(data);
@@ -929,7 +934,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.21.0';
+const SCRIPT_VERSION = '0.22.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -977,7 +982,7 @@ function schoolInfo_() {
     app: 'stem-bridge-ai',
     version: SCRIPT_VERSION,
     school: getSchoolName_(),
-    features: ['feedback', 'feedback_v2', 'register_school'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
+    features: ['feedback', 'feedback_v2', 'student_feedback', 'register_school'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
     setup: { pin: !!getPin_(), aiKey: aiConfigured_(), teacherSignIn: !!getClientId_() },
     ai: getProvider_() ? { kind: 'custom', host: providerHost_(getProvider_().url), model: getProvider_().model } : { kind: 'gemini' }
   };
@@ -1253,6 +1258,68 @@ function handleFeedback_(data) {
   return jsonOutput_({ ok: true, feedback: true });
 }
 
+
+/* ── Students' anonymous feedback ──
+   Three questions answered with a face (1 = not really, 2 = a little, 3 = yes) and an optional school name, so the
+   project can see where an answer came from. No name, no email and no free text. The page's random device code is
+   used only to limit how often one device can send (it is not stored). Rows go into the "StudentFeedback" tab. */
+const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion'];
+const MAX_STUDENT_FEEDBACK_PER_DEVICE = 2;   // per 6 hours (the longest a script cache entry can last)
+const MAX_STUDENT_FEEDBACK_PER_HOUR = 200;   // across everyone, so a flood can't fill the Sheet
+
+function getStudentFeedbackTab_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('StudentFeedback');
+  if (!sheet) {
+    sheet = ss.insertSheet('StudentFeedback');
+    sheet.appendRow(STUDENT_FEEDBACK_HEADERS);
+    sheet.getRange('E:F').setNumberFormat('@'); // school and version stay plain text; the three answers stay numbers
+  }
+  return sheet;
+}
+
+function studentFaceValue_(v) {
+  const n = parseInt(v, 10);
+  return n >= 1 && n <= 3 ? n : '';
+}
+
+// A school name only: letters, digits, spaces and a few marks. Anything that looks like an email, a link or a phone number is dropped.
+function cleanSchoolName_(value) {
+  const t = cleanLine_(value, 80);
+  if (!t || /@|https?:|www\.|\d{5,}/i.test(t)) return '';
+  return t.replace(/[^\p{L}\p{N} .,'&()\-]/gu, '').replace(/^[-=+@.,'&()\s]+/, '').trim();
+}
+
+function handleStudentFeedback_(data) {
+  if (String(data.website === undefined || data.website === null ? '' : data.website).trim() !== '') {
+    return jsonOutput_({ ok: true, student_feedback: true }); // a bot filled the hidden box: pretend it worked, store nothing
+  }
+  const entry = {
+    liked: studentFaceValue_(data.liked),
+    clear: studentFaceValue_(data.clear),
+    helped: studentFaceValue_(data.helped),
+    school: cleanSchoolName_(data.school),
+    version: cleanLine_(data.page, 12)
+  };
+  if (entry.liked === '' && entry.clear === '' && entry.helped === '') {
+    return jsonOutput_({ error: 'Please pick a face for at least one question.', code: 'empty' });
+  }
+  const cache = CacheService.getScriptCache();
+  const hourKey = 'sfb_all_' + Math.floor(Date.now() / 3600000);
+  const deviceKey = 'sfb_dev_' + (cleanDeviceCode_(data.device) || 'none');
+  if (Number(cache.get(hourKey) || 0) >= MAX_STUDENT_FEEDBACK_PER_HOUR) {
+    return jsonOutput_({ error: 'Lots of answers are arriving right now. Please try again in a little while.', code: 'busy' });
+  }
+  if (Number(cache.get(deviceKey) || 0) >= MAX_STUDENT_FEEDBACK_PER_DEVICE) {
+    return jsonOutput_({ error: 'You already sent your answers. Thank you!', code: 'rate' });
+  }
+  withScriptLock_(() => {
+    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version]);
+  });
+  cache.put(hourKey, String(Number(cache.get(hourKey) || 0) + 1), 3600);
+  cache.put(deviceKey, String(Number(cache.get(deviceKey) || 0) + 1), 21600);
+  return jsonOutput_({ ok: true, student_feedback: true });
+}
 
 /* ═══════════════════════════════════════════════════════════════════
    OPTIONAL SCHOOL REGISTRATION

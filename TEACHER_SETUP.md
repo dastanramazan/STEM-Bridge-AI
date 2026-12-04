@@ -56,6 +56,15 @@ That's it. Later updates: if the website says your script is out of date, open
 **Extensions → Apps Script**, replace the code with the newest `Code.gs`, then
 **Deploy → Manage deployments → ✏️ → New version → Deploy**. Your PIN, key and data stay.
 
+### For the project owner: the students' feedback form
+
+The website offers a short anonymous feedback form for students (three faces and an optional school
+name) and a card at the bottom of the page that asks once, after about two minutes, for feedback from an
+adult or a student. The answers go to the **project's own script** (never a school's), into a
+**StudentFeedback** tab that the script makes itself. To switch the student form on, paste the newest
+`Code.gs` (version 0.22.0 or later) into the project's script and deploy a **New version**; the page then
+sees `student_feedback` in `?action=info`. Until then the card offers only the adult form.
+
 ### For the project owner: build the template once
 
 1. Create a new Google Sheet named "STEM Bridge AI: school template".

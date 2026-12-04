@@ -452,6 +452,17 @@
       .print-result .sample-note button{display:none !important;}
       .print-result .verify,.print-result .skill,.print-result .next,.print-result .ai-note{break-inside:avoid;}
     }
+    /* the feedback card at the bottom of the screen (does not cover the page, does not take focus) */
+    .nudge{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:700px;margin:0 auto;background:var(--surf);color:var(--txt);border:2px solid var(--a1);border-radius:16px;box-shadow:0 8px 28px rgba(20,30,60,.30);padding:14px 44px 14px 16px;display:none;flex-wrap:wrap;gap:10px 14px;align-items:center;}
+    .nudge:not([hidden]){display:flex;}
+    .nudge-text{flex:1 1 100%;line-height:1.45;}
+    .nudge-text b{display:block;font-size:1.05rem;margin-bottom:2px;}
+    .nudge-btns{display:flex;flex-wrap:wrap;gap:8px;width:100%;}
+    .nudge-btns .apikey-btn{flex:1 1 200px;}
+    .nudge-btns .nudge-go{border-color:var(--a1);background:var(--a1-bg);color:var(--a1-ink);}
+    .nudge .x{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--mut);font:inherit;font-size:1.2rem;min-width:40px;min-height:40px;cursor:pointer;border-radius:10px;}
+    @media(max-width:600px){.nudge{padding:10px 40px 10px 12px;gap:8px;}.nudge-text{font-size:.92rem;}.nudge-btns .nudge-later{display:none;}} /* on a phone the ✕ does the same as Not now */
+    @media print{.nudge{display:none !important;}}
     .reg-card{margin-top:12px;border:2px solid var(--border2);border-radius:14px;background:var(--surf);padding:12px 14px;}
     .reg-card h3{font-size:1rem;margin:0 0 4px;}
     .reg-card fieldset{border:0;margin:10px 0 0;padding:0;min-width:0;}
@@ -893,7 +904,7 @@
     <div class="dash-body privacy-sheet">
       <p class="dash-note"><b>For teachers and school administrators.</b> This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.</p>
       <h3>What students enter</h3>
-      <p>A first name (saved only in their own browser) and their writing, code, or a photo of paper work.</p>
+      <p>A first name (saved only in their own browser) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text.</p>
       <h3>Where it goes</h3>
       <p id="privWhere">Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic, Google, or the provider they typed in.</p>
       <h3>What your school's Google Sheet records</h3>
@@ -1061,6 +1072,26 @@
 </div>
 
 <!-- ═══════════════════════════════ FEEDBACK FORM ══ -->
+<div class="nudge" id="feedbackNudge" role="region" aria-label="Please share your feedback" hidden>
+  <button class="x" type="button" onclick="snoozeNudge()" aria-label="Not now">✕</button>
+  <div class="nudge-text"><b>Help us improve STEM Bridge AI</b>Please share your feedback if you can. It takes about a minute, and it helps us improve this tool.</div>
+  <div class="nudge-btns">
+    <button type="button" class="apikey-btn nudge-go" onclick="nudgeChoose('adult')">I'm a teacher, parent, or school leader</button>
+    <button type="button" class="apikey-btn nudge-go" id="nudgeStudentBtn" onclick="nudgeChoose('student')" hidden>I'm a student</button>
+    <button type="button" class="apikey-btn nudge-later" onclick="snoozeNudge()">Not now</button>
+  </div>
+</div>
+
+<div class="dash-overlay" id="studentFeedbackOverlay" hidden>
+  <div class="dash-modal" style="max-width:560px;" role="dialog" aria-modal="true" aria-labelledby="studentFeedbackTitle">
+    <div class="dash-head">
+      <span id="studentFeedbackTitle">💬 Tell us what you think</span>
+      <button class="dash-close" type="button" onclick="closeStudentFeedback()" aria-label="Close this form">✕</button>
+    </div>
+    <div class="dash-body" id="studentFeedbackBody"></div>
+  </div>
+</div>
+
 <div class="dash-overlay" id="feedbackOverlay" hidden>
   <div class="dash-modal" style="max-width:640px;" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
     <div class="dash-head">
@@ -2018,13 +2049,14 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.22.1';
+  const APP_VERSION = '0.23.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
   const FEEDBACK_INTENT = [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']];
   let feedbackAvail = null; // null = not checked yet
   let feedbackV2 = false;   // the project's script understands the identifying questions
+  let studentFeedbackAvail = false; // ...and the students' anonymous form
 
   function feedbackLinkHtml() {
     return `<p class="dash-note" style="margin-top:14px;">Tried it? <a href="#" onclick="event.preventDefault();openFeedback()">Tell us what you think (about a minute)</a></p>`;
@@ -2048,6 +2080,7 @@
     feedbackAvail = !!(info && info.ok === true && Array.isArray(info.features) && info.features.includes('feedback'));
     // A script that lists feedback_v2 can take the identifying questions; an older one gets the short form.
     feedbackV2 = feedbackAvail && info.features.includes('feedback_v2');
+    studentFeedbackAvail = feedbackAvail && info.features.includes('student_feedback');
     return feedbackAvail;
   }
 
@@ -2961,6 +2994,136 @@
   function hideRateStrip() {
     safeSet('local', RATE_STRIP_STORAGE, '1');
     document.getElementById('rateStrip').hidden = true;
+  }
+
+  /* ── Students' anonymous feedback: three faces and, if they like, the name of their school. No name, email or free text. ── */
+  const STUDENT_SENT_STORAGE = 'stemBridgeStudentFeedbackAt';
+
+  function closeStudentFeedback() { document.getElementById('studentFeedbackOverlay').hidden = true; }
+
+  function faceQuestionHtml(name, label, faces) {
+    return `<fieldset class="fb-q"><legend>${label}</legend><div class="fb-choices">${faces.map(([v, emoji, text]) =>
+      `<label class="fb-pill"><input type="radio" name="${name}" value="${v}"><span><span aria-hidden="true">${emoji}</span> ${escHtml(text)}</span></label>`).join('')}</div></fieldset>`;
+  }
+
+  async function openStudentFeedback() {
+    const body = document.getElementById('studentFeedbackBody');
+    document.getElementById('studentFeedbackOverlay').hidden = false;
+    body.innerHTML = '<p>Loading…</p>';
+    let ok;
+    try { ok = await feedbackAvailable() && studentFeedbackAvail; } catch (e) {
+      body.innerHTML = "<p>Couldn't reach the server just now. Please try again in a little while.</p>";
+      return;
+    }
+    if (!ok) {
+      body.innerHTML = "<p>This form isn't switched on yet. Thank you for wanting to help!</p>";
+      return;
+    }
+    const sentAt = Number(safeGet('local', STUDENT_SENT_STORAGE) || 0);
+    if (sentAt && Date.now() - sentAt < 24 * 3600 * 1000) {
+      body.innerHTML = '<p>You already sent your answers today. Thank you! 💙</p>';
+      return;
+    }
+    body.innerHTML = `
+      <form id="studentFbForm" onsubmit="submitStudentFeedback(event)" novalidate>
+        <p class="dash-note">This is for students. It is <b>anonymous</b>: please do not type your name. It takes less than a minute.</p>
+        ${faceQuestionHtml('sfLiked', '1. Did you like using STEM Bridge AI?', [[1, '😕', 'Not really'], [2, '🙂', 'A little'], [3, '😀', 'Yes!']])}
+        ${faceQuestionHtml('sfClear', '2. Was the feedback easy to understand?', [[1, '😕', 'Hard'], [2, '🙂', 'OK'], [3, '😀', 'Easy']])}
+        ${faceQuestionHtml('sfHelped', '3. Did it help you with your work?', [[1, '😕', 'No'], [2, '🙂', 'A bit'], [3, '😀', 'Yes!']])}
+        <label class="fl" for="sfSchool">Your school (optional)</label>
+        <input type="text" id="sfSchool" class="t-input" maxlength="80" autocomplete="off" placeholder="For example: Lincoln Middle School" />
+        <p class="dash-note" style="margin-top:4px;">Type only the name of your school, not your own name. This helps us see where answers come from.</p>
+        <div class="fb-trap" aria-hidden="true"><label>Website <input type="text" id="sfWebsite" tabindex="-1" autocomplete="off" /></label></div>
+        <button type="submit" class="btn-main writing-btn" id="sfSend" style="margin-top:14px;">Send</button>
+        <div id="sfMsg" class="photo-msg" role="status"></div>
+      </form>`;
+    // A student who connected to a school: fill in its name (they can change or empty it).
+    if (LOG_ENDPOINT !== DEFAULT_LOG_ENDPOINT) {
+      try {
+        const info = await fetchSchoolInfo(LOG_ENDPOINT);
+        const box = document.getElementById('sfSchool');
+        if (box && !box.value && typeof info.school === 'string') box.value = info.school.slice(0, 80);
+      } catch (e) { /* leave it empty */ }
+    }
+  }
+
+  async function submitStudentFeedback(event) {
+    event.preventDefault();
+    const val = name => { const el = document.querySelector(`#studentFbForm input[name="${name}"]:checked`); return el ? el.value : ''; };
+    const msg = document.getElementById('sfMsg');
+    const school = document.getElementById('sfSchool').value.trim();
+    if (!val('sfLiked') && !val('sfClear') && !val('sfHelped')) { msg.className = 'photo-msg'; msg.textContent = 'Please pick a face for at least one question.'; return; }
+    if (/@|https?:|www\.|\d{5,}/i.test(school)) { msg.className = 'photo-msg'; msg.textContent = 'Please type only the name of your school.'; return; }
+    const btn = document.getElementById('sfSend');
+    btn.disabled = true;
+    msg.className = 't-ok';
+    msg.textContent = 'Sending…';
+    try {
+      const data = await fetchJsonWithTimeout(DEFAULT_LOG_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight Apps Script can't answer
+        body: JSON.stringify({ action: 'student_feedback', device: getDeviceCode(), liked: val('sfLiked'), clear: val('sfClear'), helped: val('sfHelped'),
+          school, website: document.getElementById('sfWebsite').value, page: APP_VERSION })
+      });
+      if (data && data.student_feedback === true) {
+        safeSet('local', STUDENT_SENT_STORAGE, String(Date.now()));
+        markNudgeDone();
+        document.getElementById('studentFeedbackBody').innerHTML = '<p><b>Thank you!</b> 💙 Your answers help us make STEM Bridge AI better.</p>';
+        return;
+      }
+      msg.className = 'photo-msg';
+      msg.textContent = (data && typeof data.error === 'string' && data.error) || "That didn't go through. Please try again later.";
+    } catch (e) {
+      msg.className = 'photo-msg';
+      msg.textContent = (e && e.message) || "That didn't go through. Please try again later.";
+    }
+    btn.disabled = false;
+  }
+
+  /* ── The feedback card: two minutes after the page opens (time with the tab in view), at the bottom of the screen.
+        Asked once; "Not now" or just leaving it means not again for 3 days; opening a form or sending feedback means never again.
+        It waits while a window is open, a check is running, or someone is typing. Only the time it was shown is kept. ── */
+  const NUDGE_STORAGE = 'stemBridgeNudge';
+  const NUDGE_AFTER_SECONDS = 120;
+  const NUDGE_SNOOZE_MS = 3 * 24 * 3600 * 1000;
+  let nudgeSeconds = 0, nudgeTimer = null, lastTypedAt = 0;
+
+  function nudgeState() { try { return JSON.parse(safeGet('local', NUDGE_STORAGE) || '{}') || {}; } catch (e) { return {}; } }
+  function nudgeWanted() {
+    const st = nudgeState();
+    if (st.done) return false;
+    if (Number(safeGet('local', FEEDBACK_SENT_STORAGE) || 0) || Number(safeGet('local', STUDENT_SENT_STORAGE) || 0)) return false;
+    return !(st.until && Date.now() < st.until);
+  }
+  function markNudgeDone() { safeSet('local', NUDGE_STORAGE, JSON.stringify({ done: true })); hideNudge(); }
+  function hideNudge() { document.getElementById('feedbackNudge').hidden = true; if (nudgeTimer) { clearInterval(nudgeTimer); nudgeTimer = null; } }
+  function snoozeNudge() { hideNudge(); }  // the "not before 3 days" time was already saved when the card appeared
+  function nudgeChoose(kind) {
+    markNudgeDone();
+    if (kind === 'student') openStudentFeedback(); else openFeedback();
+  }
+  function pageIsIdle() {
+    if (document.querySelector('.dash-overlay:not([hidden])')) return false;
+    if ([...document.querySelectorAll('button:disabled')].some(btn => /…\s*$/.test(btn.textContent))) return false; // a check is running ("Checking…", "Thinking…", "Grading…")
+    return Date.now() - lastTypedAt > 15000;
+  }
+  function showNudge() {
+    safeSet('local', NUDGE_STORAGE, JSON.stringify({ until: Date.now() + NUDGE_SNOOZE_MS })); // shown once; not again for 3 days
+    document.getElementById('nudgeStudentBtn').hidden = !studentFeedbackAvail;
+    document.getElementById('feedbackNudge').hidden = false;
+    if (nudgeTimer) { clearInterval(nudgeTimer); nudgeTimer = null; }
+  }
+  function initNudge() {
+    document.addEventListener('input', () => { lastTypedAt = Date.now(); }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('feedbackNudge').hidden) snoozeNudge(); });
+    if (!nudgeWanted()) return;
+    nudgeTimer = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      nudgeSeconds++;
+      if (nudgeSeconds < NUDGE_AFTER_SECONDS || nudgeSeconds % 5 !== 0 || !pageIsIdle() || !nudgeWanted()) return;
+      try { if (!(await feedbackAvailable())) { hideNudge(); return; } } catch (e) { return; } // couldn't ask the server: try again in 5 seconds
+      if (pageIsIdle()) showNudge();
+    }, 1000);
   }
 
   // Extra context when the code is for a VEX robot. Empty for every other language.
@@ -5275,6 +5438,7 @@ Return ONLY valid JSON (no markdown, no preamble):
   initClass();
   initFeedbackLang();
   initRateStrip();
+  initNudge();
   handleSchoolLink();
 </script>
 </body>
