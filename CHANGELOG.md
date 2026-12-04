@@ -6,6 +6,10 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.22.1] — 2026-12-04 — Save and Print on the Sample Result
+
+- **"See a sample result" now shows Save as Word and Print or save as PDF.** Before, the sample left them out on purpose, so a visitor who only looked at the sample (and not at a real result) could think Science Writing and Coding Helper had no way to save or print. Real results always had both. The Word file, the printout and the file name are marked "sample", and the sample note says nothing was sent anywhere.
+
 ## 2026-12-01 — Version kept in one place (no version change)
 
 - The page's version is now written once (`APP_VERSION` in `index.html`); the footer and About show it from there, so they and the version sent with feedback cannot disagree. From now on the version number changes only when something a visitor sees or uses changes (a new feature raises the middle number, a fix the last one). Documentation, tests and wording fixes go in a dated entry like this one, without a new version.
