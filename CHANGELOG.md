@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.23.0] — 2026-12-04 — Feedback Card and an Anonymous Form for Students
+
+- **A card at the bottom asks for feedback.** About two minutes after the page opens (counting only while the tab is in view) a small card says "Help us improve STEM Bridge AI. Please share your feedback if you can. It takes about a minute, and it helps us improve this tool." with two choices, **I'm a teacher, parent, or school leader** and **I'm a student**, and **Not now**. It does not cover the page or take focus, and Escape or ✕ closes it (on a phone ✕ is the "Not now").
+- **When it shows.** Once per device: after **Not now** (or if it is just ignored) it waits 3 days; opening a form or sending feedback means it does not come back. It waits while a window is open, a check is running or someone is typing. It shows only when the project's script says the feedback forms are switched on.
+- **An anonymous form for students.** Three questions, each answered with a face (did you like it, was the feedback easy to understand, did it help), and an optional school name so the project can see where an answer comes from (filled in from a connected school; the box refuses an email, a link or a long number). No name, email or free text. Answers go to the project's own script, into a **StudentFeedback** tab, with limits on how often one device can send (the device code is not stored). Students are never sent to the adult form.
+- **Project script 0.22.0.** The project owner must paste the new `Code.gs` into the default script and deploy a New version for the student form to appear; until then the card offers only the adult form.
+- The Privacy window and PRIVACY.md list the student form.
+
 ## [0.22.1] — 2026-12-04 — Save and Print on the Sample Result
 
 - **"See a sample result" now shows Save as Word and Print or save as PDF.** Before, the sample left them out on purpose, so a visitor who only looked at the sample (and not at a real result) could think Science Writing and Coding Helper had no way to save or print. Real results always had both. The Word file, the printout and the file name are marked "sample", and the sample note says nothing was sent anywhere.

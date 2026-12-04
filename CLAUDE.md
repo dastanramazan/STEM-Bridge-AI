@@ -47,6 +47,12 @@ how student data is handled, `PRIVACY.md`.
 
 ## Feedback form
 
+- Students have their own anonymous form (`student_feedback`): three face questions and an optional school name,
+  no name, email or free text (`cleanSchoolName_` drops emails, links, long numbers). It posts to
+  `DEFAULT_LOG_ENDPOINT`, is shown only when `?action=info` lists `student_feedback`, and the device code is used
+  only to rate-limit, never stored. Never send students to the adult form. A card at the bottom (`#feedbackNudge`)
+  asks once after 2 minutes of the tab being visible; "Not now" or ignoring it waits 3 days; opening a form or
+  sending feedback ends it; it waits while a window is open, a check is running or someone is typing.
 - The "Rate this tool" form is for adults and collects no student information. Its fuller version
   (`feedback_v2`) requires name, role, organization, state, email and what they tried, with optional
   permissions to quote with a name and to ask for a letter; show it only when the project script lists
