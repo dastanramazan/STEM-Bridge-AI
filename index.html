@@ -449,6 +449,7 @@
       .print-result #output-panel .panel-head,.print-result #output-panel .res-save,.print-result #output-panel .res-tools,
       .print-result #output-panel .sample-btn,.print-result #output-panel .err-fix{display:none !important;}
       .print-result .print-brand{display:block !important;font-size:1.1rem;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #000;color:#000;}
+      .print-result .sample-note button{display:none !important;}
       .print-result .verify,.print-result .skill,.print-result .next,.print-result .ai-note{break-inside:avoid;}
     }
     .reg-card{margin-top:12px;border:2px solid var(--border2);border-radius:14px;background:var(--surf);padding:12px 14px;}
@@ -1362,11 +1363,12 @@
   }
 
   // Prints only the feedback on screen (a print style hides the form, buttons and the rest of the page while this runs).
+  function showingSampleOnScreen() { return !!(lastFeedback && lastFeedback.sample); }
   function printResult() {
     const brand = document.getElementById('printBrand');
     const name = getStudentName();
     const date = new Date().toLocaleDateString(resultLang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    brand.textContent = tx('My feedback from STEM Bridge AI') + (name ? ' · ' + name : '') + ' · ' + date;
+    brand.textContent = tx('My feedback from STEM Bridge AI') + (showingSampleOnScreen() ? ' (sample)' : '') + (name ? ' · ' + name : '') + ' · ' + date;
     brand.hidden = false;
     document.body.classList.add('print-result');
     const done = () => { document.body.classList.remove('print-result'); brand.hidden = true; window.removeEventListener('afterprint', done); };
@@ -2016,7 +2018,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.22.0';
+  const APP_VERSION = '0.22.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2943,10 +2945,10 @@
       if (coding) renderCodingFeedback(JSON.parse(JSON.stringify(SAMPLE_CODING)));
       else renderWritingFeedback(JSON.parse(JSON.stringify(SAMPLE_WRITING)));
     } finally { showingSample = false; }
-    lastFeedback = null; // a sample is not the student's work, so there is nothing to save as Word
+    // A sample can be saved as Word or printed too, so a visitor can see how those work. The file is marked "sample".
+    if (lastFeedback) lastFeedback.sample = true;
     const out = document.getElementById('output-body');
-    const save = out.querySelector('.res-save'); if (save) save.remove();
-    out.insertAdjacentHTML('afterbegin', `<div class="sample-note" role="note"><span>👀 <b>This is a sample.</b> It was written in advance for our example ${coding ? 'question' : 'lab report'} to show what feedback looks like. It did not use the AI, and nothing was sent or saved.</span><button type="button" class="apikey-btn" onclick="setMode(currentMode)">Close sample</button></div>`);
+    out.insertAdjacentHTML('afterbegin', `<div class="sample-note" role="note"><span>👀 <b>This is a sample.</b> It was written in advance for our example ${coding ? 'question' : 'lab report'} to show what feedback looks like. It did not use the AI, and nothing was sent anywhere. You can still try Save as Word or Print to see how they work.</span><button type="button" class="apikey-btn" onclick="setMode(currentMode)">Close sample</button></div>`);
     if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) document.getElementById('output-panel').scrollIntoView({ block: 'start' });
   }
 
@@ -3608,7 +3610,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const d = fb.d;
     const date = new Date().toLocaleDateString(resultLang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-    title(tx('My feedback from STEM Bridge AI'));
+    title(tx('My feedback from STEM Bridge AI') + (fb.sample ? ' (sample)' : ''));
     para([`${tx('Name')}: ${fb.name || tx('Student')}`, `${tx('Date')}: ${date}`, `${tx('Tool')}: ${fb.tool}`, ...fb.details.map(([k, v]) => `${tx(k)}: ${v}`)].join('   ·   '), { color: '46526E' });
 
     h1(fb.headline);
@@ -3675,7 +3677,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `STEM-Bridge-feedback_${fileSlug(fb.name)}_${stamp}.docx`;
+    a.download = `STEM-Bridge-${fb.sample ? 'sample' : 'feedback'}_${fileSlug(fb.name)}_${stamp}.docx`;
     document.body.appendChild(a);
     a.click();
     a.remove();
