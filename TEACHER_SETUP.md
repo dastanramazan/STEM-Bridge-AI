@@ -336,6 +336,13 @@ question is faster). It never records what the student wrote.
   applies: if you raise the numbers, raise that limit too. Only successful
   checks count, and counters reset every midnight in the script's time
   zone. Anyone using their own API key is not limited.
+- **Questions have their own limit.** Under a result, students can ask up to 5
+  questions about their own feedback (*Ask about your work*). These are counted
+  apart from checks, so they never use up a student's checks: by default 7 a day
+  per student, 35 per computer and 300 for the whole school. Change the
+  per-student and whole-school numbers in the same *Daily limits* section. Nothing
+  of the conversation is saved, and you will not see the questions. This needs
+  script 0.23.0 or later.
 - **The website no longer needs editing.** The older method asked you to change `LOG_ENDPOINT` in `index.html` on GitHub. With the Quick start you paste your Web app URL in ⚙️ Settings instead, and the website remembers it on that device. Students get a link that carries your school's address.
 - If `LOG_ENDPOINT` is left blank, both the default AI connection and
   usage tracking are disabled — students would need to provide their own

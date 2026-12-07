@@ -57,8 +57,15 @@ const LIMIT_SETTINGS = {             // kind: [setting name, standard value, low
   student: ['LIMIT_STUDENT', DAILY_LIMIT_PER_STUDENT, 1, 200],
   device: ['LIMIT_DEVICE', DAILY_LIMIT_PER_DEVICE, 1, 1000],
   class: ['LIMIT_CLASS', DAILY_LIMIT_PER_CLASS, 1, 2000],
-  school: ['LIMIT_SCHOOL', DAILY_LIMIT_TOTAL, 1, 10000]
+  school: ['LIMIT_SCHOOL', DAILY_LIMIT_TOTAL, 1, 10000],
+  // Questions a student asks about their own feedback ("Ask about your work") have their own, separate allowance,
+  // so asking never uses up the checks themselves.
+  chat: ['LIMIT_CHAT', 7, 1, 100],
+  chatDevice: ['LIMIT_CHAT_DEVICE', 35, 1, 1000],
+  chatSchool: ['LIMIT_CHAT_SCHOOL', 300, 1, 10000]
 };
+const LIMIT_NAMES = { student: 'per-student', device: 'per-computer', class: 'per-class', school: 'whole-school',
+  chat: 'questions per student', chatDevice: 'questions per computer', chatSchool: 'questions for the whole school' };
 // Photo Check: how many page photos one request may carry, and how big each
 // (base64 text) may be. The app already shrinks photos well below this.
 const MAX_IMAGES = 4;
@@ -120,7 +127,7 @@ function handleGenerate_(data) {
     return jsonOutput_({ error: { code: 400, status: 'NOT_CONFIGURED', message: "This school's AI key isn't set up yet. Please ask your administrator to finish the setup (Google Sheet menu: STEM Bridge AI > Set up)." } });
   }
 
-  const who = { name: data.name, device: cleanDeviceCode_(data.device), classCode: cleanClassCode_(data.classCode) };
+  const who = { name: data.name, device: cleanDeviceCode_(data.device), classCode: cleanClassCode_(data.classCode), chat: data.kind === 'chat' };
   const limitError = reserveAnalysis_(who);
   if (limitError) {
     return jsonOutput_({ error: { code: 429, status: 'DAILY_LIMIT', message: limitError } });
@@ -232,6 +239,13 @@ function reserveAnalysis_(who) {
     const keys = limitKeys_(who);
     pruneOldCounters_(props, keys.day);
     const used = k => Number(props.getProperty(k) || 0);
+    if (keys.chat) {
+      if (used(keys.student) >= getLimit_('chat')) return `You've asked all ${getLimit_('chat')} questions for today. Come back tomorrow!`;
+      if (keys.device && used(keys.device) >= getLimit_('chatDevice')) return "This computer has asked all of today's questions. Please try again tomorrow.";
+      if (used(keys.total) >= getLimit_('chatSchool')) return "Your school has used all of today's questions. Please try again tomorrow.";
+      keys.all.forEach(k => props.setProperty(k, String(used(k) + 1)));
+      return null;
+    }
     if (used(keys.student) >= getLimit_('student')) {
       return `You've used all ${getLimit_('student')} analyses for today. Come back tomorrow!`;
     }
@@ -286,6 +300,16 @@ function limitKeys_(who) {
   const name = String(w.name || '(unknown)').trim().toLowerCase().slice(0, 60) || '(unknown)';
   const device = cleanDeviceCode_(w.device);
   const classCode = cleanClassCode_(w.classCode);
+  if (w.chat) { // questions about one's own feedback: separate counters, no class counter
+    const chatKeys = {
+      day: day, chat: true,
+      total: `count|${day}|*chattotal*`,
+      student: device ? `count|${day}|*chat*|${name}|${device}` : `count|${day}|*chat*|${name}`,
+      device: device ? `count|${day}|*chatdevice*|${device}` : ''
+    };
+    chatKeys.all = [chatKeys.student, chatKeys.device, chatKeys.total].filter(Boolean);
+    return chatKeys;
+  }
   const keys = {
     day: day,
     total: `count|${day}|*total*`,
@@ -934,7 +958,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.22.0';
+const SCRIPT_VERSION = '0.23.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -982,7 +1006,7 @@ function schoolInfo_() {
     app: 'stem-bridge-ai',
     version: SCRIPT_VERSION,
     school: getSchoolName_(),
-    features: ['feedback', 'feedback_v2', 'student_feedback', 'register_school'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
+    features: ['feedback', 'feedback_v2', 'student_feedback', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
     setup: { pin: !!getPin_(), aiKey: aiConfigured_(), teacherSignIn: !!getClientId_() },
     ai: getProvider_() ? { kind: 'custom', host: providerHost_(getProvider_().url), model: getProvider_().model } : { kind: 'gemini' }
   };
@@ -1019,7 +1043,7 @@ function getSetupStatus() {
   return Object.assign(schoolInfo_(), {
     domains: getAllowedDomains_().join(', '),
     webAppUrl: webAppUrl_(),
-    limits: { student: getLimit_('student'), device: getLimit_('device'), class: getLimit_('class'), school: getLimit_('school') }
+    limits: { student: getLimit_('student'), device: getLimit_('device'), class: getLimit_('class'), school: getLimit_('school'), chat: getLimit_('chat'), chatSchool: getLimit_('chatSchool') }
   });
 }
 
@@ -1099,9 +1123,10 @@ function saveSetup(form) {
       if (raw === '') return;
       const spec = LIMIT_SETTINGS[kind];
       const n = /^\d{1,6}$/.test(raw) ? parseInt(raw, 10) : NaN;
-      if (n === 0) { setSetting_(spec[0], ''); notes.push(`The ${kind} limit is back to the standard ${spec[1]}.`); }
-      else if (n >= spec[2] && n <= spec[3]) { setSetting_(spec[0], String(n)); notes.push(`The ${kind} limit is now ${n} a day.`); }
-      else problems.push(`The ${kind} limit must be a whole number from ${spec[2]} to ${spec[3]} (or 0 for the standard ${spec[1]}).`);
+      const label = LIMIT_NAMES[kind] || kind;
+      if (n === 0) { setSetting_(spec[0], ''); notes.push(`The ${label} limit is back to the standard ${spec[1]}.`); }
+      else if (n >= spec[2] && n <= spec[3]) { setSetting_(spec[0], String(n)); notes.push(`The ${label} limit is now ${n} a day.`); }
+      else problems.push(`The ${label} limit must be a whole number from ${spec[2]} to ${spec[3]} (or 0 for the standard ${spec[1]}).`);
     });
   }
 
@@ -1143,6 +1168,9 @@ function setupDialogHtml_() {
     + '<label for="lim_device">Per computer</label><input id="lim_device" inputmode="numeric" maxlength="6">'
     + '<label for="lim_class">Per class</label><input id="lim_class" inputmode="numeric" maxlength="6">'
     + '<label for="lim_school">Whole school</label><input id="lim_school" inputmode="numeric" maxlength="6">'
+    + '<small>Questions a student asks about their own feedback (Ask about your work) have their own allowance.</small>'
+    + '<label for="lim_chat">Questions per student</label><input id="lim_chat" inputmode="numeric" maxlength="6">'
+    + '<label for="lim_chatSchool">Questions, whole school</label><input id="lim_chatSchool" inputmode="numeric" maxlength="6">'
     + '<button id="save">Save</button><div id="result"></div>'
     + '<div id="next" class="box" style="display:none"><b>Last step: publish it</b><ol>'
     + '<li>Close this window. Click <b>Extensions → Apps Script</b>.</li>'
@@ -1154,13 +1182,13 @@ function setupDialogHtml_() {
     + 'function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}'
     + 'function show(s){var h="<b>Your setup</b>"+line(s.setup.pin,s.setup.pin?"Teacher PIN is set":"Teacher PIN is not set yet")+line(s.setup.aiKey,s.setup.aiKey?(s.ai&&s.ai.kind==="custom"?"AI provider is set: "+esc(s.ai.host)+" ("+esc(s.ai.model)+")":"AI key is set"):"AI key is not set yet")+line(s.setup.teacherSignIn,s.setup.teacherSignIn?"Teacher sign-in is available":"Teacher sign-in is off (optional)");'
     + 'h+=s.webAppUrl?"<div>Your school address:<br><code>"+esc(s.webAppUrl)+"</code></div>":"<div>Not published yet. See the last step below.</div>";document.getElementById("status").innerHTML=h;'
-    + 'document.getElementById("school").placeholder=s.school||document.getElementById("school").placeholder;document.getElementById("domains").value=s.domains||"";["student","device","class","school"].forEach(function(k){document.getElementById("lim_"+k).value=s.limits[k];});'
+    + 'document.getElementById("school").placeholder=s.school||document.getElementById("school").placeholder;document.getElementById("domains").value=s.domains||"";["student","device","class","school","chat","chatSchool"].forEach(function(k){document.getElementById("lim_"+k).value=s.limits[k];});'
     + 'if(s.setup.pin&&s.setup.aiKey)document.getElementById("next").style.display="block";}'
     + 'google.script.run.withSuccessHandler(show).getSetupStatus();'
     + 'document.getElementById("save").onclick=function(){var b=this;b.disabled=true;document.getElementById("result").innerHTML="Saving…";'
     + 'google.script.run.withSuccessHandler(function(s){b.disabled=false;var h="";(s.notes||[]).forEach(function(n){h+=line(true,esc(n));});(s.problems||[]).forEach(function(p){h+=line(false,esc(p));});document.getElementById("result").innerHTML=h;document.getElementById("pin").value="";document.getElementById("key").value="";document.getElementById("provKey").value="";document.getElementById("provReset").checked=false;show(s);})'
     + '.withFailureHandler(function(e){b.disabled=false;document.getElementById("result").innerHTML=line(false,esc(e.message||e));})'
-    + '.saveSetup({school:document.getElementById("school").value,pin:document.getElementById("pin").value,key:document.getElementById("key").value,providerUrl:document.getElementById("provUrl").value,providerModel:document.getElementById("provModel").value,providerKey:document.getElementById("provKey").value,providerReset:document.getElementById("provReset").checked,domains:document.getElementById("domains").value,limits:{student:document.getElementById("lim_student").value,device:document.getElementById("lim_device").value,class:document.getElementById("lim_class").value,school:document.getElementById("lim_school").value}});};'
+    + '.saveSetup({school:document.getElementById("school").value,pin:document.getElementById("pin").value,key:document.getElementById("key").value,providerUrl:document.getElementById("provUrl").value,providerModel:document.getElementById("provModel").value,providerKey:document.getElementById("provKey").value,providerReset:document.getElementById("provReset").checked,domains:document.getElementById("domains").value,limits:{student:document.getElementById("lim_student").value,device:document.getElementById("lim_device").value,class:document.getElementById("lim_class").value,school:document.getElementById("lim_school").value,chat:document.getElementById("lim_chat").value,chatSchool:document.getElementById("lim_chatSchool").value}});};'
     + '</script></body></html>';
 }
 
