@@ -6,7 +6,7 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
-## [0.24.0] — 2026-12-06 — Ask About Your Work
+## [0.24.0] — 2026-12-07 — Ask About Your Work
 
 - **Students can ask questions about their own feedback.** Under a Science Writing or Photo Check result there is now **Ask about your work**: the student types a question (or taps a starter such as "What does this word mean…", "Why is my next step important?" or "Can you explain my feedback in easier words?") and the AI explains the word, the idea or the feedback for their grade, in English or Spanish. It remembers the last answers, so the student can ask a follow-up.
 - **The same rules as the feedback.** The AI explains and ends with a question to think about; it never rewrites the student's text or writes answers for them, talks only about this work and its science ideas, does not ask for personal information, and tells a student who seems hurt, unsafe or very upset to talk to a teacher, counselor or another trusted adult. Kindergarten and 1st grade get very short sentences.
