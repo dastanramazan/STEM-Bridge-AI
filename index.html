@@ -87,6 +87,13 @@
     .rate-strip{align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--surf);}
     .rate-strip:not([hidden]){display:flex;}
     .rate-strip p{flex:1;min-width:14ch;line-height:1.45;}
+    .intro-strip{margin-bottom:14px;padding:12px 16px;border:1px solid var(--border2);border-radius:14px;background:var(--surf);}
+    .intro-strip .intro-what{line-height:1.5;}
+    .intro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;}
+    .intro-or{color:var(--mut);font-size:.95rem;}
+    .start-steps{padding-left:1.2em;}
+    .start-steps>li{margin:12px 0;line-height:1.5;}
+    .start-steps .apikey-btn{margin-top:8px;}
     .rate-strip .x{background:none;border:0;color:var(--mut);font:inherit;font-size:1.2rem;min-width:40px;min-height:40px;cursor:pointer;border-radius:10px;}
     .sample-note{border-left:6px solid var(--a1);background:var(--tip-bg);border-radius:0 12px 12px 0;padding:10px 14px;margin:0 0 12px;line-height:1.5;display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;}
     .sample-note span{flex:1;min-width:18ch;}
@@ -579,6 +586,13 @@
 <main id="main" tabindex="-1">
 <!-- ═══════════════════════════════ GREETING ══ -->
 <section class="hello page" id="hello">
+  <div class="intro-strip" id="introStrip" hidden>
+    <p class="intro-what"><b>STEM Bridge AI</b> is a free feedback helper for STEM classes. Students get hints on their science writing, their code, and their work on paper, not the answers.</p>
+    <div class="intro-actions">
+      <button type="button" class="apikey-btn" onclick="openStart()">👩‍🏫 I'm a teacher: how does it work?</button>
+      <span class="intro-or">Student? Type your name below.</span>
+    </div>
+  </div>
   <div class="hello-ask" id="helloAsk">
     <div class="avatar" aria-hidden="true">🙂</div>
     <div class="hello-main">
@@ -960,10 +974,11 @@
 
       <details class="dash-list" id="schoolSection" style="margin-top:18px;">
         <summary>🏫 For teachers: set up my school</summary>
-        <p class="dash-note" id="schoolStatus" style="margin-top:8px;"></p>
+        <p class="dash-note" style="margin-top:8px;">You don't need this to try the tools: they already work on the project's shared demo connection. Set it up when you want your own class list, a PIN-protected dashboard, and your own limits. About 10 minutes, no code.</p>
+        <p class="dash-note" id="schoolStatus"></p>
         <div id="schoolNotes"></div>
         <ol class="about-list">
-          <li>Make your own copy of the template Sheet; it already contains the script. <a id="schoolTemplateLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open the template</a><span id="schoolTemplateNone">Your project contact will send you the link.</span></li>
+          <li>Make your own copy of the template Sheet; it already contains the script. <a id="schoolTemplateLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open the template</a><span id="schoolTemplateNone">No template link yet? Follow the step-by-step guide in <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/TEACHER_SETUP.md#manual-setup-the-older-method-still-works" target="_blank" rel="noopener noreferrer">TEACHER_SETUP.md</a>.</span></li>
           <li>In your copy, reload the page and open the menu <b>STEM Bridge AI → Set up / check my setup</b>. Type a PIN and paste your free AI key.</li>
           <li>In the Sheet: <b>Extensions → Apps Script → Deploy → New deployment → Web app</b> (Execute as <b>Me</b>, access <b>Anyone</b>) and copy the <b>Web app URL</b>.</li>
           <li>Paste that address here:</li>
@@ -1055,8 +1070,34 @@
       </ul>
       <p><b>Why we built it:</b> every student benefits from quick, personalized feedback, but it is hard for one teacher to give it to everyone. This tool is designed to help teachers offer it, especially in schools with limited resources.</p>
       <p><button type="button" class="apikey-btn" onclick="openFeedback()">💬 Rate this tool (about a minute)</button></p>
-      <p>For teachers: <a href="lesson.html" target="_blank" rel="noopener noreferrer">try it in one 45-minute class period</a>.</p>
+      <p>For teachers: <a href="#" onclick="event.preventDefault();closeAbout();openStart()">start here</a>, or <a href="lesson.html" target="_blank" rel="noopener noreferrer">try it in one 45-minute class period</a>.</p>
       <p>Version <span data-app-version></span> · MIT License · <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">Source code</a> · <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();closeAbout();openPrivacy()">Privacy at a glance</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ START HERE (teachers) ══ -->
+<div class="dash-overlay" id="startOverlay" hidden>
+  <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="startTitle" tabindex="-1">
+    <div class="dash-head">
+      <span id="startTitle">👩‍🏫 Start here, teachers</span>
+      <button class="dash-close" type="button" onclick="closeStart()" aria-label="Close">✕</button>
+    </div>
+    <div class="dash-body">
+      <p>STEM Bridge AI gives your students quick feedback that points to the next step and leaves the fixing to them. It is free, runs in the browser, and needs no accounts.</p>
+      <ul class="about-list">
+        <li><b>Science Writing</b>: feedback on lab reports and explanations, Kindergarten to 12th grade.</li>
+        <li><b>Coding Helper</b>: hints that lead students to fix their own code, from grade 6 up.</li>
+        <li><b>Photo Check</b>: reads handwritten work from a photo, or marks a paper test against your answer key.</li>
+      </ul>
+      <ol class="start-steps">
+        <li><b>Try it yourself now. No setup.</b> Type a test name (for example "Ms. Test"), pick a tool, and paste a short paragraph or a few lines of code. It runs on the project's shared free connection, which has daily limits. On that connection the project's log keeps the name you type and your scores, never your writing or code.<br>
+          <button type="button" class="apikey-btn" onclick="startTryIt()">Try it as a student</button></li>
+        <li><b>Try it with one class.</b> Students only need this website's link. The <a href="lesson.html" target="_blank" rel="noopener noreferrer">45-minute lesson plan</a> tells you what to prepare, what to say, and what to do if something goes wrong.</li>
+        <li><b>Later, if you like it: your own class list and dashboard.</b> Connect your school's own free Google Sheet to see your students' names and scores, open a PIN-protected dashboard, and set your own limits. It takes about 10 minutes and no code.<br>
+          <button type="button" class="apikey-btn" onclick="startSetup()">Set up my school</button></li>
+      </ol>
+      <p class="dash-note">The tool is new and has not had a classroom pilot yet. Please don't use its scores for grades.</p>
     </div>
   </div>
 </div>
@@ -1341,8 +1382,34 @@
     updateSetupUI();
   }
 
+  /* ── FIRST SCREEN: short intro, and a "Start here" window for teachers ── */
+  // A student who came from a school or class link already knows what the tool is.
+  const ARRIVED_BY_LINK = (() => {
+    try { const q = new URLSearchParams(location.search); return q.has('s') || q.has('class'); } catch (e) { return false; }
+  })();
+
+  function openStart() {
+    const o = document.getElementById('startOverlay');
+    o.hidden = false;
+    o.querySelector('[role="dialog"]').focus();
+  }
+  function closeStart() { document.getElementById('startOverlay').hidden = true; updateSetupUI(); }
+  function startTryIt() {
+    closeStart();
+    const input = document.getElementById('studentNameInput');
+    if (!document.getElementById('helloAsk').hidden) input.focus();
+  }
+  function startSetup() {
+    closeStart();
+    openSettings();
+    const sec = document.getElementById('schoolSection');
+    sec.open = true;
+    sec.querySelector('summary').focus();
+  }
+
   function updateSetupUI() {
     const name = safeGet('local', STUDENT_NAME_STORAGE);
+    document.getElementById('introStrip').hidden = !!name || ARRIVED_BY_LINK;
     document.getElementById('helloAsk').hidden = !!name;
     document.getElementById('helloKnown').hidden = !name;
     document.getElementById('aiTip').hidden = !name || !!safeGet('local', AI_TIP_STORAGE);
@@ -1463,7 +1530,7 @@
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['settingsOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'classOverlay', 'privacyOverlay'].forEach(id => {
+    ['settingsOverlay', 'startOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'classOverlay', 'privacyOverlay'].forEach(id => {
       const el = document.getElementById(id);
       if (el && !el.hidden) el.hidden = true;
     });
@@ -2061,7 +2128,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.24.0';
+  const APP_VERSION = '0.25.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
