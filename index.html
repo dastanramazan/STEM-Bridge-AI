@@ -84,10 +84,8 @@
     .hello-main{min-width:0;flex:1;}
     .hello h1{font-size:1.6rem;letter-spacing:-.01em;line-height:1.25;}
     .hello-sub{color:var(--mut);margin-top:3px;font-size:.98rem;}
-    .rate-strip{align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--surf);}
-    .rate-strip:not([hidden]){display:flex;}
-    .rate-strip p{flex:1;min-width:14ch;line-height:1.45;}
-    .rate-strip .x{background:none;border:0;color:var(--mut);font:inherit;font-size:1.2rem;min-width:40px;min-height:40px;cursor:pointer;border-radius:10px;}
+    .intro{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border-radius:14px;background:var(--tip-bg);line-height:1.45;}
+    .intro p{flex:1;min-width:20ch;}
     .sample-note{border-left:6px solid var(--a1);background:var(--tip-bg);border-radius:0 12px 12px 0;padding:10px 14px;margin:0 0 12px;line-height:1.5;display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;}
     .sample-note span{flex:1;min-width:18ch;}
     .sample-btn{max-width:320px;}
@@ -217,10 +215,8 @@
     .verify li{margin:3px 0;}
     .ai-note{border-left:6px solid var(--warn);background:var(--warn-bg);border-radius:0 12px 12px 0;padding:10px 14px;margin:0 0 6px;color:var(--txt);line-height:1.5;}
     .ai-tip-wrap,#aiTip{padding-top:4px;padding-bottom:4px;}
-    .ai-tip{border:2px solid var(--a1);background:linear-gradient(135deg,var(--a1-bg),var(--a2-bg));border-radius:18px;padding:16px 20px;margin:6px 0;}
-    .ai-tip-title{font-size:1.15rem;font-weight:800;margin-bottom:6px;}
-    .ai-tip ol{margin:6px 0 12px 1.2rem;line-height:1.6;}
-    .ai-tip .btn-main{width:auto;padding:10px 26px;}
+    .ai-tip{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border:1px solid var(--a1);background:linear-gradient(135deg,var(--a1-bg),var(--a2-bg));border-radius:14px;padding:8px 14px;margin:6px 0;line-height:1.45;}
+    .ai-tip p{flex:1;min-width:20ch;}
     .res-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px;}
     .res-tools .read-aloud-btn{margin-bottom:8px;}
     .toggle{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--mut);margin-bottom:8px;min-height:44px;}
@@ -422,8 +418,12 @@
     .fb-rate{display:inline-block;max-width:100%;}
     .fb-ends{display:flex;justify-content:space-between;color:var(--mut);}
     .fb-ends small{font-size:.875rem;}
-    .fb-progress{margin:12px 0 0;font-weight:700;color:var(--mut);}
-    .fb-progress.ok{color:var(--ok-ink);}
+    .rate-row{align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:16px;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--surf);}
+    .rate-row:not([hidden]){display:flex;}
+    .rate-q{flex:1;min-width:16ch;font-weight:700;line-height:1.45;}
+    .rate-btn{font-size:1.35rem;min-width:52px;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surf);color:var(--txt);}
+    .rate-btn:hover:not(:disabled){border-color:var(--a1);}
+    @media print{.rate-row{display:none !important;}}
     .privacy-sheet h3{font-size:1rem;margin:14px 0 2px;}
     .privacy-sheet p{margin:0 0 6px;line-height:1.55;}
     .privacy-checks{list-style:none;margin:4px 0 0;padding:0;line-height:1.7;}
@@ -571,7 +571,6 @@
   <nav class="topnav" aria-label="Main">
     <button class="chip dim" type="button" onclick="openAbout()">About</button>
     <button class="chip dim" type="button" onclick="openSettings()">⚙️ Settings</button>
-    <button class="chip dim" type="button" onclick="openFeedback()">💬 Rate this tool</button>
     <button class="chip" type="button" onclick="openDashboard()">📊 Teacher</button>
   </nav>
 </header>
@@ -579,6 +578,10 @@
 <main id="main" tabindex="-1">
 <!-- ═══════════════════════════════ GREETING ══ -->
 <section class="hello page" id="hello">
+  <div class="intro">
+    <p><b>Free AI feedback on science writing, code, and paper work, for grades K–12.</b> It gives hints, not answers.</p>
+    <button type="button" class="apikey-btn" onclick="showExample()">👀 See an example</button>
+  </div>
   <div class="hello-ask" id="helloAsk">
     <div class="avatar" aria-hidden="true">🙂</div>
     <div class="hello-main">
@@ -601,23 +604,13 @@
     </div>
   </div>
   <div class="class-box" id="classBox" hidden></div>
-  <div class="rate-strip" id="rateStrip" hidden>
-    <p><b>Teacher, parent, or school leader?</b> Tell us what you think of this tool. It takes about a minute.</p>
-    <button type="button" class="apikey-btn" onclick="openFeedback()">💬 Rate this tool</button>
-    <button type="button" class="x" aria-label="Hide this message" onclick="hideRateStrip()">✕</button>
-  </div>
 </section>
 
 <!-- ═══════════════════════════════ AI TIP (first visit) ══ -->
 <section class="page" id="aiTip" hidden>
   <div class="ai-tip" role="note">
-    <div class="ai-tip-title">🤝 AI is a helper, not a crutch</div>
-    <ol>
-      <li><b>Try it yourself first.</b> Make your own attempt before you ask.</li>
-      <li><b>Check the AI.</b> It can be wrong. Compare it with your textbook, your notes, or your teacher.</li>
-      <li><b>Make it yours.</b> Use the feedback to improve your own work. Don't copy it.</li>
-    </ol>
-    <button type="button" class="btn-main writing-btn" onclick="dismissAiTip()">Got it!</button>
+    <p><b>🤝 AI is a helper, not a crutch.</b> Try it yourself first, check what the AI says (it can be wrong), and make the work your own.</p>
+    <button type="button" class="apikey-btn" onclick="dismissAiTip()">Got it</button>
   </div>
 </section>
 
@@ -916,7 +909,7 @@
     <div class="dash-body privacy-sheet">
       <p class="dash-note"><b>For teachers and school administrators.</b> This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.</p>
       <h3>What students enter</h3>
-      <p>A first name (saved only in their own browser) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Questions a student asks about their own feedback go to the same AI and are not saved.</p>
+      <p>A first name (saved only in their own browser) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Under a result, a one-click “Was this feedback helpful?” 👍/👎 sends only the tool and the answer. Questions a student asks about their own feedback go to the same AI and are not saved.</p>
       <h3>Where it goes</h3>
       <p id="privWhere">Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic, Google, or the provider they typed in.</p>
       <h3>What your school's Google Sheet records</h3>
@@ -2061,7 +2054,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.24.0';
+  const APP_VERSION = '0.25.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2069,6 +2062,7 @@
   let feedbackAvail = null; // null = not checked yet
   let feedbackV2 = false;   // the project's script understands the identifying questions
   let studentFeedbackAvail = false; // ...and the students' anonymous form
+  let quickRatingAvail = false;     // ...and the one-click "Was this helpful?" under a result
 
   function feedbackLinkHtml() {
     return `<p class="dash-note" style="margin-top:14px;">Tried it? <a href="#" onclick="event.preventDefault();openFeedback()">Tell us what you think (about a minute)</a></p>`;
@@ -2093,6 +2087,7 @@
     // A script that lists feedback_v2 can take the identifying questions; an older one gets the short form.
     feedbackV2 = feedbackAvail && info.features.includes('feedback_v2');
     studentFeedbackAvail = feedbackAvail && info.features.includes('student_feedback');
+    quickRatingAvail = !!(info && info.ok === true && Array.isArray(info.features) && info.features.includes('quick_rating'));
     return feedbackAvail;
   }
 
@@ -2160,50 +2155,40 @@
       </form>`;
   }
 
-  // The fuller form: says who is answering, so the feedback can be checked and, with permission, quoted.
+  // The fuller form. Ratings come first; who is answering is optional, and asked for only to check that feedback is
+  // real and, with permission, to quote it. Name and organization are needed only for a named quote, an email for a letter.
   function renderFeedbackFormV2() {
     document.getElementById('feedbackBody').innerHTML = `
-      <form id="feedbackForm" onsubmit="submitFeedback(event)" oninput="updateFeedbackProgress()" onchange="updateFeedbackProgress()" novalidate>
-        <p class="dash-note">For teachers and other adults (students: please ask your teacher). It takes about two minutes. Please don't write student names or student work.</p>
-        <label class="fl" for="fbName">Your name <span class="req">(required)</span></label>
-        <input type="text" id="fbName" class="t-input" maxlength="80" autocomplete="name" />
-        ${pillQuestionHtml('role', 'I am a… (required)', FEEDBACK_ROLES)}
-        <label class="fl" for="fbOrg">School, district, or organization <span class="req">(required)</span></label>
-        <input type="text" id="fbOrg" class="t-input" maxlength="120" autocomplete="organization" />
-        <label class="fl" for="fbState">State (or country) <span class="req">(required)</span></label>
-        <input type="text" id="fbState" class="t-input" maxlength="40" autocomplete="address-level1" />
-        <label class="fl" for="fbContact">Email <span class="req">(required)</span></label>
-        <input type="email" id="fbContact" class="t-input" maxlength="120" autocomplete="email" />
-        <p class="dash-note" style="margin-top:4px;">Your name, organization, and email let the project check that feedback is real. Your email is never shown publicly.</p>
-        ${pillQuestionHtml('tried', 'What did you try? (required)', FEEDBACK_TRIED)}
+      <form id="feedbackForm" onsubmit="submitFeedback(event)" novalidate>
+        <p class="dash-note">For teachers and other adults (students: please ask your teacher). It takes about a minute. Please don't write student names or student work.</p>
+        ${pillQuestionHtml('role', 'I am a…', FEEDBACK_ROLES)}
+        ${pillQuestionHtml('tried', 'What did you try?', FEEDBACK_TRIED)}
         ${starQuestionHtml('useful', 'How useful would STEM Bridge AI be for your students?')}
         ${starQuestionHtml('easy', 'How easy was it to use?')}
         ${starQuestionHtml('quality', 'How good was the AI feedback?')}
         ${pillQuestionHtml('wouldUse', 'Would you use it with your students?', FEEDBACK_INTENT)}
         <label class="fl" for="fbComment">Anything else? What would make it more useful? (optional)</label>
         <textarea id="fbComment" class="t-input" maxlength="1500" rows="4"></textarea>
-        <label class="fb-check"><input type="checkbox" id="fbQuote"> You may quote my comment without my name</label>
-        <label class="fb-check"><input type="checkbox" id="fbQuoteNamed"> You may quote my comment with my name and organization</label>
-        <label class="fb-check"><input type="checkbox" id="fbAskLetter"> You may email me to ask whether I'd write a short letter about the tool (no obligation)</label>
+        <fieldset class="fb-q">
+          <legend>About you (optional)</legend>
+          <p class="dash-note" style="margin-top:0;">You can leave these empty. Your name, organization, and email let the project check that feedback is real. Your email is never shown publicly.</p>
+          <label class="fl" for="fbName">Your name</label>
+          <input type="text" id="fbName" class="t-input" maxlength="80" autocomplete="name" />
+          <label class="fl" for="fbOrg">School, district, or organization</label>
+          <input type="text" id="fbOrg" class="t-input" maxlength="120" autocomplete="organization" />
+          <label class="fl" for="fbState">State (or country)</label>
+          <input type="text" id="fbState" class="t-input" maxlength="40" autocomplete="address-level1" />
+          <label class="fl" for="fbContact">Email</label>
+          <input type="email" id="fbContact" class="t-input" maxlength="120" autocomplete="email" />
+          <label class="fb-check"><input type="checkbox" id="fbQuote"> You may quote my comment without my name</label>
+          <label class="fb-check"><input type="checkbox" id="fbQuoteNamed"> You may quote my comment with my name and organization</label>
+          <label class="fb-check"><input type="checkbox" id="fbAskLetter"> You may email me to ask whether I'd write a short letter about the tool (no obligation)</label>
+        </fieldset>
         <div class="fb-trap" aria-hidden="true"><label>Website <input type="text" id="fbWebsite" tabindex="-1" autocomplete="off" /></label></div>
-        <p class="fb-progress" id="fbProgress" role="status" aria-live="polite"></p>
-        <button type="submit" class="btn-main writing-btn" id="fbSend" style="margin-top:6px;">Send feedback</button>
+        <button type="submit" class="btn-main writing-btn" id="fbSend" style="margin-top:14px;">Send feedback</button>
         <div id="fbMsg" class="photo-msg" role="status"></div>
         <p class="dash-note">Your answers go to the STEM Bridge AI project team. We never ask for or store student information here.</p>
       </form>`;
-    updateFeedbackProgress();
-  }
-
-  // "3 of 6 required answers done" so a long form shows how much is left.
-  function updateFeedbackProgress() {
-    const el = document.getElementById('fbProgress');
-    if (!el || !document.getElementById('fbName')) return;
-    const checked = n => !!document.querySelector(`#feedbackForm input[name="${n}"]:checked`);
-    const filled = id => document.getElementById(id).value.trim() !== '';
-    const done = [filled('fbName'), checked('role'), filled('fbOrg'), filled('fbState'),
-      /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(document.getElementById('fbContact').value.trim()), checked('tried')].filter(Boolean).length;
-    el.textContent = done === 6 ? 'All required answers are done. You can send.' : `${done} of 6 required answers done`;
-    el.classList.toggle('ok', done === 6);
   }
 
   async function submitFeedback(event) {
@@ -2222,7 +2207,6 @@
     const msg = document.getElementById('fbMsg');
     if (document.getElementById('fbName')) {
       Object.assign(payload, {
-        v: 2,
         name: document.getElementById('fbName').value.trim(),
         org: document.getElementById('fbOrg').value.trim(),
         state: document.getElementById('fbState').value.trim(),
@@ -2230,19 +2214,20 @@
         quoteNamed: document.getElementById('fbQuoteNamed').checked,
         askLetter: document.getElementById('fbAskLetter').checked
       });
-      const missing = [];
-      if (!payload.name) missing.push('your name');
-      if (!payload.role) missing.push('who you are');
-      if (!payload.org) missing.push('your school or organization');
-      if (!payload.state) missing.push('your state');
-      if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(payload.contact)) missing.push('a valid email address');
-      if (!payload.tried) missing.push('what you tried');
-      if (!payload.useful && !payload.easy && !payload.quality && !payload.wouldUse && !payload.comment) missing.push('at least one rating or a comment');
-      if (missing.length) {
+      const emailOk = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(payload.contact);
+      const problems = [];
+      if (!payload.useful && !payload.easy && !payload.quality && !payload.wouldUse && !payload.comment) problems.push('Please give at least one rating or a comment.');
+      if (payload.contact && !emailOk) problems.push('Please check your email address, or leave it empty.');
+      if (payload.quoteNamed && (!payload.name || !payload.org)) problems.push('To be quoted with your name, please add your name and organization.');
+      if (payload.askLetter && (!payload.name || !emailOk)) problems.push('So we can ask about a letter, please add your name and email.');
+      if (problems.length) {
         msg.className = 'photo-msg';
-        msg.textContent = 'Please add ' + missing.join(', ') + '.';
+        msg.textContent = problems.join(' ');
         return;
       }
+      // Marked as the full version only when every identifying answer is there (any script version takes it then);
+      // otherwise it goes as an ordinary answer, which every script version accepts too.
+      if (payload.name && payload.role && payload.org && payload.state && emailOk && payload.tried) payload.v = 2;
     }
     if (!payload.role && !payload.useful && !payload.easy && !payload.quality && !payload.wouldUse && !payload.comment) {
       msg.className = 'photo-msg';
@@ -2261,7 +2246,7 @@
       }, 20000);
       if (data && data.ok === true && data.feedback === true) {
         safeSet('local', FEEDBACK_SENT_STORAGE, String(Date.now()));
-        document.getElementById('rateStrip').hidden = true;
+        markNudgeDone();
         document.getElementById('feedbackBody').innerHTML = '<p style="font-size:1.1rem;"><b>Thank you! 💙</b></p><p>Your answers were sent to the STEM Bridge AI team. They help us decide what to improve next.</p><button type="button" class="apikey-btn" onclick="closeFeedback()">Close</button>';
         return;
       }
@@ -2997,16 +2982,6 @@
     if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) document.getElementById('output-panel').scrollIntoView({ block: 'start' });
   }
 
-  /* ── "Rate this tool" strip under the greeting (for adults; hidden once dismissed or after sending). ── */
-  const RATE_STRIP_STORAGE = 'stemBridgeRateStripHidden';
-  function initRateStrip() {
-    const sentAt = Number(safeGet('local', FEEDBACK_SENT_STORAGE) || 0);
-    document.getElementById('rateStrip').hidden = !!safeGet('local', RATE_STRIP_STORAGE) || !!sentAt;
-  }
-  function hideRateStrip() {
-    safeSet('local', RATE_STRIP_STORAGE, '1');
-    document.getElementById('rateStrip').hidden = true;
-  }
 
   /* ── Ask about your work: a short chat under a Science Writing or Photo Check result. The student asks about a word,
         an idea or their feedback; the AI explains it for their grade and does not write the work for them.
@@ -3137,6 +3112,55 @@ ${plainLanguageRule(ctx.grade)}${language}Reply with plain text only: no JSON, n
     }
   }
 
+  /* ── "Was this feedback helpful? 👍 👎" under each real result: one click, anonymous. Only the tool, yes or no, and the
+        page version go to the project's own script (never a school's); the device code only limits repeats there and is
+        not stored. Never on a sample or after an error. After a click it offers the longer forms, which stay optional. ── */
+  let hadRealResult = false; // the feedback card waits for this
+  function rateRowHtml(tool) {
+    if (showingSample) return '';
+    hadRealResult = true;
+    setTimeout(armRateRows, 0);
+    const q = escHtml(tx('Was this feedback helpful?'));
+    return `<div class="rate-row" data-tool="${escHtml(tool)}" role="group" aria-label="${q}"${quickRatingAvail ? '' : ' hidden'}>
+      <span class="rate-q">${q}</span>
+      <button type="button" class="rate-btn" onclick="sendQuickRating(this, 1)" aria-label="${escHtml(tx('Yes, it helped'))}" title="${escHtml(tx('Yes, it helped'))}">👍</button>
+      <button type="button" class="rate-btn" onclick="sendQuickRating(this, 0)" aria-label="${escHtml(tx('No, it did not help'))}" title="${escHtml(tx('No, it did not help'))}">👎</button>
+    </div>`;
+  }
+  async function armRateRows() {
+    try { await feedbackAvailable(); } catch (e) { return; } // can't reach the project's script: the row stays hidden
+    if (quickRatingAvail) document.querySelectorAll('.rate-row[hidden]').forEach(row => { row.hidden = false; });
+  }
+  async function sendQuickRating(btn, helpful) {
+    const row = btn.closest('.rate-row');
+    if (!row || row.dataset.busy) return;
+    row.dataset.busy = '1';
+    row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    let ok = false;
+    try {
+      const data = await fetchJsonWithTimeout(DEFAULT_LOG_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight Apps Script can't answer
+        body: JSON.stringify({ action: 'quick_rating', tool: row.dataset.tool, helpful, device: getDeviceCode(), page: APP_VERSION })
+      }, 15000);
+      ok = !!(data && data.quick_rating === true);
+    } catch (e) { /* shown below */ }
+    if (!ok) {
+      row.innerHTML = `<span class="rate-q">${escHtml(tx("Sorry, that didn't go through. Thank you for trying!"))}</span>`;
+      return;
+    }
+    markNudgeDone();
+    row.innerHTML = `<span class="rate-q">${escHtml(tx('Thank you!'))} 💙 ${escHtml(tx('Want to tell us more? It is optional.'))}</span>
+      <button type="button" class="apikey-btn" onclick="openFeedback()">${escHtml(tx("I'm a teacher or parent"))}</button>
+      ${studentFeedbackAvail ? `<button type="button" class="apikey-btn" onclick="openStudentFeedback()">${escHtml(tx("I'm a student"))}</button>` : ''}`;
+  }
+
+  // The "See an example" button at the top: the sample result, brought into view.
+  function showExample() {
+    showSampleResult();
+    document.getElementById('output-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   /* ── Students' anonymous feedback: three faces and, if they like, the name of their school. No name, email or free text. ── */
   const STUDENT_SENT_STORAGE = 'stemBridgeStudentFeedbackAt';
 
@@ -3223,7 +3247,8 @@ ${plainLanguageRule(ctx.grade)}${language}Reply with plain text only: no JSON, n
 
   /* ── The feedback card: two minutes after the page opens (time with the tab in view), at the bottom of the screen.
         Asked once; "Not now" or just leaving it means not again for 3 days; opening a form or sending feedback means never again.
-        It waits while a window is open, a check is running, or someone is typing. Only the time it was shown is kept. ── */
+        It waits until the visitor has had a real result (not an error, not only the sample), and while a window is open,
+        a check is running, or someone is typing. A 👍/👎 under a result counts as feedback. Only the time it was shown is kept. ── */
   const NUDGE_STORAGE = 'stemBridgeNudge';
   const NUDGE_AFTER_SECONDS = 120;
   const NUDGE_SNOOZE_MS = 3 * 24 * 3600 * 1000;
@@ -3261,6 +3286,7 @@ ${plainLanguageRule(ctx.grade)}${language}Reply with plain text only: no JSON, n
     nudgeTimer = setInterval(async () => {
       if (document.visibilityState !== 'visible') return;
       nudgeSeconds++;
+      if (!hadRealResult) return; // ask only after the visitor got a real result, never after an error or only the sample
       if (nudgeSeconds < NUDGE_AFTER_SECONDS || nudgeSeconds % 5 !== 0 || !pageIsIdle() || !nudgeWanted()) return;
       try { if (!(await feedbackAvailable())) { hideNudge(); return; } } catch (e) { return; } // couldn't ask the server: try again in 5 seconds
       if (pageIsIdle()) showNudge();
@@ -3714,6 +3740,9 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     'Your next step': 'Tu próximo paso', "How you're doing": 'Cómo vas', "What's working": 'Lo que va bien',
     'Try this next': 'Para probar ahora', 'More ideas': 'Más ideas', 'Things to look at': 'Cosas para revisar',
     "Here's what's going on": 'Lo que está pasando', 'How your code is doing': 'Cómo va tu código',
+    'Was this feedback helpful?': '¿Te ayudó esta retroalimentación?', 'Yes, it helped': 'Sí, me ayudó', 'No, it did not help': 'No, no me ayudó',
+    "Sorry, that didn't go through. Thank you for trying!": 'Lo siento, no se pudo enviar. ¡Gracias por intentarlo!', 'Thank you!': '¡Gracias!',
+    'Want to tell us more? It is optional.': '¿Quieres contarnos más? Es opcional.', "I'm a teacher or parent": 'Soy maestro/a o padre/madre', "I'm a student": 'Soy estudiante',
     'Check this yourself': 'Compruébalo tú', 'Compare this feedback with your textbook, your notes, or ask your teacher.': 'Compara esta retroalimentación con tu libro de texto, tus apuntes, o pregunta a tu maestro o maestra.',
     'AI can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.': 'La IA puede cometer errores. Comprueba los datos con tu libro de texto o con tu maestro o maestra, y usa esta retroalimentación para mejorar tu propio trabajo.',
     'Awesome': 'Excelente', 'Strong': 'Fuerte', 'Growing': 'Creciendo', 'Getting started': 'Empezando', 'Keep going': 'Sigue adelante',
@@ -4116,6 +4145,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
         </div>
         ${more.length ? `<div class="sec-label">${tx('More ideas')}</div><ul class="hl-list">${listItemsHtml(more, 'li-sug', 'd-sug')}</ul>` : ''}
         ${verifyHtml(d)}
+        ${rateRowHtml(currentMode)}
       </div>`;
   }
 
@@ -4317,6 +4347,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
         ${d.nextStep.length > 1 ? `<div class="sec-label vi">${tx('More ideas')}</div>
         <ul class="hl-list">${li(d.nextStep.slice(1),'li-sug vi','d-sug vi')}</ul>` : ''}
         ${verifyHtml(d)}
+        ${rateRowHtml('coding')}
       </div>
     `;
   }
@@ -4667,6 +4698,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
 
       <div class="sec-label">Specific Suggestions</div>
       <ul class="hl-list">${listItemsHtml(d.suggestions,'li-sug','d-sug')}</ul>
+      ${rateRowHtml('photo')}
     `;
   }
 
@@ -5263,6 +5295,7 @@ Return ONLY valid JSON (no markdown, no preamble):
         <button class="btn-main photo-btn" id="photoSaveBtn" onclick="savePhotoResult()">💾 Save to Log</button>
       </div>
       ${d.summary.trim() ? `<div class="sec-label">Summary for the teacher</div><div class="sec-txt">${escHtml(d.summary)}</div>` : ''}
+      ${rateRowHtml('test')}
     `;
     updateTestTotal();
   }
@@ -5588,7 +5621,6 @@ Return ONLY valid JSON (no markdown, no preamble):
   initTheme();
   initClass();
   initFeedbackLang();
-  initRateStrip();
   initNudge();
   handleSchoolLink();
 </script>

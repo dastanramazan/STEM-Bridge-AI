@@ -96,6 +96,11 @@ function doPost(e) {
     return handleStudentFeedback_(data);
   }
 
+  // One click under a result: was this feedback helpful? Only the tool, yes or no, and the page version.
+  if (data.action === 'quick_rating') {
+    return handleQuickRating_(data);
+  }
+
   // A teacher or coordinator tells the project which school set the tools up (optional, adults only).
   if (data.action === 'registerSchool') {
     return handleRegisterSchool_(data);
@@ -958,7 +963,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.23.0';
+const SCRIPT_VERSION = '0.24.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -1006,7 +1011,7 @@ function schoolInfo_() {
     app: 'stem-bridge-ai',
     version: SCRIPT_VERSION,
     school: getSchoolName_(),
-    features: ['feedback', 'feedback_v2', 'student_feedback', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
+    features: ['feedback', 'feedback_v2', 'student_feedback', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
     setup: { pin: !!getPin_(), aiKey: aiConfigured_(), teacherSignIn: !!getClientId_() },
     ai: getProvider_() ? { kind: 'custom', host: providerHost_(getProvider_().url), model: getProvider_().model } : { kind: 'gemini' }
   };
@@ -1431,4 +1436,46 @@ function handleRegisterSchool_(data) {
     props.setProperty(key, String(used + 1));
     return jsonOutput_({ ok: true, registered: true, updated: !!found });
   });
+}
+
+
+/* ── "Was this feedback helpful?" ──
+   One click under a result (👍 = 1, 👎 = 0). Only the tool, the answer and the page version are stored, in a
+   "QuickRatings" tab. No name, no text, nothing about the work. The page's random device code is used only to limit
+   how often one device can send (it is not stored). */
+const QUICK_RATING_HEADERS = ['Timestamp', 'Tool', 'Helpful', 'PageVersion'];
+const QUICK_RATING_TOOLS = ['writing', 'coding', 'photo', 'test'];
+const MAX_QUICK_RATINGS_PER_DEVICE = 30;   // per 6 hours (the longest a script cache entry can last)
+const MAX_QUICK_RATINGS_PER_HOUR = 600;    // across everyone, so a flood can't fill the Sheet
+
+function getQuickRatingTab_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('QuickRatings');
+  if (!sheet) {
+    sheet = ss.insertSheet('QuickRatings');
+    sheet.appendRow(QUICK_RATING_HEADERS);
+    ['B:B', 'D:D'].forEach(range => sheet.getRange(range).setNumberFormat('@')); // Helpful (C) stays a number, so it can be averaged
+  }
+  return sheet;
+}
+
+function handleQuickRating_(data) {
+  const tool = QUICK_RATING_TOOLS.indexOf(data.tool) !== -1 ? data.tool : '';
+  const helpful = data.helpful === 1 || data.helpful === '1' ? 1 : data.helpful === 0 || data.helpful === '0' ? 0 : '';
+  if (!tool || helpful === '') return jsonOutput_({ error: 'Please pick 👍 or 👎.', code: 'empty' });
+  const cache = CacheService.getScriptCache();
+  const hourKey = 'qr_all_' + Math.floor(Date.now() / 3600000);
+  const deviceKey = 'qr_dev_' + (cleanDeviceCode_(data.device) || 'none');
+  if (Number(cache.get(hourKey) || 0) >= MAX_QUICK_RATINGS_PER_HOUR) {
+    return jsonOutput_({ error: 'Lots of answers are arriving right now. Please try again in a little while.', code: 'busy' });
+  }
+  if (Number(cache.get(deviceKey) || 0) >= MAX_QUICK_RATINGS_PER_DEVICE) {
+    return jsonOutput_({ error: 'Thank you! You have already sent a lot of answers today.', code: 'rate' });
+  }
+  withScriptLock_(() => {
+    getQuickRatingTab_().appendRow([new Date(), tool, helpful, cleanLine_(data.page, 12)]);
+  });
+  cache.put(hourKey, String(Number(cache.get(hourKey) || 0) + 1), 3600);
+  cache.put(deviceKey, String(Number(cache.get(deviceKey) || 0) + 1), 21600);
+  return jsonOutput_({ ok: true, quick_rating: true });
 }
