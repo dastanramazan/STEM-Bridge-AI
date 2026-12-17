@@ -47,6 +47,14 @@ copy the **Web app URL** (it ends in `/exec`).
 
 **Optional: tell the project you are using it.** After **Check and connect**, a small card asks if you want to register your school (school, city, state, how many teachers, grades, tools, your role, an optional email, and whether the school's name and state may be named in project reports). It is optional, it never affects how the tools work, and it never includes student information. Click **No thanks** and it will not come back by itself; you can still use **Register my school** in Settings later.
 
+**Student mode.** A device that opens your class or student link, or joins a class with its code,
+becomes a *student device*: it shows only the learning tools and the class name, without Settings,
+the teacher area or the AI choice. To use your own tools on such a device, click **For teachers** at
+the bottom and type your teacher PIN: teacher mode opens in that browser tab only, and **Exit teacher
+mode** returns to the student view. To make it an ordinary device again, open teacher mode, then
+**⚙️ Settings → Turn off student mode on this device**. This is a convenience, not security; your
+results and dashboard are still protected by the PIN in your script.
+
 **5. Give students the link.** After connecting, the same place shows a **link for
 your students**. Copy it and share it (on the board, by email, or in Google Classroom).
 When a student opens it, they are asked once to confirm they are connecting to your

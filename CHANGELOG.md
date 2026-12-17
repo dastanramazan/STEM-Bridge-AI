@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.26.0] — 2026-12-21 — Student Mode
+
+- **A student's device shows only the learning tools.** When a device joins a class, or opens the class or student link a teacher shares, it becomes a student device and remembers it. The top bar shows only the class name; Settings, the teacher area, Rate this tool, About, the choice of AI and "use our own key" are hidden; the footer keeps Privacy and adds **For teachers**; Photo Check offers only "My own work" (no test grading); and the feedback card and the line after a 👍/👎 offer only the students' anonymous form. A device that was already in a class becomes a student device too.
+- **Teacher mode.** **For teachers** asks for the school's teacher PIN (checked by the school's script) and opens teacher mode in that browser tab only: everything is back, with a "Teacher mode" label and **Exit teacher mode**. In Settings a teacher can **turn student mode off** for the device. Leaving the class does not end student mode; only a teacher can.
+- **Nothing changes for a guest** who opens the site without a class or a student link: everything is visible as before.
+- Student mode is a screen in the page, not security: private things (results, the dashboard) are still checked by the school's script with the PIN. Only a yes/no flag is kept on the device.
+- No change to the school script.
+
 ## [0.25.0] — 2026-12-16 — One-Click Feedback and a Cleaner Top of the Page
 
 - **"Was this feedback helpful? 👍 👎" under every real result** (Science Writing, Coding Helper, Photo Check and test grading). One click, anonymous: only the tool, the answer and the app version go to the project's own script, into a new **QuickRatings** tab; the device code only limits repeats and is not stored. After a click, a short line offers the longer forms (one for adults, one for students), which stay optional. It never appears on the sample or after an error. In Spanish results the line is in Spanish.
