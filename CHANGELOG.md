@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.25.0] — 2026-12-16 — One-Click Feedback and a Cleaner Top of the Page
+
+- **"Was this feedback helpful? 👍 👎" under every real result** (Science Writing, Coding Helper, Photo Check and test grading). One click, anonymous: only the tool, the answer and the app version go to the project's own script, into a new **QuickRatings** tab; the device code only limits repeats and is not stored. After a click, a short line offers the longer forms (one for adults, one for students), which stay optional. It never appears on the sample or after an error. In Spanish results the line is in Spanish.
+- **The feedback card waits for a real result.** It no longer appears after an error or when the visitor has only looked at the sample, and a 👍/👎 counts as feedback, so the card does not come back after one.
+- **A shorter adult form.** Ratings and the comment come first; name, organization, state and email are now optional ("About you (optional)"). Name and organization are asked for only to be quoted by name, and name and email only to be asked about a letter.
+- **A cleaner top of the page.** A one-line introduction ("Free AI feedback on science writing, code, and paper work, for grades K–12. It gives hints, not answers.") with a **See an example** button that opens the sample result; the "AI is a helper, not a crutch" card is now one line; the "Rate this tool" strip under the greeting and the button in the top bar are gone (the form is still at the bottom of the page and in About), so the tools come into view sooner, and the top bar fits one row on a phone.
+- **Project script 0.24.0.** The project owner must paste the new `Code.gs` into the default script and deploy a New version for the 👍/👎 to appear; until then it stays hidden. The adult form works with older scripts too.
+- Checked in a headless browser with a stand-in for the script: the buttons, what they send, the shorter form, and that nothing appears on the sample or after an error. Not checked: the live script.
+
 ## [0.24.0] — 2026-12-07 — Ask About Your Work
 
 - **Students can ask questions about their own feedback.** Under a Science Writing or Photo Check result there is now **Ask about your work**: the student types a question (or taps a starter such as "What does this word mean…", "Why is my next step important?" or "Can you explain my feedback in easier words?") and the AI explains the word, the idea or the feedback for their grade, in English or Spanish. It remembers the last answers, so the student can ask a follow-up.
