@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.25.0] — 2026-12-17 — Student Mode
+
+- **A student's device shows only the learning tools.** When a device joins a class, or opens the class or student link a teacher shares, it becomes a student device and remembers it. The top bar shows only the class name; Settings, the teacher area, Rate this tool, About, the choice of AI and "use our own key" are hidden; the footer keeps Privacy and adds **For teachers**; Photo Check offers only "My own work" (no test grading); and the feedback card offers only the students' anonymous form. A device that was already in a class becomes a student device too.
+- **Teacher mode.** **For teachers** asks for the school's teacher PIN (checked by the school's script) and opens teacher mode in that browser tab only: everything is back, with a "Teacher mode" label and **Exit teacher mode**. In Settings a teacher can **turn student mode off** for the device. Leaving the class does not end student mode; only a teacher can.
+- **Nothing changes for a guest** who opens the site without a class or a student link: everything is visible as before.
+- Student mode is a screen in the page, not security: private things (results, the dashboard) are still checked by the school's script with the PIN. Only a yes/no flag is kept on the device.
+- No change to the school script.
+
 ## [0.24.0] — 2026-12-07 — Ask About Your Work
 
 - **Students can ask questions about their own feedback.** Under a Science Writing or Photo Check result there is now **Ask about your work**: the student types a question (or taps a starter such as "What does this word mean…", "Why is my next step important?" or "Can you explain my feedback in easier words?") and the AI explains the word, the idea or the feedback for their grade, in English or Spanish. It remembers the last answers, so the student can ask a follow-up.

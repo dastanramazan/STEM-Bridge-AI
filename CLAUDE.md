@@ -26,6 +26,12 @@ how student data is handled, `PRIVACY.md`.
   ask for or guess them.
 - Apps Script rejects CORS preflights, so POSTs to `LOG_ENDPOINT` use
   `Content-Type: text/plain;charset=utf-8` (the body is still JSON).
+- **Student mode** (`stemBridgeStudentMode` in `localStorage`: '1' on, '0' turned off by a teacher): set by joining a class
+  or confirming a `?s=` student link (and for a device already in a class). `isStudentView()` = on and not teacher-unlocked;
+  `body.student-view` hides every `.adult-only` element (Settings, Teacher, About, Rate this tool, the adult feedback button,
+  Photo Check's role switch). "For teachers" checks the school PIN (`?action=check`) and unlocks teacher mode for the tab
+  (`sessionStorage`, the same key as Photo Check's teacher grading); only a teacher turns student mode off. A guest sees
+  everything. Mark any new adult control `adult-only`.
 - The proxy retries busy responses, enforces daily per-student and total
   limits, validates photo uploads before counting a request, and checks the
   Teacher PIN. Teacher mode in the page is a convenience screen, not strong

@@ -464,6 +464,11 @@
     .chat-form textarea{flex:1 1 220px;min-height:48px;resize:vertical;}
     .chat-left{font-size:.9rem;color:var(--mut);margin-top:6px;}
     @media print{.chat{display:none !important;}}
+    /* Student mode: a device that joined a class or opened a class link shows only the learning tools */
+    .student-view .adult-only{display:none !important;}
+    .topnav [hidden],.mission [hidden]{display:none !important;} /* .chip and .mission button set display, which would beat [hidden] */
+    .class-chip{background:var(--a1-bg);border-color:var(--a1);color:var(--a1-ink);font-weight:700;}
+    .teacher-chip{background:#1b2540;border-color:#1b2540;color:#fff;font-weight:700;}
     /* the feedback card at the bottom of the screen (does not cover the page, does not take focus) */
     .nudge{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;max-width:700px;margin:0 auto;background:var(--surf);color:var(--txt);border:2px solid var(--a1);border-radius:16px;box-shadow:0 8px 28px rgba(20,30,60,.30);padding:14px 44px 14px 16px;display:none;flex-wrap:wrap;gap:10px 14px;align-items:center;}
     .nudge:not([hidden]){display:flex;}
@@ -569,10 +574,13 @@
     <div class="logo-name">STEM <span class="cyan">Bridge</span> AI</div>
   </div>
   <nav class="topnav" aria-label="Main">
-    <button class="chip dim" type="button" onclick="openAbout()">About</button>
-    <button class="chip dim" type="button" onclick="openSettings()">⚙️ Settings</button>
-    <button class="chip dim" type="button" onclick="openFeedback()">💬 Rate this tool</button>
-    <button class="chip" type="button" onclick="openDashboard()">📊 Teacher</button>
+    <span class="chip class-chip" id="classChip" hidden></span>
+    <span class="chip teacher-chip" id="teacherModeChip" hidden>👩‍🏫 Teacher mode</span>
+    <button class="chip dim adult-only" type="button" onclick="openAbout()">About</button>
+    <button class="chip dim adult-only" type="button" onclick="openSettings()">⚙️ Settings</button>
+    <button class="chip dim adult-only" type="button" onclick="openFeedback()">💬 Rate this tool</button>
+    <button class="chip adult-only" type="button" onclick="openDashboard()">📊 Teacher</button>
+    <button class="chip" type="button" id="exitTeacherBtn" onclick="exitTeacherMode()" hidden>Exit teacher mode</button>
   </nav>
 </header>
 
@@ -601,7 +609,7 @@
     </div>
   </div>
   <div class="class-box" id="classBox" hidden></div>
-  <div class="rate-strip" id="rateStrip" hidden>
+  <div class="rate-strip adult-only" id="rateStrip" hidden>
     <p><b>Teacher, parent, or school leader?</b> Tell us what you think of this tool. It takes about a minute.</p>
     <button type="button" class="apikey-btn" onclick="openFeedback()">💬 Rate this tool</button>
     <button type="button" class="x" aria-label="Hide this message" onclick="hideRateStrip()">✕</button>
@@ -693,8 +701,8 @@
 
       <!-- ── PHOTO CHECK MODE ── -->
       <div id="photo-inputs" style="display:none;">
-        <div class="fl">Who is taking the photo?</div>
-        <div class="role-pills">
+        <div class="fl adult-only">Who is taking the photo?</div>
+        <div class="role-pills adult-only">
           <button type="button" class="role-pill" id="roleTeacher" onclick="setPhotoRole('teacher')">👩‍🏫 Teacher grading</button>
           <button type="button" class="role-pill active" id="roleStudent" onclick="setPhotoRole('student')">🧑‍🎓 My own work</button>
         </div>
@@ -881,10 +889,11 @@
 <!-- ═══════════════════════════════ FOOTER ══ -->
 <footer class="mission">
   <span>Free and open source · MIT License · v<span data-app-version></span></span>
-  <button type="button" onclick="openAbout()">About</button>
+  <button type="button" class="adult-only" onclick="openAbout()">About</button>
   <a href="https://github.com/dastanramazan/STEM-Bridge-AI/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault();openPrivacy()">Privacy</a>
-  <a href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">GitHub</a>
-  <button type="button" onclick="openFeedback()">💬 Rate this tool</button>
+  <a class="adult-only" href="https://github.com/dastanramazan/STEM-Bridge-AI" target="_blank" rel="noopener noreferrer">GitHub</a>
+  <button type="button" class="adult-only" onclick="openFeedback()">💬 Rate this tool</button>
+  <button type="button" id="forTeachersBtn" onclick="openTeacherUnlock()" hidden>For teachers</button>
 </footer>
 
 <!-- ═══════════════════════════════ SCHOOL LINK CONFIRMATION ══ -->
@@ -956,6 +965,12 @@
       <div class="role-pills">
         <button type="button" class="role-pill active" id="themeLight" onclick="setTheme('light')">☀️ Light</button>
         <button type="button" class="role-pill" id="themeDark" onclick="setTheme('dark')">🌙 Dark</button>
+      </div>
+
+      <div class="t-card" id="studentModeBox" hidden style="margin-top:18px;">
+        <b>🧑‍🎓 This device is in student mode</b>
+        <div class="dash-note" style="margin:2px 0 8px;">Students on this device see only the learning tools. You are in teacher mode in this tab only.</div>
+        <button type="button" class="apikey-btn" onclick="turnOffStudentMode()">Turn off student mode on this device</button>
       </div>
 
       <details class="dash-list" id="schoolSection" style="margin-top:18px;">
@@ -1088,9 +1103,26 @@
   <button class="x" type="button" onclick="snoozeNudge()" aria-label="Not now">✕</button>
   <div class="nudge-text"><b>Help us improve STEM Bridge AI</b>Please share your feedback if you can. It takes about a minute, and it helps us improve this tool.</div>
   <div class="nudge-btns">
-    <button type="button" class="apikey-btn nudge-go" onclick="nudgeChoose('adult')">I'm a teacher, parent, or school leader</button>
+    <button type="button" class="apikey-btn nudge-go adult-only" onclick="nudgeChoose('adult')">I'm a teacher, parent, or school leader</button>
     <button type="button" class="apikey-btn nudge-go" id="nudgeStudentBtn" onclick="nudgeChoose('student')" hidden>I'm a student</button>
     <button type="button" class="apikey-btn nudge-later" onclick="snoozeNudge()">Not now</button>
+  </div>
+</div>
+
+<div class="dash-overlay" id="teacherUnlockOverlay" hidden>
+  <div class="dash-modal" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="teacherUnlockTitle">
+    <div class="dash-head">
+      <span id="teacherUnlockTitle">👩‍🏫 For teachers</span>
+      <button class="dash-close" type="button" onclick="closeTeacherUnlock()" aria-label="Close">✕</button>
+    </div>
+    <div class="dash-body">
+      <p>Enter your school's teacher PIN to open teacher mode in this tab.</p>
+      <div class="name-row">
+        <input type="password" id="teacherUnlockPin" autocomplete="off" aria-label="Teacher PIN" onkeydown="if(event.key==='Enter')unlockTeacherMode()" />
+        <button type="button" class="btn-main writing-btn" id="teacherUnlockBtn" onclick="unlockTeacherMode()">Open</button>
+      </div>
+      <p class="dash-note" id="teacherUnlockMsg" role="status" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 
@@ -1826,6 +1858,7 @@
 
   function confirmSchoolLink() {
     saveSchoolUrl(schoolLinkUrl);
+    setStudentMode(true); // the link a teacher gives students
     schoolLinkClean();
     document.getElementById('schoolOverlay').hidden = true;
     processPendingClass(); // the same link may also carry a class code
@@ -1981,12 +2014,14 @@
     safeSet('local', CLASS_STORAGE, JSON.stringify(joinedClass));
     closeJoinClass();
     renderClassBox();
+    setStudentMode(true); // joining a class makes this a student's device
   }
 
   function leaveClass() {
     joinedClass = null; classAssignments = null; classLoadError = ''; activeAssignment = null;
     safeRemove('local', CLASS_STORAGE);
     renderClassBox();
+    if (typeof applyRoleView === 'function') applyRoleView(); // the class name leaves the top bar; student mode stays
   }
 
   async function refreshClass() {
@@ -2061,7 +2096,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.24.0';
+  const APP_VERSION = '0.25.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3008,6 +3043,92 @@
     document.getElementById('rateStrip').hidden = true;
   }
 
+  /* ── Student mode ──
+     A device that joined a class, or opened a class or student link from a teacher, remembers it is a student's device:
+     the top bar and footer show only the learning tools (no Settings, teacher area, AI choice, own key or the adult
+     feedback form, and Photo Check is "My own work" only). "For teachers" at the bottom opens teacher mode in this tab
+     with the school's PIN; "Exit teacher mode" returns to the student view; only a teacher can turn student mode off.
+     It is a screen in the page, not security: the school's script still checks the PIN for anything private. ── */
+  const STUDENT_MODE_STORAGE = 'stemBridgeStudentMode'; // '1' on, '0' turned off by a teacher, absent = never set
+
+  function studentModeOn() { return safeGet('local', STUDENT_MODE_STORAGE) === '1'; }
+  function isStudentView() { return studentModeOn() && !isTeacherUnlocked(); }
+
+  function setStudentMode(on) {
+    safeSet('local', STUDENT_MODE_STORAGE, on ? '1' : '0');
+    applyRoleView();
+  }
+
+  function applyRoleView() {
+    const student = isStudentView();
+    const teacherHere = studentModeOn() && isTeacherUnlocked();
+    document.body.classList.toggle('student-view', student);
+    document.getElementById('forTeachersBtn').hidden = !student;
+    document.getElementById('teacherModeChip').hidden = !teacherHere;
+    document.getElementById('exitTeacherBtn').hidden = !teacherHere;
+    document.getElementById('studentModeBox').hidden = !teacherHere;
+    const chip = document.getElementById('classChip');
+    chip.hidden = !(student && joinedClass);
+    chip.textContent = joinedClass ? '🏫 ' + joinedClass.name : '';
+    if (student) {
+      if (photoRole === 'teacher') setPhotoRole('student', false);
+      ['settingsOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'aboutOverlay'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.hidden = true;
+      });
+    }
+  }
+
+  function openTeacherUnlock() {
+    document.getElementById('teacherUnlockMsg').textContent = LOG_ENDPOINT ? '' : "Teacher mode needs the school's script, and none is connected.";
+    document.getElementById('teacherUnlockPin').value = '';
+    document.getElementById('teacherUnlockOverlay').hidden = false;
+    document.getElementById('teacherUnlockPin').focus();
+  }
+  function closeTeacherUnlock() { document.getElementById('teacherUnlockOverlay').hidden = true; }
+
+  async function unlockTeacherMode() {
+    const input = document.getElementById('teacherUnlockPin');
+    const msg = document.getElementById('teacherUnlockMsg');
+    const pin = input.value.trim();
+    if (!LOG_ENDPOINT || !pin) { msg.textContent = 'Type the PIN first.'; return; }
+    const btn = document.getElementById('teacherUnlockBtn');
+    btn.disabled = true;
+    msg.textContent = 'Checking…';
+    try {
+      const r = await fetch(`${LOG_ENDPOINT}?action=check&pin=${encodeURIComponent(pin)}`);
+      const data = await r.json();
+      if (data.ok) {
+        safeSet('session', TEACHER_UNLOCK_KEY, '1'); // the same unlock as Photo Check's teacher grading, for this tab only
+        input.value = '';
+        closeTeacherUnlock();
+        applyRoleView();
+      } else {
+        msg.textContent = data.locked || data.code === 'not_set' ? data.error : 'Incorrect PIN.';
+      }
+    } catch (e) {
+      msg.textContent = "Couldn't check the PIN. Check your connection and try again.";
+    }
+    btn.disabled = false;
+  }
+
+  function exitTeacherMode() {
+    if (photoRole === 'teacher') lockTeacher(); else safeRemove('session', TEACHER_UNLOCK_KEY);
+    safeRemove('session', TEACHER_UNLOCK_KEY);
+    applyRoleView();
+  }
+
+  function turnOffStudentMode() {
+    setStudentMode(false);
+    closeSettings();
+  }
+
+  function initStudentMode() {
+    // A device that was already in a class before this version counts as a student's device.
+    if (safeGet('local', STUDENT_MODE_STORAGE) === null && joinedClass) safeSet('local', STUDENT_MODE_STORAGE, '1');
+    applyRoleView();
+  }
+
   /* ── Ask about your work: a short chat under a Science Writing or Photo Check result. The student asks about a word,
         an idea or their feedback; the AI explains it for their grade and does not write the work for them.
         At most 5 questions for one result. Nothing of it is saved or logged; the school script counts questions
@@ -3249,6 +3370,7 @@ ${plainLanguageRule(ctx.grade)}${language}Reply with plain text only: no JSON, n
     return Date.now() - lastTypedAt > 15000;
   }
   function showNudge() {
+    if (isStudentView() && !studentFeedbackAvail) { hideNudge(); return; } // students only get their own form
     safeSet('local', NUDGE_STORAGE, JSON.stringify({ until: Date.now() + NUDGE_SNOOZE_MS })); // shown once; not again for 3 days
     document.getElementById('nudgeStudentBtn').hidden = !studentFeedbackAvail;
     document.getElementById('feedbackNudge').hidden = false;
@@ -4348,6 +4470,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
   }
 
   function setPhotoRole(role, remember = true) {
+    if (role === 'teacher' && isStudentView()) role = 'student'; // a student's device grades no tests
     if (role === 'teacher' && !isTeacherUnlocked()) { showTeacherPin(); return; }
     document.getElementById('teacherPinBox').hidden = true;
     photoRole = role === 'teacher' ? 'teacher' : 'student';
@@ -5589,6 +5712,7 @@ Return ONLY valid JSON (no markdown, no preamble):
   initClass();
   initFeedbackLang();
   initRateStrip();
+  initStudentMode();
   initNudge();
   handleSchoolLink();
 </script>
