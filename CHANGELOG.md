@@ -6,6 +6,10 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.30.1] — 2026-12-21 — Line Icons
+
+- **The same icons on every device.** The three tool cards, the icons in the panel headings and the Settings and Teacher buttons now use one set of simple line drawings in the style of the logo, instead of emoji that look different on Chromebooks, Windows, iPads and Macs. They are drawn inside the page (nothing is loaded from elsewhere) and take the colour of each tool in light and dark mode. Emoji in the feedback itself, the praise and the tips for students stay.
+
 ## [0.30.0] — 2026-12-21 — One Result Layout
 
 - **Every student result reads in the same order** in Science Writing, Coding Helper and Photo Check: a praise card, **Your next step**, Read Aloud, the details, "Check this yourself" and the AI note, then saving and printing at the bottom.

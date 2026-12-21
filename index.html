@@ -120,7 +120,11 @@
     .panel{background:var(--surf);border:2px solid var(--border);border-radius:20px;overflow:hidden;}
     .panel-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:2px solid var(--border);background:var(--surf2);}
     .ph-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:1.2rem;flex:none;}
-    .ph-icon.cy{background:var(--a1-bg);} .ph-icon.vi{background:var(--a2-bg);} .ph-icon.gr{background:var(--photo-bg);}
+    .ph-icon.cy{background:var(--a1-bg);color:var(--a1-ink);} .ph-icon.vi{background:var(--a2-bg);color:var(--a2-ink);} .ph-icon.gr{background:var(--photo-bg);color:var(--photo-ink);}
+    .ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;}
+    .ph-icon .ic{width:21px;height:21px;}
+    .mode-icon .ic{width:28px;height:28px;stroke-width:1.9;}
+    #btn-writing .mode-icon{color:var(--a1-ink);} #btn-coding .mode-icon{color:var(--a2-ink);} #btn-photo .mode-icon{color:var(--photo-ink);}
     .ph-title{font-size:1.1rem;font-weight:800;}
     .fb-lang-row{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:2px;border-bottom:1px dashed var(--border);}
     .fb-lang-row .fl{margin:0;}
@@ -582,6 +586,7 @@
       .mode-btn .d{display:none;}
       .mode-btn b{font-size:.95rem;}
       .mode-icon{width:42px;height:42px;font-size:1.4rem;}
+      .mode-icon .ic{width:24px;height:24px;}
     }
     @media(max-width:560px){
       .page{padding:0 14px;}
@@ -611,6 +616,15 @@
       <path d="M17 51.5c4-4 7 4 11 0s7 4 11 0 5 3 8 0" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M47 14.5l1.5 3.6 3.6 1.5-3.6 1.5L47 24.7l-1.5-3.6-3.6-1.5 3.6-1.5z" fill="#ffd84d"/>
     </symbol>
+    <!-- Interface icons: 24×24 line drawings, colored by the text around them (currentColor) -->
+    <symbol id="icFlask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.6 9.6A1.6 1.6 0 0 0 5.8 21h12.4a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.2 15h9.6"/></symbol>
+    <symbol id="icCode" viewBox="0 0 24 24"><path d="M8 7.5L3.5 12 8 16.5M16 7.5l4.5 4.5-4.5 4.5M13.6 5l-3.2 14"/></symbol>
+    <symbol id="icCamera" viewBox="0 0 24 24"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2.5h6.6L16.9 7h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+    <symbol id="icSpark" viewBox="0 0 24 24"><path d="M12 3.5l2.1 5.4 5.4 2.1-5.4 2.1L12 18.5l-2.1-5.4L4.5 11l5.4-2.1z"/><path d="M19 17v4M17 19h4"/></symbol>
+    <symbol id="icBulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.4 1.2 2.3h5c0-.9.4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="icClipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 13l2.2 2.2L15.5 11"/></symbol>
+    <symbol id="icChart" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5v-5M12 16.5V7M17 16.5v-8"/></symbol>
+    <symbol id="icSliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
   </defs>
 </svg>
 
@@ -625,8 +639,8 @@
     <span class="chip class-chip" id="classChip" hidden></span>
     <span class="chip teacher-chip" id="teacherModeChip" hidden>👩‍🏫 Teacher mode</span>
     <button class="chip dim adult-only" type="button" onclick="openAbout()">About</button>
-    <button class="chip dim adult-only" type="button" onclick="openSettings()">⚙️ Settings</button>
-    <button class="chip adult-only" type="button" onclick="openDashboard()">📊 Teacher</button>
+    <button class="chip dim adult-only" type="button" onclick="openSettings()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#icSliders"/></svg> Settings</button>
+    <button class="chip adult-only" type="button" onclick="openDashboard()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#icChart"/></svg> Teacher</button>
     <button class="chip" type="button" id="exitTeacherBtn" onclick="exitTeacherMode()" hidden>Exit teacher mode</button>
   </nav>
 </header>
@@ -678,15 +692,15 @@
 <!-- ═══════════════════════════════ TOOL CARDS ══ -->
 <div class="mode-bar page">
   <button class="mode-btn active-writing" id="btn-writing" type="button" aria-pressed="true" onclick="setMode('writing')">
-    <span class="mode-icon" aria-hidden="true">🔬</span>
+    <span class="mode-icon" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#icFlask"/></svg></span>
     <span><b>Science Writing</b><span class="d">Friendly feedback on your lab report or explanation</span></span>
   </button>
   <button class="mode-btn" id="btn-coding" type="button" aria-pressed="false" onclick="setMode('coding')">
-    <span class="mode-icon" aria-hidden="true">💻</span>
+    <span class="mode-icon" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#icCode"/></svg></span>
     <span><b>Coding Helper</b><span class="d">Hints that help you fix your code yourself</span></span>
   </button>
   <button class="mode-btn" id="btn-photo" type="button" aria-pressed="false" onclick="setMode('photo')">
-    <span class="mode-icon" aria-hidden="true">📷</span>
+    <span class="mode-icon" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#icCamera"/></svg></span>
     <span><b>Photo Check</b><span class="d">Take a picture of your paper work</span></span>
   </button>
 </div>
@@ -697,7 +711,7 @@
   <!-- ── INPUT PANEL ── -->
   <div class="panel" id="input-panel">
     <div class="panel-head">
-      <div class="ph-icon cy" id="ph-icon-in">🔬</div>
+      <div class="ph-icon cy" id="ph-icon-in"><svg class="ic" aria-hidden="true" focusable="false"><use href="#icFlask"/></svg></div>
       <div>
         <div class="ph-title" id="ph-title-in" role="heading" aria-level="2">Your Writing</div>
         <div class="ph-sub" id="ph-sub-in">Paste your science writing</div>
@@ -916,7 +930,7 @@
   <!-- ── OUTPUT PANEL ── -->
   <div class="panel" id="output-panel">
     <div class="panel-head">
-      <div class="ph-icon cy" id="ph-icon-out">📊</div>
+      <div class="ph-icon cy" id="ph-icon-out"><svg class="ic" aria-hidden="true" focusable="false"><use href="#icSpark"/></svg></div>
       <div>
         <div class="ph-title" id="ph-title-out" role="heading" aria-level="2">Your Feedback</div>
         <div class="ph-sub" id="ph-sub-out">What's working and what to try next</div>
@@ -2276,7 +2290,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.30.0';
+  const APP_VERSION = '0.30.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3096,26 +3110,29 @@
   const MODE_VIEW = {
     writing: {
       btn: 'btn-writing', active: 'active-writing', inputs: 'writing-inputs',
-      inIcon: '🔬', inCls: 'ph-icon cy', outIcon: '🌟', outCls: 'ph-icon cy',
+      inIcon: 'icFlask', inCls: 'ph-icon cy', outIcon: 'icSpark', outCls: 'ph-icon cy',
       inTitle: 'Your Writing', inSub: 'Paste your science writing',
       outTitle: 'Your Feedback', outSub: "What's working and what to try next",
       emptyIcon: '🌟', emptyText: "Your feedback will show up here. You'll see what's working and one next step."
     },
     coding: {
       btn: 'btn-coding', active: 'active-coding', inputs: 'coding-inputs',
-      inIcon: '💻', inCls: 'ph-icon vi', outIcon: '💡', outCls: 'ph-icon vi',
+      inIcon: 'icCode', inCls: 'ph-icon vi', outIcon: 'icBulb', outCls: 'ph-icon vi',
       inTitle: 'Your Code', inSub: 'Paste your code or ask a question',
       outTitle: 'Your Help', outSub: 'Hints so you can fix it yourself',
       emptyIcon: '💡', emptyText: 'Your help will show up here. We give hints first, so you can try it yourself.'
     },
     photo: {
       btn: 'btn-photo', active: 'active-photo', inputs: 'photo-inputs',
-      inIcon: '📷', inCls: 'ph-icon gr', outIcon: '📝', outCls: 'ph-icon gr',
+      inIcon: 'icCamera', inCls: 'ph-icon gr', outIcon: 'icClipboard', outCls: 'ph-icon gr',
       inTitle: 'Photo of Your Work', inSub: 'Take a picture of paper work',
       outTitle: 'Your Feedback', outSub: 'We read the page, then give feedback',
       emptyIcon: '📷', emptyText: 'Take a picture of the paper work above to get started.'
     }
   };
+
+  // One of the line icons defined at the top of the page (#icFlask, #icCode, …).
+  const iconSvg = id => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
 
   function setMode(m) {
     stopReadAloud();
@@ -3132,8 +3149,8 @@
     const v = MODE_VIEW[m];
     const iconIn  = document.getElementById('ph-icon-in');
     const iconOut = document.getElementById('ph-icon-out');
-    iconIn.textContent  = v.inIcon;  iconIn.className  = v.inCls;
-    iconOut.textContent = v.outIcon; iconOut.className = v.outCls;
+    iconIn.innerHTML  = iconSvg(v.inIcon);  iconIn.className  = v.inCls;
+    iconOut.innerHTML = iconSvg(v.outIcon); iconOut.className = v.outCls;
     document.getElementById('ph-title-in').textContent  = v.inTitle;
     document.getElementById('ph-sub-in'  ).textContent  = v.inSub;
     document.getElementById('ph-title-out').textContent = v.outTitle;
