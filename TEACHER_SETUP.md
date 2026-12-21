@@ -149,8 +149,8 @@ documentation).
   inside your school network will not work). Example: `https://api.openai.com/v1`.
 - The form makes one tiny test request (no student content) and refuses a provider
   that rejects the address, model or key. The key is stored only in the script and is
-  never shown again; leave the key box empty to keep it. **Go back to Google Gemini**
-  removes the provider settings (in the form: choose **Google Gemini** again and save).
+  never shown again; leave the key box empty to keep it. Choosing **Google Gemini**
+  again and saving removes the provider settings.
 - The provider's answers must be JSON when the tool asks for it, and weaker models do
   this less reliably. Photo Check needs a model that can read photos.
 - The same kind of provider can also be chosen by any visitor on the website:
