@@ -160,6 +160,10 @@
     .cc{font-size:.88rem;color:var(--mut);text-align:right;margin:4px 0 12px;}
     #codingText{font-family:var(--mono);font-size:.93rem;line-height:1.55;tab-size:4;}
     .code-note{font-size:.84rem;color:var(--mut);margin:4px 0 0;}
+    .draft-note{align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;color:var(--mut);margin:2px 0 10px;}
+    .draft-note:not([hidden]){display:flex;}
+    .draft-note button{width:auto;margin:0;padding:3px 10px;min-height:30px;border-radius:9px;border:1.5px solid var(--border2);background:var(--surf);color:var(--txt);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;}
+    .draft-note button:hover{border-color:var(--err);color:var(--err);}
     .code-label{display:flex;align-items:center;justify-content:space-between;gap:8px;}
     .copy-code{width:auto;margin:0;padding:4px 10px;min-height:32px;border-radius:9px;border:1.5px solid var(--border2);background:var(--surf);color:var(--a2-ink);font:inherit;font-size:.8rem;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer;}
     .copy-code:hover{border-color:var(--a2);}
@@ -767,6 +771,7 @@
           placeholder="Paste your writing here…&#10;&#10;Example: 'In our experiment, we tested whether temperature affects how fast sugar dissolves. We used three cups at 10°C, 25°C, and 60°C…'"
           oninput="cc('writingText','wcc')"></textarea>
         <div class="cc"><span id="wcc">0</span> characters</div>
+        <div class="draft-note" id="draftNote-writingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('writingText')">Clear</button></div>
 
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
           ⚡ Check my writing
@@ -926,6 +931,7 @@
           oninput="cc('codingText','ccc')" onkeydown="codeKeydown(event)"></textarea>
         <div class="cc"><span id="ccc">0</span> characters</div>
         <p class="code-note" id="codingTabNote">Tab adds 4 spaces, Shift+Tab removes them. To leave the box with the keyboard, press Esc, then Tab.</p>
+        <div class="draft-note" id="draftNote-codingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('codingText')">Clear</button></div>
 
         <button class="btn-main coding-btn" id="tuteBtn" onclick="analyzeCoding()">
           💡 Help me with my code
@@ -1002,7 +1008,7 @@
       <h3>What your school's Google Sheet records</h3>
       <p>Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.</p>
       <h3>What stays on the device</h3>
-      <p>The name, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. Photos exist only in memory while in use.</p>
+      <p>The name, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. A draft of the text in the Science Writing or Coding Helper box is kept in this browser so a refresh does not lose it; it is never sent or logged, and it is deleted after 3 days, by "Clear", or when someone presses "Not you?". Photos exist only in memory while in use.</p>
       <h3>Accounts</h3>
       <p>None for students. Teachers may sign in with Google; their email, name, classes, and assignments are kept in your school's Sheet.</p>
       <h3>The AI provider matters most</h3>
@@ -1469,6 +1475,10 @@
   }
 
   function resetStudentName() {
+    // A new person on this device: their predecessor's drafts go, and the boxes are emptied.
+    pruneDrafts(true);
+    DRAFT_BOXES.forEach(id => { const b = document.getElementById(id); if (b) b.value = ''; showDraftNote(id, ''); });
+    ['wcc', 'ccc'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0'; });
     safeRemove('local', STUDENT_NAME_STORAGE);
     document.getElementById('studentNameInput').value = '';
     document.getElementById('studentNameInput').focus();
@@ -2298,7 +2308,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.30.2';
+  const APP_VERSION = '0.31.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3697,6 +3707,74 @@ ${plainLanguageRule(ctx.grade)}${language}Reply with plain text only: no JSON, n
   /* ── CHAR COUNTER ─────────────────────── */
   function cc(tid, cid) {
     document.getElementById(cid).textContent = document.getElementById(tid).value.length;
+    if (DRAFT_BOXES.includes(tid)) scheduleDraftSave(tid);
+  }
+
+  /* ── Drafts: the text in the Science Writing and Coding Helper boxes is kept in this browser
+     only (never sent or logged), so a refresh or a restarted Chromebook does not lose it.
+     One draft per box and student name; it is deleted after 3 days, by "Clear", and when the
+     name changes ("Not you?"), so the next student on a shared device does not see it. ── */
+  const DRAFT_PREFIX = 'stemBridgeDraft::';
+  const DRAFT_BOXES = ['writingText', 'codingText'];
+  const DRAFT_DAYS = 3;
+  const DRAFT_MAX = 20000;
+  const draftTimers = {};
+  const draftKey = boxId => DRAFT_PREFIX + boxId + '::' + (getStudentName() || '').trim().toLowerCase();
+
+  function scheduleDraftSave(boxId) {
+    clearTimeout(draftTimers[boxId]);
+    draftTimers[boxId] = setTimeout(() => saveDraft(boxId), 600);
+  }
+  function saveDraft(boxId) {
+    const text = document.getElementById(boxId).value;
+    if (!text.trim()) { safeRemove('local', draftKey(boxId)); showDraftNote(boxId, ''); return; }
+    safeSet('local', draftKey(boxId), JSON.stringify({ t: text.slice(0, DRAFT_MAX), at: Date.now() }));
+    showDraftNote(boxId, 'Your draft is saved on this device for 3 days.');
+  }
+  function readDraft(boxId) {
+    try {
+      const d = JSON.parse(safeGet('local', draftKey(boxId)) || 'null');
+      if (d && typeof d.t === 'string' && Date.now() - d.at < DRAFT_DAYS * 864e5) return d;
+    } catch (e) {}
+    return null;
+  }
+  function showDraftNote(boxId, msg) {
+    const note = document.getElementById('draftNote-' + boxId);
+    if (!note) return;
+    note.querySelector('span').textContent = msg ? '📝 ' + msg : '';
+    note.hidden = !msg;
+  }
+  function restoreDrafts() {
+    DRAFT_BOXES.forEach(boxId => {
+      const box = document.getElementById(boxId);
+      const d = readDraft(boxId);
+      if (!box || !d || box.value.trim()) return;
+      box.value = d.t;
+      document.getElementById(boxId === 'codingText' ? 'ccc' : 'wcc').textContent = box.value.length;
+      showDraftNote(boxId, 'Your draft was brought back. It stays on this device for 3 days.');
+    });
+  }
+  // Old drafts (past 3 days, any name) are removed when the page opens.
+  function pruneDrafts(all) {
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(DRAFT_PREFIX)) keys.push(k); }
+      keys.forEach(k => {
+        let old = true;
+        try { const d = JSON.parse(localStorage.getItem(k)); old = !d || Date.now() - d.at >= DRAFT_DAYS * 864e5; } catch (e) {}
+        if (all || old) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+  }
+  async function clearDraft(boxId) {
+    if (!(await askConfirm('Clear the text in this box? Your saved draft is deleted too.', 'Clear', 'Clear your text?'))) return;
+    clearTimeout(draftTimers[boxId]);
+    const box = document.getElementById(boxId);
+    box.value = '';
+    document.getElementById(boxId === 'codingText' ? 'ccc' : 'wcc').textContent = '0';
+    safeRemove('local', draftKey(boxId));
+    showDraftNote(boxId, '');
+    box.focus();
   }
 
   /* ── SAMPLES ──────────────────────────── */
@@ -6096,6 +6174,8 @@ Return ONLY valid JSON (no markdown, no preamble):
 
   initApiKey();
   initStudentName();
+  pruneDrafts(false);
+  restoreDrafts();
   initUseOwnKey();
   onGradeWChange();
   initPhotoMode();

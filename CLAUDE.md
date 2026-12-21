@@ -52,6 +52,9 @@ how student data is handled, `PRIVACY.md`.
   who joined a class, the class code and assignment id, plus the name of the AI model that answered. Never log student writing,
   code, test answers, or photos, and don't add raw-submission logging
   without an explicit, separate ask.
+- Drafts (`stemBridgeDraft::<box>::<name>` in `localStorage`, Science Writing and Coding Helper boxes only) are the one
+  place a student's text is stored, and only on their own device: never send or log them; they expire after 3 days and
+  "Clear" or "Not you?" deletes them. Do not add drafts for photos, answer keys or chat.
 - The progress panel keeps only numbers in the browser (scores and a hash fingerprint of the last
   text); never store or send the text itself for it.
 - Photos, live-camera frames, and answer keys stay in the browser (page memory / the teacher's
