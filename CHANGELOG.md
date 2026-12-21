@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.30.2] — 2026-12-21 — A Better Code Box
+
+- **Code keeps its shape.** The Coding Helper box uses a fixed-width font, so indentation in Python, Java or JavaScript lines up.
+- **Tab indents.** In the code box Tab adds 4 spaces and Shift+Tab removes them (on one line or on every selected line); Ctrl+Z undoes it. To leave the box with the keyboard, press Esc, then Tab. A short note under the box says so.
+- **Copy code** on the example block and on an allowed fix (both appear only when the assignment's help level allows them). It is not printed.
+- **Show scores is remembered** on the device. Until someone chooses, it starts on for grades 9–12 and off for younger students. In Spanish it reads "Mostrar puntajes".
+
 ## [0.30.1] — 2026-12-21 — Line Icons
 
 - **The same icons on every device.** The three tool cards, the icons in the panel headings and the Settings and Teacher buttons now use one set of simple line drawings in the style of the logo, instead of emoji that look different on Chromebooks, Windows, iPads and Macs. They are drawn inside the page (nothing is loaded from elsewhere) and take the colour of each tool in light and dark mode. Emoji in the feedback itself, the praise and the tips for students stay.
