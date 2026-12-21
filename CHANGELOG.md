@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.30.0] — 2026-12-21 — One Result Layout
+
+- **Every student result reads in the same order** in Science Writing, Coding Helper and Photo Check: a praise card, **Your next step**, Read Aloud, the details, "Check this yourself" and the AI note, then saving and printing at the bottom.
+- **Fix it now.** The next-step box has a **✏️ Fix it now** button (Science Writing and Coding Helper) that takes the student back to their text or code with the cursor at the end. It is not printed. In Spanish it reads "Corrígelo ahora".
+- **Coding Helper has the praise card too.** Its explanation now sits in the card under a headline (for "Explain an idea" the headline is "Good question!"), and the next step comes right after it instead of below the buttons.
+- **Show scores** moved next to the skills it changes; **Save as Word** and **Print or save as PDF** moved to the bottom of the result. The rules of the feedback are unchanged.
+
 ## [0.29.0] — 2026-12-21 — A Clearer First Screen
 
 - **One clear way to see an example.** The "See an example" button in the introduction is gone (the 1-minute tour sits right below it). Two buttons are left, each saying what it does: **✏️ Fill in an example** in the form puts sample text in the box so you can press the check button yourself, and **See a sample result** in the empty feedback panel shows a finished result at once, without asking the AI.

@@ -228,6 +228,15 @@
     .ai-tip{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border:1px solid var(--a1);background:linear-gradient(135deg,var(--a1-bg),var(--a2-bg));border-radius:14px;padding:8px 14px;margin:6px 0;line-height:1.45;}
     .ai-tip p{flex:1;min-width:20ch;}
     .res-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px;}
+    .next-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .next-row p{flex:1 1 220px;}
+    .fix-now{flex:0 0 auto;width:auto;margin:0;padding:8px 16px;border-radius:12px;border:2px solid var(--a1);background:var(--surf);color:var(--a1-ink);font:inherit;font-weight:700;cursor:pointer;}
+    .fix-now:hover{background:var(--a1-bg);}
+    .next.vi .fix-now{border-color:var(--a2);color:var(--a2-ink);}
+    .next.vi .fix-now:hover{background:var(--a2-bg);}
+    .sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .sec-row .toggle{margin-top:14px;}
+    .res-footer{margin-top:16px;padding-top:12px;border-top:1px dashed var(--border);}
     .res-tools .read-aloud-btn{margin-bottom:8px;}
     .toggle{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--mut);margin-bottom:8px;min-height:44px;}
     .toggle input{width:20px;height:20px;}
@@ -457,7 +466,7 @@
       .print-result #workspace > *:not(#output-panel){display:none !important;}
       .print-result #output-panel{border:0;box-shadow:none;background:#fff;margin:0;padding:0;}
       .print-result #output-panel .panel-head,.print-result #output-panel .res-save,.print-result #output-panel .res-tools,
-      .print-result #output-panel .sample-btn,.print-result #output-panel .err-fix{display:none !important;}
+      .print-result #output-panel .sample-btn,.print-result #output-panel .err-fix,.print-result #output-panel .fix-now{display:none !important;}
       .print-result .print-brand{display:block !important;font-size:1.1rem;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #000;color:#000;}
       .print-result .sample-note button{display:none !important;}
       .print-result .verify,.print-result .skill,.print-result .next,.print-result .ai-note{break-inside:avoid;}
@@ -2267,7 +2276,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.29.0';
+  const APP_VERSION = '0.30.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4087,7 +4096,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      does not mix Spanish text with English labels. Buttons and menus stay in English. ── */
   let resultLang = 'en';
   const ES_UI = {
-    'Your next step': 'Tu próximo paso', "How you're doing": 'Cómo vas', "What's working": 'Lo que va bien',
+    'Your next step': 'Tu próximo paso', 'Fix it now': 'Corrígelo ahora', 'Good question': '¡Buena pregunta', "How you're doing": 'Cómo vas', "What's working": 'Lo que va bien',
     'Try this next': 'Para probar ahora', 'More ideas': 'Más ideas', 'Things to look at': 'Cosas para revisar',
     "Here's what's going on": 'Lo que está pasando', 'How your code is doing': 'Cómo va tu código',
     'Was this feedback helpful?': '¿Te ayudó esta retroalimentación?', 'Yes, it helped': 'Sí, me ayudó', 'No, it did not help': 'No, no me ayudó',
@@ -4473,6 +4482,29 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
 
   const SHOW_SCORES_TOGGLE = `<label class="toggle"><input type="checkbox" onchange="document.getElementById('resWrap').classList.toggle('show-nums', this.checked)"> Show scores</label>`;
 
+  /* ── One order for every student result: praise, the next step (with "Fix it now"), Read aloud,
+     the details, "Check this yourself", then saving and printing at the bottom. ── */
+  function nextStepHtml(text, cls) {
+    if (!text) return '';
+    const box = currentMode === 'coding' ? 'codingText' : currentMode === 'writing' ? 'writingText' : '';
+    const fix = box ? `<button type="button" class="fix-now" onclick="fixItNow('${box}')"><span aria-hidden="true">✏️</span> ${escHtml(tx('Fix it now'))}</button>` : '';
+    return `<div class="next${cls ? ' ' + cls : ''}"><div class="lab">${tx('Your next step')}</div><div class="next-row"><p>${escHtml(text)}</p>${fix}</div></div>`;
+  }
+  function skillsSectionHtml(label, skills, cls) {
+    return `<div class="sec-row"><div class="sec-label${cls ? ' ' + cls : ''}">${label}</div>${SHOW_SCORES_TOGGLE}</div>
+        <div class="skills">${skills}</div>`;
+  }
+  const RESULT_FOOTER_HTML = `<div class="res-footer">${EXPORT_ROW_HTML}</div>`;
+
+  // Back to the student's own text, cursor at the end, so the next step can be done right away.
+  function fixItNow(boxId) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    box.focus({ preventScroll: true });
+    try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) {}
+  }
+
   // Everything a student sees for a writing-style result (typed or from a photo).
   function friendlyResultHtml(d, name, extraHtml) {
     const avg = d.scores.reduce((sum, s) => sum + safeScore(s.score), 0) / d.scores.length;
@@ -4483,18 +4515,17 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     return `
       <div id="resWrap">
         <div class="cheer"><div class="em" aria-hidden="true">${emoji}</div><div><b>${escHtml(headline)}</b><p>${escHtml(d.overallSummary)}</p></div></div>
-        ${next ? `<div class="next"><div class="lab">${tx('Your next step')}</div><p>${escHtml(next)}</p></div>` : ''}
-        <div class="res-tools">${readAloudButton()}${SHOW_SCORES_TOGGLE}</div>
-        ${EXPORT_ROW_HTML}
+        ${nextStepHtml(next)}
+        <div class="res-tools">${readAloudButton()}</div>
         ${extraHtml || ''}
-        <div class="sec-label">${tx("How you're doing")}</div>
-        <div class="skills">${skills}</div>
+        ${skillsSectionHtml(tx("How you're doing"), skills)}
         <div class="two">
           <div><div class="sec-label">${tx("What's working")}</div><ul class="hl-list">${listItemsHtml(d.strengths, 'li-str', 'd-str')}</ul></div>
           <div><div class="sec-label">${tx('Try this next')}</div><ul class="hl-list">${listItemsHtml(d.improvements, 'li-imp', 'd-imp')}</ul></div>
         </div>
         ${more.length ? `<div class="sec-label">${tx('More ideas')}</div><ul class="hl-list">${listItemsHtml(more, 'li-sug', 'd-sug')}</ul>` : ''}
         ${verifyHtml(d)}
+        ${RESULT_FOOTER_HTML}
         ${rateRowHtml(currentMode)}
       </div>`;
   }
@@ -4673,16 +4704,18 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     const progressHtml = progressFor('coding', matchDetail, document.getElementById('codingText').value, currentScoreList);
 
     lastFeedback = codingFeedbackModel(d, getStudentName());
+    // The praise card, as in Science Writing. "Explain an idea" answers a question, so it is not scored as work.
+    const codeScores = [quality, correctness, gradeReadiness].filter(n => n > 0);
+    const name = getStudentName();
+    const [emoji, headline] = currentFeed === 'concept_qa'
+      ? ['💡', `${tx('Good question')}${name ? ', ' + name : ''}!`]
+      : cheerFor(codeScores.reduce((a, b) => a + b, 0) / (codeScores.length || 1), name);
     document.getElementById('output-body').innerHTML = `
       <div id="resWrap">
-        <div class="res-tools">${readAloudButton()}${SHOW_SCORES_TOGGLE}</div>
-        ${EXPORT_ROW_HTML}
+        <div class="cheer"><div class="em" aria-hidden="true">${emoji}</div><div><b>${escHtml(headline)}</b><p><span class="sr-only">${tx("Here's what's going on")}: </span>${escHtml(d.explanation)}</p></div></div>
+        ${nextStepHtml(d.nextStep[0], 'vi')}
+        <div class="res-tools">${readAloudButton()}</div>
         ${progressHtml}
-
-        <div class="sec-label vi">${tx("Here's what's going on")}</div>
-        <div class="sec-txt">${escHtml(d.explanation)}</div>
-
-        ${d.nextStep[0] ? `<div class="next vi"><div class="lab">${tx('Your next step')}</div><p>${escHtml(d.nextStep[0])}</p></div>` : ''}
 
         ${d.whatIsGood?.length ? `<div class="sec-label vi">${tx("What's working")}</div>
         <ul class="hl-list">${li(d.whatIsGood,'li-str','d-str')}</ul>` : ''}
@@ -4692,12 +4725,12 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
 
         ${codeBlock}
 
-        <div class="sec-label vi">${tx('How your code is doing')}</div>
-        <div class="skills">${skills}</div>
+        ${skillsSectionHtml(tx('How your code is doing'), skills, 'vi')}
 
         ${d.nextStep.length > 1 ? `<div class="sec-label vi">${tx('More ideas')}</div>
         <ul class="hl-list">${li(d.nextStep.slice(1),'li-sug vi','d-sug vi')}</ul>` : ''}
         ${verifyHtml(d)}
+        ${RESULT_FOOTER_HTML}
         ${rateRowHtml('coding')}
       </div>
     `;
