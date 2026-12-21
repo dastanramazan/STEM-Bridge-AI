@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.26.0] — 2026-12-20 — Teacher Hub, Dashboard Tabs & CSV Export, Local Drafts, and CI Checks
+
+- **Upgraded Teacher Hub and Dashboard.** Widened the Teacher Dashboard modal (`max-width: 1020px`) and paired the PIN Dashboard with the Google-authenticated Teacher area in a side-by-side layout when configured.
+- **Dashboard tabs, inline SVG chart, search, filters, and CSV export.** Split the Dashboard into **Overview** (KPI cards + inline SVG usage-by-tool bar chart + latest 15 entries), **Students** (searchable summary table with visual average bars and class-list flags), and **All Results** (search + tool filter + date range filter). Added client-side **Export CSV** with formula-injection neutralization (`=`, `+`, `-`, `@`, tab, CR prefixed with `'`) that exports the currently filtered view.
+- **Auto-saved local drafts.** Unsent writing and coding drafts now save automatically in the student's browser (`localStorage`, debounced 250 ms) with a **Clear** button next to the character counter, so an accidental refresh does not erase work. Drafts are never sent anywhere until the student presses Check. Updated `PRIVACY.md` and the Privacy window.
+- **Automated smoke checks and CI.** Added `tests/check_app.py` (CSS custom properties, no native `alert()`/`confirm()`, form labels, dialog `aria-labelledby`, version badge parity, README screenshot paths, hardcoded-secret scan, and JS syntax check) and `.github/workflows/ci.yml`.
+- Checked visually in headless Chrome with synthetic preview data (kept outside the repo) and ran `python3 tests/check_app.py`.
+
 ## [0.25.1] — 2026-12-20 — UI/UX, Accessibility, and Coding Editor Polish
 
 - **Fixed undefined CSS variables and dark-mode contrast.** Defined `--soft` in both light and dark themes (so device-code badges in the Teacher Dashboard have a visible pill background) and switched the API-key error color from undefined `--bad` to `--err`.

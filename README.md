@@ -2,12 +2,13 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Active-brightgreen)](https://dastanramazan.github.io/STEM-Bridge-AI/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.25.1-cyan)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.26.0-cyan)](CHANGELOG.md)
+[![CI](https://github.com/dastanramazan/STEM-Bridge-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/dastanramazan/STEM-Bridge-AI/actions/workflows/ci.yml)
 [![Open Source](https://img.shields.io/badge/Open%20Source-Free%20for%20Schools-orange)](LICENSE)
 
 > **A free, open-source AI tool designed to give K–12 students feedback on science writing, code, and handwritten work. Built for schools with limited resources: students need only a web browser, and a school needs only a Google account to run its own copy.**
 
-**Status (v0.25.1):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
+**Status (v0.26.0):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
 
 ---
 
@@ -35,11 +36,13 @@ Good to know: the shared free AI connection has daily limits (by default 10 chec
 
 ## 📸 Screenshots
 
-Sample feedback views rendered locally in light and dark mode (no student data, no AI call):
+Sample feedback views and Teacher Dashboard preview rendered locally (no student data, synthetic preview rows in the Dashboard screenshot, no AI call):
 
-| Science Writing | Coding Helper | Dark Mode |
+| Science Writing | Coding Helper | Teacher Dashboard |
 |---|---|---|
-| ![Science Writing sample feedback](docs/screenshots/desktop-writing.png) | ![Coding Helper sample feedback](docs/screenshots/desktop-coding.png) | ![Dark mode sample feedback](docs/screenshots/desktop-dark.png) |
+| ![Science Writing sample feedback](docs/screenshots/desktop-writing.png) | ![Coding Helper sample feedback](docs/screenshots/desktop-coding.png) | ![Teacher Dashboard with demo entries](docs/screenshots/desktop-dashboard.png) |
+
+![Dark mode sample feedback](docs/screenshots/desktop-dark.png)
 
 ---
 

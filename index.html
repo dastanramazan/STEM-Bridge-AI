@@ -377,6 +377,24 @@
     /* display:flex on a [hidden] element would override the hidden attribute */
     .dash-overlay:not([hidden]){display:flex;}
     .dash-modal{width:100%;max-width:720px;background:var(--surf);border:2px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;}
+    #dashOverlay .dash-modal{max-width:1020px;}
+    .dash-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+    .dash-toolbar .t-input{flex:1 1 200px;min-height:42px;padding:8px 12px;}
+    .dash-toolbar select.t-input{flex:0 1 170px;}
+    .dash-export-btn{margin-left:auto;min-height:42px;padding:7px 14px;border-radius:10px;font-weight:700;font-size:.9rem;border:2px solid var(--a1);background:var(--a1-bg);color:var(--a1-ink);white-space:nowrap;}
+    .dash-export-btn:hover{filter:brightness(.97);}
+    .dash-chart-card{border:2px solid var(--border);border-radius:14px;background:var(--faint);padding:14px 16px;margin-bottom:18px;}
+    .dash-chart-title{font-weight:800;font-size:.86rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:8px;}
+    .dash-chart-card svg{display:block;width:100%;height:auto;}
+    .dash-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:10px;}
+    .dash-score-pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;}
+    .dash-score-bar{display:inline-block;width:54px;height:7px;border-radius:999px;background:var(--border);overflow:hidden;vertical-align:middle;}
+    .dash-score-bar > i{display:block;height:100%;border-radius:999px;background:var(--a1);}
+    .draft-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 12px;font-size:.86rem;color:var(--mut);}
+    .draft-row .cc{margin:0;}
+    .draft-meta{display:flex;align-items:center;gap:8px;}
+    .draft-clear{background:none;border:none;color:var(--a1-ink);font-weight:600;text-decoration:underline;padding:2px 4px;font-size:.84rem;}
+    .draft-clear:hover{color:var(--err);}
     .dash-head{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:2px solid var(--border);background:var(--surf2);font-weight:800;font-size:1.1rem;}
     .dash-close{background:transparent;border:none;font-size:1.3rem;width:44px;height:44px;border-radius:12px;color:var(--mut);}
     .dash-close:hover{color:var(--txt);background:var(--border);}
@@ -708,8 +726,11 @@
         </div>
         <textarea id="writingText"
           placeholder="Paste your writing here…&#10;&#10;Example: 'In our experiment, we tested whether temperature affects how fast sugar dissolves. We used three cups at 10°C, 25°C, and 60°C…'"
-          oninput="cc('writingText','wcc');clearInlineMsg('writingFormMsg');"></textarea>
-        <div class="cc"><span id="wcc">0</span> characters</div>
+          oninput="cc('writingText','wcc');clearInlineMsg('writingFormMsg');scheduleDraftSave('writing');"></textarea>
+        <div class="draft-row">
+          <div class="draft-meta"><span id="writingDraftNote" hidden>Draft saved on this device</span><button type="button" class="draft-clear" id="writingDraftClear" onclick="clearDraft('writing')" hidden>Clear</button></div>
+          <div class="cc"><span id="wcc">0</span> characters</div>
+        </div>
         <div class="inline-msg" id="writingFormMsg" role="alert" hidden></div>
 
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
@@ -867,8 +888,11 @@
         <label class="fl" for="codingText">Paste your code or question here</label>
         <textarea id="codingText" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
           placeholder="Paste your code or question here…&#10;&#10;Example: 'Why does my for loop run one extra time? for i in range(5): print(i)'"
-          oninput="cc('codingText','ccc');clearInlineMsg('codingFormMsg');"></textarea>
-        <div class="cc"><span id="ccc">0</span> characters</div>
+          oninput="cc('codingText','ccc');clearInlineMsg('codingFormMsg');scheduleDraftSave('coding');"></textarea>
+        <div class="draft-row">
+          <div class="draft-meta"><span id="codingDraftNote" hidden>Draft saved on this device</span><button type="button" class="draft-clear" id="codingDraftClear" onclick="clearDraft('coding')" hidden>Clear</button></div>
+          <div class="cc"><span id="ccc">0</span> characters</div>
+        </div>
         <div class="inline-msg" id="codingFormMsg" role="alert" hidden></div>
 
         <button class="btn-main coding-btn" id="tuteBtn" onclick="analyzeCoding()">
@@ -951,7 +975,7 @@
       <h3>What your school's Google Sheet records</h3>
       <p>Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.</p>
       <h3>What stays on the device</h3>
-      <p>The name, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. Photos exist only in memory while in use.</p>
+      <p>The name, unsent writing/coding drafts (auto-saved locally so a refresh won't erase work; cleared anytime with Clear), last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. Photos exist only in memory while in use.</p>
       <h3>Accounts</h3>
       <p>None for students. Teachers may sign in with Google; their email, name, classes, and assignments are kept in your school's Sheet.</p>
       <h3>The AI provider matters most</h3>
@@ -2169,7 +2193,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.25.1';
+  const APP_VERSION = '0.26.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2816,19 +2840,24 @@
         `<p style="font-size:.875rem;line-height:1.7;color:var(--mut);">Usage tracking isn't set up yet. See <strong>TEACHER_SETUP.md</strong> in the project files for a 10-minute one-time setup.</p>`;
       return;
     }
-    const teacherEntry = GOOGLE_CLIENT_ID ? `
-      <div class="t-card">
-        <b>🍎 Teacher area</b>
-        <div class="dash-note" style="margin:2px 0 8px;">Create classes and assignments. Sign in with Google.</div>
-        <button type="button" class="btn-main photo-btn" onclick="openTeacherArea()">Open the teacher area</button>
-      </div>
-      <div class="sec-label">Usage dashboard (PIN)</div>` : '';
-    document.getElementById('dashBody').innerHTML = `
-      ${teacherEntry}
-      <input type="password" id="dashPin" placeholder="Enter your PIN" onkeydown="if(event.key==='Enter')loadDashboard()" />
-      <button class="btn-main writing-btn" onclick="loadDashboard()" style="margin-bottom:8px;">View Stats</button>
-      ${errorMsg ? `<div style="color:var(--err);font-size:.95rem;font-weight:600;">${escHtml(errorMsg)}</div>` : ''}
-    `;
+    const pinCard = `
+      <div class="t-card" style="margin-bottom:0;">
+        <b>📊 Usage Dashboard</b>
+        <div class="dash-note" style="margin:2px 0 10px;">View usage stats, student progress, flags, and export CSV with your school PIN.</div>
+        <label class="sr-only" for="dashPin">Teacher Dashboard PIN</label>
+        <input type="password" id="dashPin" placeholder="Enter your PIN" onkeydown="if(event.key==='Enter')loadDashboard()" />
+        <button class="btn-main writing-btn" onclick="loadDashboard()" style="margin-bottom:8px;">View Stats</button>
+        ${errorMsg ? `<div style="color:var(--err);font-size:.95rem;font-weight:600;" role="alert">${escHtml(errorMsg)}</div>` : ''}
+      </div>`;
+    const teacherCard = GOOGLE_CLIENT_ID ? `
+      <div class="t-card" style="margin-bottom:0;display:flex;flex-direction:column;">
+        <b>🍎 Classes &amp; Assignments</b>
+        <div class="dash-note" style="margin:2px 0 12px;">Create classes, share class codes, and set AI help levels. Sign in with Google.</div>
+        <button type="button" class="btn-main photo-btn" style="margin-top:auto;" onclick="openTeacherArea()">Open teacher area</button>
+      </div>` : '';
+    document.getElementById('dashBody').innerHTML = GOOGLE_CLIENT_ID
+      ? `<div class="dash-hub-grid">${pinCard}${teacherCard}</div><p class="dash-note" style="margin-top:12px;">New to STEM Bridge AI? Open the <a href="lesson.html" target="_blank" rel="noopener noreferrer">45-minute lesson plan</a>.</p>`
+      : `${pinCard}<p class="dash-note" style="margin-top:12px;">New to STEM Bridge AI? Open the <a href="lesson.html" target="_blank" rel="noopener noreferrer">45-minute lesson plan</a>.</p>`;
     document.getElementById('dashPin')?.focus();
   }
 
@@ -2866,9 +2895,13 @@
     return deviceCodeMemo;
   }
 
-  /* ── DASHBOARD: who is who ── */
+  /* ── DASHBOARD: who is who, tabs, filters, chart & CSV export ── */
   const CLASS_LIST_STORAGE = 'stemBridgeClassList'; // names only, on the teacher's own device
   let dashEntries = [];
+  let dashTab = 'overview';
+  let dashSearch = '';
+  let dashToolFilter = 'all';
+  let dashDateFilter = 'all';
 
   function normName(n) {
     return String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -2883,13 +2916,103 @@
     renderDashboardStats(dashEntries);
   }
 
+  function setDashTab(tab) {
+    dashTab = tab;
+    renderDashboardStats(dashEntries);
+  }
+
+  function onDashFilterChange() {
+    const q = document.getElementById('dashSearchInput');
+    const t = document.getElementById('dashToolSelect');
+    const d = document.getElementById('dashDateSelect');
+    if (q) dashSearch = q.value;
+    if (t) dashToolFilter = t.value;
+    if (d) dashDateFilter = d.value;
+    const focusSearch = document.activeElement === q;
+    const pos = focusSearch ? q.selectionStart : null;
+    renderDashboardStats(dashEntries);
+    if (focusSearch) {
+      const next = document.getElementById('dashSearchInput');
+      if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) {} }
+    }
+  }
+
+  function filteredDashEntries() {
+    const q = normName(dashSearch);
+    const now = Date.now();
+    const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+    return dashEntries.filter(e => {
+      if (dashToolFilter !== 'all' && e.tool !== dashToolFilter) return false;
+      if (dashDateFilter !== 'all') {
+        const ms = new Date(e.timestamp).getTime();
+        if (!Number.isFinite(ms)) return false;
+        if (dashDateFilter === 'today' && ms < startOfToday.getTime()) return false;
+        if (dashDateFilter === '7d' && ms < now - 7 * 864e5) return false;
+        if (dashDateFilter === '30d' && ms < now - 30 * 864e5) return false;
+      }
+      if (q) {
+        const hay = normName(`${e.name || ''} ${e.device || ''} ${e.detail || ''} ${e.tool || ''}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function csvCell(v) {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // prevent spreadsheet formula injection
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function exportDashboardCsv() {
+    const rows = filteredDashEntries().slice().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    const header = ['Timestamp', 'Student', 'Device Code', 'Tool', 'Detail', 'Grade', 'Scores'];
+    const lines = [header.map(csvCell).join(',')];
+    rows.forEach(e => {
+      lines.push([e.timestamp, e.name, e.device, e.tool, e.detail, e.grade, (e.scores || []).join('; ')].map(csvCell).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `stem-bridge-usage-${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function dashBarChartSvg(counts) {
+    const items = [
+      { label: 'Science Writing', value: counts.writing, color: 'var(--a1)' },
+      { label: 'Coding Helper', value: counts.coding, color: 'var(--a2)' },
+      { label: 'Photo Check', value: counts.photo, color: 'var(--photo)' },
+      { label: 'Test Grading', value: counts.test, color: 'var(--a3)' }
+    ];
+    const maxVal = Math.max(1, ...items.map(i => i.value));
+    const total = items.reduce((s, i) => s + i.value, 0);
+    const rows = items.map((item, idx) => {
+      const y = 12 + idx * 32;
+      const w = Math.round((item.value / maxVal) * 320);
+      const pct = total ? Math.round((item.value / total) * 100) : 0;
+      return `
+        <text x="0" y="${y + 16}" font-size="13" font-weight="600" fill="var(--txt)">${escHtml(item.label)}</text>
+        <rect x="130" y="${y + 3}" width="320" height="18" rx="9" fill="var(--border)" opacity="0.55"></rect>
+        <rect x="130" y="${y + 3}" width="${w}" height="18" rx="9" fill="${item.color}"></rect>
+        <text x="462" y="${y + 16}" font-size="13" font-weight="700" fill="var(--mut)">${item.value} (${pct}%)</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 540 144" role="img" aria-label="Usage by tool bar chart">${rows}</svg>`;
+  }
+
   function renderDashboardStats(entries) {
     dashEntries = entries;
+    const filtered = filteredDashEntries();
     const classNames = new Set(loadClassListText().split(/\r?\n/).map(normName).filter(Boolean));
     const hasList = classNames.size > 0;
     const students = {};
     const deviceNames = {};
-    let writingCount = 0, codingCount = 0, photoCount = 0, testCount = 0;
+    const counts = { writing: 0, coding: 0, photo: 0, test: 0 };
     entries.forEach(e => {
       const shown = (e.name || 'Unknown').toString().trim() || 'Unknown';
       const key = normName(shown) || 'unknown';
@@ -2905,10 +3028,10 @@
       }
       if (Number.isFinite(t)) { st.first = Math.min(st.first, t); st.last = Math.max(st.last, t); }
       (e.scores || []).forEach(s => { if (s !== '' && s != null && !isNaN(s)) st.scores.push(Number(s)); });
-      if (e.tool === 'writing') writingCount++;
-      else if (e.tool === 'coding') codingCount++;
-      else if (e.tool === 'photo') photoCount++;
-      else if (e.tool === 'test') testCount++;
+      if (e.tool === 'writing') counts.writing++;
+      else if (e.tool === 'coding') counts.coding++;
+      else if (e.tool === 'photo') counts.photo++;
+      else if (e.tool === 'test') counts.test++;
     });
 
     const fmt = (ms) => Number.isFinite(ms) ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
@@ -2929,10 +3052,17 @@
       return flags.join('') || '—';
     };
 
-    const summaryRows = keys.map(key => {
+    const qNorm = normName(dashSearch);
+    const studentKeysVisible = keys.filter(key => {
+      if (!qNorm) return true;
       const st = students[key];
-      const avg = st.scores.length ? Math.round(st.scores.reduce((a, b) => a + b, 0) / st.scores.length) : '—';
-      return `<tr><td>${escHtml(st.name)}</td><td>${st.count}</td><td>${avg}</td><td>${[...st.devices].map(devHtml).join(' ') || '—'}</td><td>${fmt(st.first)}</td><td>${fmt(st.last)}</td><td>${flagsFor(key)}</td></tr>`;
+      return normName(st.name + ' ' + [...st.devices].join(' ')).includes(qNorm);
+    });
+    const summaryRows = studentKeysVisible.map(key => {
+      const st = students[key];
+      const avgNum = st.scores.length ? Math.round(st.scores.reduce((a, b) => a + b, 0) / st.scores.length) : null;
+      const avgCell = avgNum == null ? '—' : `<span class="dash-score-pill">${avgNum}<span class="dash-score-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, avgNum))}%;"></i></span></span>`;
+      return `<tr><td>${escHtml(st.name)}</td><td>${st.count}</td><td>${avgCell}</td><td>${[...st.devices].map(devHtml).join(' ') || '—'}</td><td>${fmt(st.first)}</td><td>${fmt(st.last)}</td><td>${flagsFor(key)}</td></tr>`;
     }).join('');
 
     const recent = [...entries].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 15);
@@ -2945,11 +3075,9 @@
           <td>${escHtml(e.detail || '')}</td>
         </tr>`).join('');
 
-    const detailRows = keys.map(key => {
-      const sorted = [...students[key].entries].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-      return sorted.map(e => `
+    const detailRows = [...filtered].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).map(e => `
         <tr>
-          <td>${escHtml(students[key].name)}</td>
+          <td>${escHtml(e.name || 'Unknown')}</td>
           <td>${formatDate(e.timestamp)}</td>
           <td>${devHtml((e.device || '').toString().trim())}</td>
           <td>${escHtml(e.tool || '')}</td>
@@ -2957,50 +3085,96 @@
           <td>${escHtml(e.grade || '')}</td>
           <td>${(e.scores || []).map(s => escHtml(s)).join(', ') || '—'}</td>
         </tr>`).join('');
-    }).join('');
 
     const tz = (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || 'your time zone';
+    const tabsHtml = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="t-tabs" role="tablist" aria-label="Dashboard sections" style="margin-bottom:0;">
+          <button type="button" class="t-tab${dashTab === 'overview' ? ' active' : ''}" role="tab" aria-selected="${dashTab === 'overview'}" onclick="setDashTab('overview')">Overview</button>
+          <button type="button" class="t-tab${dashTab === 'students' ? ' active' : ''}" role="tab" aria-selected="${dashTab === 'students'}" onclick="setDashTab('students')">Students (${keys.length})</button>
+          <button type="button" class="t-tab${dashTab === 'results' ? ' active' : ''}" role="tab" aria-selected="${dashTab === 'results'}" onclick="setDashTab('results')">All Results (${entries.length})</button>
+        </div>
+        ${dashTab === 'overview' ? `<button type="button" class="dash-export-btn" onclick="exportDashboardCsv()">⬇ Export CSV</button>` : ''}
+      </div>`;
+    const searchToolbar = `
+      <div class="dash-toolbar">
+        <label class="sr-only" for="dashSearchInput">Search students or devices</label>
+        <input type="search" class="t-input" id="dashSearchInput" placeholder="Search student, device code, or detail…" value="${escHtml(dashSearch)}" oninput="onDashFilterChange()" />
+        ${dashTab === 'results' ? `
+          <label class="sr-only" for="dashToolSelect">Filter by tool</label>
+          <select class="t-input" id="dashToolSelect" onchange="onDashFilterChange()">
+            <option value="all"${dashToolFilter === 'all' ? ' selected' : ''}>All tools</option>
+            <option value="writing"${dashToolFilter === 'writing' ? ' selected' : ''}>Science Writing</option>
+            <option value="coding"${dashToolFilter === 'coding' ? ' selected' : ''}>Coding Helper</option>
+            <option value="photo"${dashToolFilter === 'photo' ? ' selected' : ''}>Photo Check</option>
+            <option value="test"${dashToolFilter === 'test' ? ' selected' : ''}>Test Grading</option>
+          </select>
+          <label class="sr-only" for="dashDateSelect">Filter by date</label>
+          <select class="t-input" id="dashDateSelect" onchange="onDashFilterChange()">
+            <option value="all"${dashDateFilter === 'all' ? ' selected' : ''}>All time</option>
+            <option value="today"${dashDateFilter === 'today' ? ' selected' : ''}>Today</option>
+            <option value="7d"${dashDateFilter === '7d' ? ' selected' : ''}>Last 7 days</option>
+            <option value="30d"${dashDateFilter === '30d' ? ' selected' : ''}>Last 30 days</option>
+          </select>` : ''}
+        <button type="button" class="dash-export-btn" onclick="exportDashboardCsv()">⬇ Export CSV</button>
+      </div>`;
+
+    let panelHtml = '';
+    if (dashTab === 'overview') {
+      panelHtml = `
+        <div class="dash-stats-row">
+          <div class="dash-stat"><div class="dash-stat-val">${entries.length}</div><div class="dash-stat-lbl">Total Uses</div></div>
+          <div class="dash-stat"><div class="dash-stat-val">${keys.length}</div><div class="dash-stat-lbl">Unique Students</div></div>
+          <div class="dash-stat"><div class="dash-stat-val">${counts.writing}</div><div class="dash-stat-lbl">Writing</div></div>
+          <div class="dash-stat"><div class="dash-stat-val">${counts.coding}</div><div class="dash-stat-lbl">Coding</div></div>
+          <div class="dash-stat"><div class="dash-stat-val">${counts.photo}</div><div class="dash-stat-lbl">Photo</div></div>
+          <div class="dash-stat"><div class="dash-stat-val">${counts.test}</div><div class="dash-stat-lbl">Test</div></div>
+          ${hasList ? `<div class="dash-stat"><div class="dash-stat-val" id="dashUnknownCount">${unknownCount}</div><div class="dash-stat-lbl">Names not on list</div></div>` : ''}
+        </div>
+        <div class="dash-chart-card">
+          <div class="dash-chart-title">Usage by tool</div>
+          ${dashBarChartSvg(counts)}
+        </div>
+        <div class="sec-label" style="margin-top:0;">Latest activity</div>
+        <div style="overflow-x:auto;">
+          <table class="dash-table">
+            <thead><tr><th>When</th><th>Student</th><th>Device</th><th>Tool</th><th>Detail</th></tr></thead>
+            <tbody>${recentRows || '<tr><td colspan="5">No usage recorded yet.</td></tr>'}</tbody>
+          </table>
+        </div>`;
+    } else if (dashTab === 'students') {
+      panelHtml = `
+        ${searchToolbar}
+        <details class="dash-list">
+          <summary>Class list (optional)${hasList ? ` · ${classNames.size} names` : ''}</summary>
+          <p class="dash-note">One name per line. Names that are not on the list get a "Not on class list" flag. The list is saved only in this browser.</p>
+          <textarea id="classListInput" rows="5" placeholder="Maria Lopez&#10;Ben Carter">${escHtml(loadClassListText())}</textarea>
+          <button class="apikey-btn" type="button" onclick="saveClassList()">Save list</button>
+        </details>
+        <div style="overflow-x:auto;">
+          <table class="dash-table">
+            <thead><tr><th>Student</th><th>Uses</th><th>Avg</th><th>Devices</th><th>First seen</th><th>Last seen</th><th>Flags</th></tr></thead>
+            <tbody>${summaryRows || '<tr><td colspan="7">No matching students found.</td></tr>'}</tbody>
+          </table>
+        </div>`;
+    } else {
+      panelHtml = `
+        ${searchToolbar}
+        <p class="dash-note" style="margin-bottom:8px;">Showing <b>${filtered.length}</b> of ${entries.length} entries. Export CSV downloads the filtered view.</p>
+        <div style="overflow-x:auto;">
+          <table class="dash-table">
+            <thead><tr><th>Student</th><th>When</th><th>Device</th><th>Tool</th><th>Detail</th><th>Grade</th><th>Scores</th></tr></thead>
+            <tbody>${detailRows || '<tr><td colspan="7">No matching entries found.</td></tr>'}</tbody>
+          </table>
+        </div>`;
+    }
+
     document.getElementById('dashBody').innerHTML = `
-      <div class="dash-stats-row">
-        <div class="dash-stat"><div class="dash-stat-val">${entries.length}</div><div class="dash-stat-lbl">Total Uses</div></div>
-        <div class="dash-stat"><div class="dash-stat-val">${keys.length}</div><div class="dash-stat-lbl">Unique Students</div></div>
-        <div class="dash-stat"><div class="dash-stat-val">${writingCount}</div><div class="dash-stat-lbl">Writing</div></div>
-        <div class="dash-stat"><div class="dash-stat-val">${codingCount}</div><div class="dash-stat-lbl">Coding</div></div>
-        <div class="dash-stat"><div class="dash-stat-val">${photoCount}</div><div class="dash-stat-lbl">Photo</div></div>
-        <div class="dash-stat"><div class="dash-stat-val">${testCount}</div><div class="dash-stat-lbl">Test</div></div>
-        ${hasList ? `<div class="dash-stat"><div class="dash-stat-val" id="dashUnknownCount">${unknownCount}</div><div class="dash-stat-lbl">Names not on list</div></div>` : ''}
-      </div>
-      <p class="dash-note">Anyone can type any name, so each entry also shows a <b>device code</b>: a short random code made by that browser. The same code under different names, or different codes under one name, are worth a look. A shared school computer has one code for everyone. Times are in your time zone (${escHtml(tz)}).</p>
-      <details class="dash-list">
-        <summary>Class list (optional)${hasList ? ` · ${classNames.size} names` : ''}</summary>
-        <p class="dash-note">One name per line. Names that are not on the list get a "Not on class list" flag. The list is saved only in this browser.</p>
-        <textarea id="classListInput" rows="5" placeholder="Maria Lopez&#10;Ben Carter">${escHtml(loadClassListText())}</textarea>
-        <button class="apikey-btn" type="button" onclick="saveClassList()">Save list</button>
-      </details>
-      <div class="sec-label">Latest activity</div>
-      <div style="overflow-x:auto;margin-bottom:20px;">
-        <table class="dash-table">
-          <thead><tr><th>When</th><th>Student</th><th>Device</th><th>Tool</th><th>Detail</th></tr></thead>
-          <tbody>${recentRows || '<tr><td colspan="5">No usage recorded yet.</td></tr>'}</tbody>
-        </table>
-      </div>
-      <div class="sec-label">Students</div>
-      <div style="overflow-x:auto;margin-bottom:20px;">
-        <table class="dash-table">
-          <thead><tr><th>Student</th><th>Uses</th><th>Avg</th><th>Devices</th><th>First seen</th><th>Last seen</th><th>Flags</th></tr></thead>
-          <tbody>${summaryRows || '<tr><td colspan="7">No usage recorded yet.</td></tr>'}</tbody>
-        </table>
-      </div>
-      <div class="sec-label">Individual Results</div>
-      <div style="overflow-x:auto;">
-        <table class="dash-table">
-          <thead><tr><th>Student</th><th>When</th><th>Device</th><th>Tool</th><th>Detail</th><th>Grade</th><th>Scores</th></tr></thead>
-          <tbody>${detailRows || '<tr><td colspan="7">No usage recorded yet.</td></tr>'}</tbody>
-        </table>
-      </div>
+      ${tabsHtml}
+      ${panelHtml}
+      <p class="dash-note" style="margin-top:14px;">Anyone can type any name, so each entry also shows a <b>device code</b>: a short random code made by that browser. Times are in your time zone (${escHtml(tz)}).</p>
     `;
     document.getElementById('dashBody').insertAdjacentHTML('beforeend', feedbackLinkHtml());
-    // Counting flags happens while rendering rows, so the stat box is filled in afterwards.
     const box = document.getElementById('dashUnknownCount');
     if (box) box.textContent = String(unknownCount);
   }
@@ -5777,6 +5951,48 @@ Return ONLY valid JSON (no markdown, no preamble):
     return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
   }
 
+  /* ── Local draft autosave (stays in this browser only; never sent anywhere until Check) ── */
+  const DRAFT_KEYS = { writing: 'stemBridgeDraft::writing', coding: 'stemBridgeDraft::coding' };
+  const draftTimers = {};
+  function updateDraftUI(kind, hasText) {
+    const note = document.getElementById(kind + 'DraftNote');
+    const btn = document.getElementById(kind + 'DraftClear');
+    if (note) note.hidden = !hasText;
+    if (btn) btn.hidden = !hasText;
+  }
+  function scheduleDraftSave(kind) {
+    const id = kind === 'coding' ? 'codingText' : 'writingText';
+    const el = document.getElementById(id);
+    if (!el || !DRAFT_KEYS[kind]) return;
+    clearTimeout(draftTimers[kind]);
+    draftTimers[kind] = setTimeout(() => {
+      const val = el.value;
+      if (val.trim()) safeSet('local', DRAFT_KEYS[kind], val);
+      else safeRemove('local', DRAFT_KEYS[kind]);
+      updateDraftUI(kind, !!val.trim());
+    }, 250);
+  }
+  function clearDraft(kind) {
+    const id = kind === 'coding' ? 'codingText' : 'writingText';
+    const counterId = kind === 'coding' ? 'ccc' : 'wcc';
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; cc(id, counterId); el.focus(); }
+    safeRemove('local', DRAFT_KEYS[kind]);
+    updateDraftUI(kind, false);
+    clearInlineMsg(kind + 'FormMsg');
+  }
+  function initDrafts() {
+    [['writing', 'writingText', 'wcc'], ['coding', 'codingText', 'ccc']].forEach(([kind, id, counterId]) => {
+      const saved = safeGet('local', DRAFT_KEYS[kind]);
+      const el = document.getElementById(id);
+      if (saved && el && !el.value) {
+        el.value = saved;
+        cc(id, counterId);
+        updateDraftUI(kind, true);
+      }
+    });
+  }
+
   function initCodingEditor() {
     const ta = document.getElementById('codingText');
     if (!ta) return;
@@ -5787,6 +6003,7 @@ Return ONLY valid JSON (no markdown, no preamble):
       const start = ta.selectionStart, end = ta.selectionEnd;
       ta.setRangeText('  ', start, end, 'end');
       cc('codingText', 'ccc');
+      scheduleDraftSave('coding');
     });
   }
 
@@ -5794,6 +6011,7 @@ Return ONLY valid JSON (no markdown, no preamble):
   initStudentName();
   initUseOwnKey();
   initCodingEditor();
+  initDrafts();
   onGradeWChange();
   initPhotoMode();
   updateSetupUI();
