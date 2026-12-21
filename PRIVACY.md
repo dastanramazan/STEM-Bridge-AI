@@ -59,12 +59,12 @@ the browser. They contain no student information.
 ## AI services
 
 - **Default connection.** The browser sends the request to the teacher's own
-  Google Apps Script, which forwards it to Google's Gemini API using a key
-  that only the teacher's script holds. The script does not save what it
-  forwards. A school can instead set another AI provider by address in the
-  Sheet menu (any service that accepts OpenAI-style requests); the script then
-  sends the request to that provider with the school's key, the same way, and
-  the page's Privacy window names it.
+  Google Apps Script, which forwards it to the AI provider the school chose in
+  its Sheet menu (Google Gemini, Anthropic Claude, OpenAI, OpenRouter, Groq,
+  Mistral, or another OpenAI-style service), using a key that only the
+  school's script holds. The script does not save what it forwards. The
+  project's own shared demo connection uses Google Gemini. When a school's
+  provider is not Gemini, the page's Privacy window names it.
 - **"Use our own AI key" (Settings).** The browser sends the request directly to
   Anthropic (Claude), Google (Gemini) or any other provider the visitor chose by address
   (an OpenAI-style service), with the key the visitor entered. The key stays in that

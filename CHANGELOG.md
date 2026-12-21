@@ -6,11 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
-## 2026-12-21 — Clearer AI choice in the Sheet setup form (school script 0.25.0, no page version change)
+## 2026-12-21 — The school picks its AI provider from a list (school script 0.25.0)
 
-- **"Which AI will your school use?"** The setup form in the Sheet (STEM Bridge AI → Set up / check my setup) now starts the AI part with a choice: **Google Gemini** (the default; a free key works) or **Another AI provider** (OpenAI, Claude, OpenRouter, Groq, Mistral, a district gateway, or any OpenAI-style service). Only the boxes for the chosen one are shown. Choosing Google Gemini again and saving removes the other provider's settings; this replaces the old "Go back to Google Gemini" tick box.
-- The top of `Code.gs` now says plainly that Gemini is only the default and that another AI is chosen in the form, never by editing the code.
-- **School script 0.25.0.** Paste the new `Code.gs` into the project's script and the school template (and any school's copy), then Deploy → New version where it is deployed. Nothing else changes.
+- **No AI is built in.** In the Sheet setup form (STEM Bridge AI → Set up / check my setup), **AI provider** is a list: Google Gemini (free key, no card needed), Anthropic Claude, OpenAI, OpenRouter, Groq, Mistral, or Other (any OpenAI-style service). For the listed ones the school pastes only the key: the address and a suggested model are filled in (the model can be changed), and the form shows where to get the key. Other takes an address, a model and a key. A new school starts with nothing chosen, and the script says AI is not set up until it chooses.
+- **Each provider in its own way.** Google Gemini keeps its own path with backup models when it is busy. Anthropic Claude uses Anthropic's Messages API (`anthropic-version` 2026-10-21, photos as image blocks; busy answers are retried, and a refusal or a wrong key gets a plain message). The others use OpenAI-style requests. The form checks the key with the provider (one tiny request, no student content) and saves nothing if it is refused; switching providers needs the new provider's key; saving other settings calls no AI.
+- **Schools set up earlier keep working**: a saved Gemini key means Google Gemini, a saved address means Other.
+- The public `?action=info` adds which provider (`ai.provider`); the key is never shown. The top of `Code.gs` says the AI is chosen in the form, not by editing code.
+- **School script 0.25.0.** Paste the new `Code.gs` into the project's script and the school template (and any school's copy), then Deploy → New version where it is deployed.
+- Not checked: real answers from each provider with a real key. The request shapes were checked against Anthropic's API with a test key; the others need a trial by a school.
 
 ## [0.28.0] — 2026-12-21 — Make My Copy
 

@@ -15,9 +15,13 @@ how student data is handled, `PRIVACY.md`.
   Anthropic, Gemini or "Other provider" (an OpenAI-style address and model the visitor types; checked by
   `cleanProviderUrl`, the same rule as the school script, sent with `redirect: 'error'`) directly with the
   visitor's own key, kept only in `sessionStorage` (only the address and model name go to `localStorage`).
-- **A school may set its own AI provider by address** (any OpenAI-style chat service): address, model and key
-  in the Sheet setup form, stored in Script Properties (`setting_PROVIDER_URL`, `_MODEL`, `_KEY`), winning over
-  Gemini only when all three are set. `cleanProviderUrl_` allows only https, a real host name, no IP, localhost,
+- **The school picks its AI provider** in the Sheet setup form (`setting_AI_PROVIDER`, list `AI_PROVIDERS` in
+  `Code.gs`): Google Gemini (its own path with backup models), Anthropic Claude (Messages API, `x-api-key`,
+  `anthropic-version` `ANTHROPIC_VERSION`), OpenAI, OpenRouter, Groq, Mistral (OpenAI-style, preset address and
+  model), or `custom` (any OpenAI-style address). No provider is a default: with none chosen the script reports
+  not set up. Older setups keep working (`aiChoice_`: a saved address counts as `custom`, a Gemini key alone as
+  `gemini`). The key is in `setting_PROVIDER_KEY` (or `setting_GEMINI_API_KEY`), the model in `_MODEL`, the address
+  in `_URL` only for `custom`. `cleanProviderUrl_` allows only https, a real host name, no IP, localhost,
   port, login or query, and calls never follow redirects. The reply is turned into Gemini's shape (plus
   `_stemModel`) so the page is unchanged; the provider's own error text is never passed on; the key is never
   echoed (the public info lists only `ai: {kind, host, model}`). The Privacy window names a custom provider.
