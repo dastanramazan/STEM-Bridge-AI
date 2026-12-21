@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.28.1] — 2026-12-21 — Accessibility and small fixes
+
+- **No more browser pop-ups.** A missing name, too short a text or a missing answer key now shows a short red note right under the button, read out by screen readers, and moves the cursor to the box to fill in. Archiving a class or an assignment, removing a teacher and deleting an answer key ask in a small window in the page's own style (Cancel is chosen first; Escape cancels).
+- **Labels that belong to their boxes.** The field titles in all three tools, Settings and the teacher area are now real labels tied to their box, so a screen reader names each box and a click on the title goes to it. Rows of choice buttons (language, what you need, test format, look) are named groups.
+- The three tool cards tell screen readers which one is open (`aria-pressed`), and the Teacher Dashboard window is named by its title.
+- **Dark mode follows the device** until someone picks Light or Dark in Settings; that choice is saved and wins.
+- The Coding Helper's three buttons wrap onto a new line on narrow phones instead of squeezing.
+- Fixed: the device-code badge in Settings had no background (an undefined colour), and the AI-key error text used a colour that was hard to read in dark mode.
+
 ## 2026-12-21 — The school picks its AI provider from a list (school script 0.25.0)
 
 - **No AI is built in.** In the Sheet setup form (STEM Bridge AI → Set up / check my setup), **AI provider** is a list: Google Gemini (free key, no card needed), Anthropic Claude, OpenAI, OpenRouter, Groq, Mistral, or Other (any OpenAI-style service). For the listed ones the school pastes only the key: the address and a suggested model are filled in (the model can be changed), and the form shows where to get the key. Other takes an address, a model and a key. A new school starts with nothing chosen, and the script says AI is not set up until it chooses.

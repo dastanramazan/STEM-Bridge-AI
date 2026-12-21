@@ -196,6 +196,9 @@ how student data is handled, `PRIVACY.md`.
 - Test changes in a headless browser (Playwright is installed; run with
   `NODE_PATH=/opt/node22/lib/node_modules node script.js`), not just a
   syntax check. Keep test scripts outside the repo.
+- No `alert()` or `confirm()`: use `showFormHint(buttonId, msg, focusId)` for a note under the button and
+  `await askConfirm(msg, okLabel, title)` for a yes/no. A field title is a `<label class="fl" for="…">`; a row of
+  choice buttons is `role="group"` with `aria-labelledby` its title.
 - Don't set `display` on a class that is also toggled with the `hidden`
   attribute without a `:not([hidden])` guard; author CSS overrides the
   browser's default `[hidden]` rule.
