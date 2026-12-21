@@ -6,6 +6,12 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.27.0] — 2026-12-21 — Demo Videos
+
+- **A 1-minute tour.** Under the introduction, a card with a picture of the video says "New here? Watch the 1-minute tour". **Watch** opens the Quick Start video (56 seconds, captions in the picture) in a window with play controls; it starts loading only when opened, shows a poster frame instead of a black box, and stops when the window closes. ✕ hides the card on that device; About has the same video.
+- **A short silent loop of each tool** (about 9 seconds) plays in the empty feedback panel until the first result: Science Writing, Coding Helper or Photo Check, following the tool that is open. It plays only while on screen, is smaller on phones (where it sits below the form), and for people who ask their device for less motion it stays still with a Play button.
+- All video files are in the site's own `media/` folder (about 11 MB together), so no video site or other server is contacted.
+
 ## [0.26.0] — 2026-12-21 — Student Mode
 
 - **A student's device shows only the learning tools.** When a device joins a class, or opens the class or student link a teacher shares, it becomes a student device and remembers it. The top bar shows only the class name; Settings, the teacher area, Rate this tool, About, the choice of AI and "use our own key" are hidden; the footer keeps Privacy and adds **For teachers**; Photo Check offers only "My own work" (no test grading); and the feedback card and the line after a 👍/👎 offer only the students' anonymous form. A device that was already in a class becomes a student device too.

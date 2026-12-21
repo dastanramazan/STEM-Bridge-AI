@@ -21,6 +21,10 @@ how student data is handled, `PRIVACY.md`.
   port, login or query, and calls never follow redirects. The reply is turned into Gemini's shape (plus
   `_stemModel`) so the page is unchanged; the provider's own error text is never passed on; the key is never
   echoed (the public info lists only `ai: {kind, host, model}`). The Privacy window names a custom provider.
+- **Videos** live in `media/` and are served by the site itself: never embed YouTube or another video host (school
+  networks block them and they bring trackers to children). The tour (`#tourOverlay`) sets its `src` only when opened;
+  the tool loops (`DEMO_LOOPS`) sit in the empty feedback panel, play only while visible, and stay still under
+  `prefers-reduced-motion`. Keep each file small (the set is about 11 MB).
 - **Never put a real secret in `index.html`** or any committed file. The
   Dashboard PIN and the Gemini key live only in the deployed script; never
   ask for or guess them.

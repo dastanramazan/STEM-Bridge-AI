@@ -464,6 +464,19 @@
     .chat-form textarea{flex:1 1 220px;min-height:48px;resize:vertical;}
     .chat-left{font-size:.9rem;color:var(--mut);margin-top:6px;}
     @media print{.chat{display:none !important;}}
+    /* Demo videos (files served from this site's own media/ folder; nothing from other sites) */
+    .tour-card{align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid var(--border2);border-radius:14px;background:var(--surf);}
+    .tour-card:not([hidden]){display:flex;}
+    .tour-thumb{position:relative;flex:none;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;background:none;line-height:0;}
+    .tour-thumb img{width:144px;height:81px;object-fit:cover;display:block;}
+    .tour-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);background:rgba(27,37,64,.18);}
+    .tour-text{flex:1;min-width:16ch;line-height:1.45;}
+    .tour-text b{display:block;}
+    .tour-card .x{background:none;border:0;color:var(--mut);font:inherit;font-size:1.2rem;min-width:40px;min-height:40px;cursor:pointer;border-radius:10px;}
+    .tour-video{width:100%;max-width:960px;aspect-ratio:16/9;border-radius:14px;background:#e9eefb;display:block;}
+    .demo-loop{width:100%;max-width:440px;aspect-ratio:8/5;border-radius:12px;border:1px solid var(--border);background:#fff;box-shadow:0 4px 14px rgba(27,37,64,.10);}
+    @media(max-width:600px){.tour-thumb img{width:112px;height:63px;}.demo-loop{max-width:260px;}}
+    @media print{.tour-card,.demo-loop{display:none !important;}}
     /* Student mode: a device that joined a class or opened a class link shows only the learning tools */
     .student-view .adult-only{display:none !important;}
     .topnav [hidden],.mission [hidden]{display:none !important;} /* .chip and .mission button set display, which would beat [hidden] */
@@ -589,6 +602,12 @@
   <div class="intro">
     <p><b>Free AI feedback on science writing, code, and paper work, for grades K–12.</b> It gives hints, not answers.</p>
     <button type="button" class="apikey-btn" onclick="showExample()">👀 See an example</button>
+  </div>
+  <div class="tour-card" id="tourCard" hidden>
+    <button type="button" class="tour-thumb" onclick="openTour()" aria-label="Play the 1-minute tour"><img src="media/quick-start-poster.jpg" alt="" width="144" height="81" loading="lazy"><span class="tour-play" aria-hidden="true">▶</span></button>
+    <div class="tour-text"><b>New here? Watch the 1-minute tour</b>Type your name, pick a tool, add your work, and read the feedback.</div>
+    <button type="button" class="apikey-btn" onclick="openTour()">▶ Watch (1 min)</button>
+    <button type="button" class="x" aria-label="Hide the tour" onclick="hideTour()">✕</button>
   </div>
   <div class="hello-ask" id="helloAsk">
     <div class="avatar" aria-hidden="true">🙂</div>
@@ -869,7 +888,7 @@
     <div class="print-brand" id="printBrand" hidden></div>
     <div class="out-body" id="output-body">
       <div class="empty-state">
-        <div class="empty-icon">🌟</div>
+        <video class="demo-loop" muted loop playsinline preload="metadata" poster="media/stem-bridge-writing-poster.jpg" src="media/stem-bridge-writing.mp4" aria-label="Science Writing demo: paste writing, click Check my writing, read feedback"></video>
         <p>Your feedback will show up here. You'll see what's working and one next step.</p>
         <button type="button" class="btn-ghost sample-btn" onclick="showSampleResult()">👀 See a sample result</button>
       </div>
@@ -1036,6 +1055,19 @@
 </div>
 
 <!-- ═══════════════════════════════ ABOUT MODAL ══ -->
+<div class="dash-overlay" id="tourOverlay" hidden>
+  <div class="dash-modal" style="max-width:1000px;" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div class="dash-head">
+      <span id="tourTitle">▶ How STEM Bridge AI works</span>
+      <button class="dash-close" type="button" onclick="closeTour()" aria-label="Close the video">✕</button>
+    </div>
+    <div class="dash-body">
+      <video class="tour-video" id="tourVideo" controls preload="metadata" playsinline poster="media/quick-start-poster.jpg" aria-label="Quick start: how to use STEM Bridge AI in one minute"></video>
+      <p class="dash-note" style="margin-top:8px;">One minute, with captions in the picture: type your name, pick a tool, add your work, check it, read the feedback.</p>
+    </div>
+  </div>
+</div>
+
 <div class="dash-overlay" id="aboutOverlay" hidden>
   <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
     <div class="dash-head">
@@ -1043,6 +1075,7 @@
       <button class="dash-close" type="button" onclick="closeAbout()" aria-label="Close about">✕</button>
     </div>
     <div class="dash-body">
+      <p><button type="button" class="apikey-btn" onclick="closeAbout();openTour()">▶ Watch the 1-minute tour</button></p>
       <h3>Free, friendly feedback on STEM work</h3>
       <p>STEM Bridge AI gives students quick, personalized feedback on science writing and code, and helps teachers check handwritten work and paper tests. It is free and open source, and it runs in any web browser with nothing to install.</p>
       <ul class="about-list">
@@ -1488,7 +1521,7 @@
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['settingsOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'classOverlay', 'privacyOverlay'].forEach(id => {
+    ['settingsOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'classOverlay', 'privacyOverlay', 'tourOverlay'].forEach(id => {
       const el = document.getElementById(id);
       if (el && !el.hidden) el.hidden = true;
     });
@@ -2089,7 +2122,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.26.0';
+  const APP_VERSION = '0.27.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2953,10 +2986,11 @@
 
     document.getElementById('output-body').innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">${v.emptyIcon}</div>
+        ${demoLoopHtml(m) || `<div class="empty-icon">${v.emptyIcon}</div>`}
         <p>${v.emptyText}</p>
         ${m === 'photo' ? '' : SAMPLE_BTN_HTML}
       </div>`;
+    startDemoLoops();
   }
 
   /* ── Sample result: shows what feedback looks like without calling the AI.
@@ -3017,6 +3051,59 @@
     if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) document.getElementById('output-panel').scrollIntoView({ block: 'start' });
   }
 
+
+  /* ── Demo videos. All files are in this site's own media/ folder, so no other site is contacted.
+        The 1-minute tour opens in a window (loaded only when opened); a short silent loop of each tool plays in the empty
+        feedback panel until the first result. Loops play only while on screen, and not for people who ask for less motion. ── */
+  const TOUR_HIDDEN_STORAGE = 'stemBridgeTourHidden';
+  const DEMO_LOOPS = {
+    writing: ['media/stem-bridge-writing.mp4', 'media/stem-bridge-writing-poster.jpg', 'Science Writing demo: paste writing, click Check my writing, read feedback'],
+    coding: ['media/stem-bridge-coding.mp4', 'media/stem-bridge-coding-poster.jpg', 'Coding Helper demo: paste code, click Help me with my code, get hints'],
+    photo: ['media/stem-bridge-photo.mp4', 'media/stem-bridge-photo-poster.jpg', 'Photo Check demo: add a photo of paper work, click Check the Work, read feedback']
+  };
+  function lessMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  function demoLoopHtml(mode) {
+    const d = DEMO_LOOPS[mode];
+    if (!d) return '';
+    return `<video class="demo-loop" muted loop playsinline preload="metadata"${lessMotion() ? ' controls' : ''} poster="${d[1]}" src="${d[0]}" aria-label="${escHtml(d[2])}"></video>`;
+  }
+
+  let demoObserver = null;
+  function startDemoLoops() {
+    const vids = document.querySelectorAll('#output-body video.demo-loop');
+    if (!vids.length) return;
+    vids.forEach(v => { v.muted = true; });
+    if (lessMotion()) { vids.forEach(v => { v.controls = true; }); return; } // a still picture with a Play button instead
+    const play = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    if (!('IntersectionObserver' in window)) { vids.forEach(play); return; }
+    if (!demoObserver) {
+      demoObserver = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) play(e.target); else e.target.pause();
+      }), { threshold: 0.25 });
+    }
+    vids.forEach(v => demoObserver.observe(v));
+  }
+
+  function initTour() {
+    document.getElementById('tourCard').hidden = !!safeGet('local', TOUR_HIDDEN_STORAGE);
+    // Closing the window any way (✕, Escape, a click outside) stops the video.
+    new MutationObserver(() => {
+      if (document.getElementById('tourOverlay').hidden) document.getElementById('tourVideo').pause();
+    }).observe(document.getElementById('tourOverlay'), { attributes: true, attributeFilter: ['hidden'] });
+    startDemoLoops();
+  }
+  function openTour() {
+    const v = document.getElementById('tourVideo');
+    if (!v.getAttribute('src')) v.src = 'media/STEM_Bridge_AI_Quick_Start.mp4';
+    document.getElementById('tourOverlay').hidden = false;
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  }
+  function closeTour() { document.getElementById('tourOverlay').hidden = true; }
+  function hideTour() {
+    safeSet('local', TOUR_HIDDEN_STORAGE, '1');
+    document.getElementById('tourCard').hidden = true;
+  }
 
   /* ── Student mode ──
      A device that joined a class, or opened a class or student link from a teacher, remembers it is a student's device:
@@ -5745,6 +5832,7 @@ Return ONLY valid JSON (no markdown, no preamble):
   initClass();
   initFeedbackLang();
   initStudentMode();
+  initTour();
   initNudge();
   handleSchoolLink();
 </script>
