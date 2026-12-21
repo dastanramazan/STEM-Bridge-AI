@@ -87,6 +87,9 @@ how student data is handled, `PRIVACY.md`.
   which win over the constants in `Code.gs`. Never echo secrets back to the form
   or the page. A placeholder or empty PIN/key counts as not set: never accept the
   public example PIN.
+- `TEMPLATE_COPY_URL` in the page is the owner's school template Sheet (`/copy` link). The template holds only
+  `Code.gs`: never a PIN, key or other `setting_*` property, and no deployment of its own; paste each new `Code.gs`
+  into it too.
 - `doGet?action=info` is the public, secret-free reply about the school (version,
   school name, what is set up). The only other reply that needs no PIN or sign-in
   is the students' `class_info` (see Teacher accounts). Keep it that way.

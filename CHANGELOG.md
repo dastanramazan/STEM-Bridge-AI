@@ -6,6 +6,11 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.28.0] — 2026-12-21 — Make My Copy
+
+- **Schools can copy the ready-made Sheet in one click.** Settings → **For teachers: set up my school** now has a **Make my copy** button that opens Google's "Make a copy" page for the project's school template, a Sheet that already holds the script. A school's copy goes to its own Google Drive, with no PIN, key or data from anyone else.
+- **The setup is four numbered cards with arrows**: 1 make your copy, 2 set your PIN and AI key (with the menu path shown as buttons, and what to click when Google first asks for permission), 3 publish it (Extensions › Apps Script › Deploy › New deployment › Web app), 4 paste the address and **Check and connect**.
+
 ## [0.27.0] — 2026-12-21 — Demo Videos
 
 - **A 1-minute tour.** Under the introduction, a card with a picture of the video says "New here? Watch the 1-minute tour". **Watch** opens the Quick Start video (56 seconds, captions in the picture) in a window with play controls; it starts loading only when opened, shows a poster frame instead of a black box, and stops when the window closes. ✕ hides the card on that device; About has the same video.

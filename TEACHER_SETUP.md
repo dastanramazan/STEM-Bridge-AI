@@ -17,10 +17,10 @@ one time, and needs no coding.
 
 You need a Google account. You do **not** need to edit any code or touch GitHub.
 
-**1. Make your own copy of the template Sheet.** Open the template link your
-project contact gave you (it ends in `/copy`) and click **Make a copy**. The
-copy already contains the script. (No link yet? Use the "Manual setup" steps
-further down.)
+**1. Make your own copy of the template Sheet.** Open
+[this link](https://docs.google.com/spreadsheets/d/1kGlSMgEycuroARFcetE91p96vbfl7gdmGoeFyMIlStY/copy)
+(also the **Make my copy** button in ⚙️ Settings → For teachers: set up my school on the website) and click
+**Make a copy**. The copy goes to your own Google Drive and already contains the script, with no PIN, key or data.
 
 **2. Set your PIN and AI key.** In your copy, reload the page. A new menu
 **STEM Bridge AI** appears at the top. Click **STEM Bridge AI → Set up / check

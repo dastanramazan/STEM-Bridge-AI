@@ -529,6 +529,22 @@
     .about-stats .stat-n{font-size:1.6rem;font-weight:800;color:var(--a1-ink);}
     .about-stats .stat-l{font-size:.88rem;color:var(--mut);}
     .about-list{margin:8px 0 14px 1.2rem;line-height:1.7;}
+    /* "Set up my school": numbered step cards with arrows between them */
+    .setup-steps{display:flex;flex-direction:column;align-items:stretch;margin:10px 0 12px;}
+    .step-card{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--border2);border-radius:14px;background:var(--surf);}
+    .step-num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--a1-bg);color:var(--a1-ink);border:2px solid var(--a1);font-weight:800;display:flex;align-items:center;justify-content:center;}
+    .step-body{flex:1;min-width:0;line-height:1.5;}
+    .step-body > b,.step-body > label{display:block;font-size:1.02rem;font-weight:800;margin-bottom:2px;}
+    .step-body p{margin:4px 0;}
+    .step-body .t-input{width:100%;margin-top:6px;}
+    .step-arrow{align-self:center;color:var(--a1-ink);font-size:1.3rem;font-weight:800;line-height:1;padding:4px 0;}
+    .menu-path{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
+    .menu-path span:not(.sep){background:var(--faint);border:1px solid var(--border2);border-radius:8px;padding:2px 8px;font-weight:700;font-size:.92rem;}
+    .menu-path .sep{color:var(--mut);font-weight:800;}
+    .step-go:not([hidden]){display:inline-flex;}
+    .step-go{align-items:center;gap:6px;margin-top:6px;min-height:46px;padding:8px 18px;border-radius:12px;background:#0369a1;color:#fff;font-weight:800;text-decoration:none;}
+    .step-go:hover{filter:brightness(1.08);color:#fff;}
+    .step-more summary{cursor:pointer;color:var(--a1-ink);font-weight:600;margin-top:4px;}
     .dash-body h3{font-size:1.15rem;margin:0 0 6px;}
     .dash-body p{margin-bottom:10px;line-height:1.65;}
 
@@ -989,16 +1005,48 @@
         <summary>🏫 For teachers: set up my school</summary>
         <p class="dash-note" id="schoolStatus" style="margin-top:8px;"></p>
         <div id="schoolNotes"></div>
-        <ol class="about-list">
-          <li>Make your own copy of the template Sheet; it already contains the script. <a id="schoolTemplateLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open the template</a><span id="schoolTemplateNone">Your project contact will send you the link.</span></li>
-          <li>In your copy, reload the page and open the menu <b>STEM Bridge AI → Set up / check my setup</b>. Type a PIN and paste your free AI key.</li>
-          <li>In the Sheet: <b>Extensions → Apps Script → Deploy → New deployment → Web app</b> (Execute as <b>Me</b>, access <b>Anyone</b>) and copy the <b>Web app URL</b>.</li>
-          <li>Paste that address here:</li>
-        </ol>
-        <input type="text" class="t-input" id="schoolUrlInput" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" />
-        <div class="photo-actions" style="margin-top:8px;">
-          <button type="button" class="apikey-btn" onclick="connectSchoolFromInput()">Check and connect</button>
-          <button type="button" class="apikey-btn" id="schoolDisconnectBtn" onclick="disconnectSchool()" hidden>Use the demo connection</button>
+        <div class="setup-steps">
+          <div class="step-card">
+            <div class="step-num" aria-hidden="true">1</div>
+            <div class="step-body">
+              <b>📄 Make your own copy of the school Sheet</b>
+              <p>It already contains the script. The copy goes to your own Google Drive.</p>
+              <a class="step-go" id="schoolTemplateLink" href="#" target="_blank" rel="noopener noreferrer" hidden>📄 Make my copy</a>
+              <span id="schoolTemplateNone">Your project contact will send you the link.</span>
+            </div>
+          </div>
+          <div class="step-arrow" aria-hidden="true">↓</div>
+          <div class="step-card">
+            <div class="step-num" aria-hidden="true">2</div>
+            <div class="step-body">
+              <b>⚙️ Set your PIN and AI key</b>
+              <p>In your copy, reload the page, then open the menu</p>
+              <p class="menu-path"><span>STEM Bridge AI</span><span class="sep" aria-hidden="true">›</span><span>Set up / check my setup</span></p>
+              <p>🔑 Type a teacher PIN and 🤖 paste your AI key (a free Gemini key, or another AI provider). Click <b>Save</b>.</p>
+              <details class="step-more"><summary>First time? Google asks for permission</summary><p>Click <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>. It says "unsafe" only because the script is your own copy, not an app from a store.</p></details>
+            </div>
+          </div>
+          <div class="step-arrow" aria-hidden="true">↓</div>
+          <div class="step-card">
+            <div class="step-num" aria-hidden="true">3</div>
+            <div class="step-body">
+              <b>🚀 Publish it</b>
+              <p class="menu-path"><span>Extensions</span><span class="sep" aria-hidden="true">›</span><span>Apps Script</span><span class="sep" aria-hidden="true">›</span><span>Deploy</span><span class="sep" aria-hidden="true">›</span><span>New deployment</span><span class="sep" aria-hidden="true">›</span><span>Web app</span></p>
+              <p>Execute as: <b>Me</b> · Who has access: <b>Anyone</b> → <b>Deploy</b>. Then copy the <b>Web app URL</b> (it ends in <code>/exec</code>).</p>
+            </div>
+          </div>
+          <div class="step-arrow" aria-hidden="true">↓</div>
+          <div class="step-card">
+            <div class="step-num" aria-hidden="true">4</div>
+            <div class="step-body">
+              <label for="schoolUrlInput"><b>🔗 Paste that address here</b></label>
+              <input type="text" class="t-input" id="schoolUrlInput" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" />
+              <div class="photo-actions" style="margin-top:8px;">
+                <button type="button" class="apikey-btn" onclick="connectSchoolFromInput()">Check and connect ✅</button>
+                <button type="button" class="apikey-btn" id="schoolDisconnectBtn" onclick="disconnectSchool()" hidden>Use the demo connection</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="studentLinkBox" hidden>
           <div class="fl">Link for your students</div>
@@ -1564,7 +1612,7 @@
      carries it. Nothing is sent to an address until the user has confirmed it.
   ════════════════════════════════════════ */
   const EXPECTED_SCRIPT_VERSION = '0.12.0'; // the oldest Code.gs this page still fully supports
-  const TEMPLATE_COPY_URL = ''; // "Make a copy" link of the template Sheet, once the project owner has created it
+  const TEMPLATE_COPY_URL = 'https://docs.google.com/spreadsheets/d/1kGlSMgEycuroARFcetE91p96vbfl7gdmGoeFyMIlStY/copy'; // Google's "Make a copy" link of the school template Sheet
   const SCHOOL_URL_STORAGE = 'stemBridgeSchoolUrl';
   const SCRIPT_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.\-]+)\/|macros\/)s\/([A-Za-z0-9_\-]{20,})\/exec$/;
 
@@ -2122,7 +2170,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.27.0';
+  const APP_VERSION = '0.28.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
