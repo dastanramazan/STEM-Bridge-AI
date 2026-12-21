@@ -6,6 +6,12 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## 2026-12-21 — Clearer AI choice in the Sheet setup form (school script 0.25.0, no page version change)
+
+- **"Which AI will your school use?"** The setup form in the Sheet (STEM Bridge AI → Set up / check my setup) now starts the AI part with a choice: **Google Gemini** (the default; a free key works) or **Another AI provider** (OpenAI, Claude, OpenRouter, Groq, Mistral, a district gateway, or any OpenAI-style service). Only the boxes for the chosen one are shown. Choosing Google Gemini again and saving removes the other provider's settings; this replaces the old "Go back to Google Gemini" tick box.
+- The top of `Code.gs` now says plainly that Gemini is only the default and that another AI is chosen in the form, never by editing the code.
+- **School script 0.25.0.** Paste the new `Code.gs` into the project's script and the school template (and any school's copy), then Deploy → New version where it is deployed. Nothing else changes.
+
 ## [0.28.0] — 2026-12-21 — Make My Copy
 
 - **Schools can copy the ready-made Sheet in one click.** Settings → **For teachers: set up my school** now has a **Make my copy** button that opens Google's "Make a copy" page for the project's school template, a Sheet that already holds the script. A school's copy goes to its own Google Drive, with no PIN, key or data from anyone else.

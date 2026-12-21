@@ -137,7 +137,7 @@ If you prefer to paste the code yourself and keep your PIN and key in the script
 ### Optional: use another AI provider instead of Gemini
 
 If your school prefers a different AI service, open the Sheet menu
-**STEM Bridge AI → Set up / check my setup** and fill in **Another AI provider**:
+**STEM Bridge AI → Set up / check my setup**, choose **Another AI provider** under *Which AI will your school use?*, and fill in
 the **address**, the **model name** and the **key**, all three. It works with any
 service that accepts OpenAI-style chat requests, for example OpenAI, OpenRouter, Groq,
 Mistral, Azure OpenAI's v1 address, a district gateway, or Claude and Gemini through
@@ -150,7 +150,7 @@ documentation).
 - The form makes one tiny test request (no student content) and refuses a provider
   that rejects the address, model or key. The key is stored only in the script and is
   never shown again; leave the key box empty to keep it. **Go back to Google Gemini**
-  removes the provider settings.
+  removes the provider settings (in the form: choose **Google Gemini** again and save).
 - The provider's answers must be JSON when the tool asks for it, and weaker models do
   this less reliably. Photo Check needs a model that can read photos.
 - The same kind of provider can also be chosen by any visitor on the website:

@@ -8,8 +8,9 @@
  *    app's "Teacher Dashboard" uses to show usage statistics.
  *    No student writing or code is ever sent here for logging — only
  *    a name, timestamp, which tool was used, and scores.
- * 2. Proxies "generate" requests to the Gemini API using the API key
- *    stored below, so the app can offer a working default experience
+ * 2. Proxies "generate" requests to the school's AI: Google Gemini by default, or
+ *    any other provider the school picks in the setup form (see "Which AI answers"
+ *    below), using the key saved there, so the app can offer a working default experience
  *    without every visitor needing their own key. The key never
  *    leaves this script - the browser only ever talks to this Web
  *    App, never to Gemini directly, for the default (no-own-key) flow.
@@ -31,6 +32,11 @@
  * Values saved with the setup form take priority over the constants.)
  */
 
+/* ── Which AI answers ──
+   Google Gemini is the default. To use another AI (OpenAI, Claude, OpenRouter, Groq, Mistral, a district
+   gateway...), do NOT edit this code: open the Sheet menu STEM Bridge AI > Set up / check my setup and choose
+   "Another AI provider" under "Which AI will your school use?". The GEMINI_* lines below are used only while
+   the school uses Gemini. */
 const PIN = 'change-me-1234'; // optional: prefer the Sheet menu STEM Bridge AI > Set up
 const GEMINI_API_KEY = 'paste-your-gemini-api-key-here'; // optional: prefer the Sheet menu STEM Bridge AI > Set up
 const GEMINI_MODEL = 'gemini-flash-latest';
@@ -963,7 +969,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.24.0';
+const SCRIPT_VERSION = '0.25.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -1156,17 +1162,20 @@ function setupDialogHtml_() {
     + 'body{font:14px/1.5 system-ui,Arial,sans-serif;margin:16px;color:#1b2540}h3{margin:16px 0 4px;font-size:15px}'
     + 'label{display:block;font-weight:700;margin:12px 0 3px}input{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #c3d2ee;border-radius:8px;font:inherit}'
     + 'small{color:#46526e;display:block;margin-top:3px}button{margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font:700 15px system-ui;cursor:pointer}'
+    + '.opt{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0}.opt input{width:auto;margin-top:3px}.sub{border-left:3px solid #c3d2ee;padding-left:12px;margin-top:6px}'
     + '.ok{color:#15803d}.bad{color:#b91c1c}.box{background:#eef4ff;border-radius:10px;padding:10px 12px;margin:12px 0}ol{margin:6px 0 0 18px;padding:0}code{background:#fff;padding:1px 5px;border-radius:5px;word-break:break-all}'
     + '</style></head><body>'
     + '<div id="status" class="box">Checking…</div>'
     + '<label for="school">School name (shown to students when they connect)</label><input id="school" maxlength="80" placeholder="e.g. Lincoln Middle School">'
     + '<label for="pin">Teacher PIN</label><input id="pin" type="password" autocomplete="off" placeholder="Leave empty to keep the current PIN"><small>4 or more characters, no spaces. Only you should know it.</small>'
-    + '<label for="key">AI key (Google Gemini)</label><input id="key" type="password" autocomplete="off" placeholder="Leave empty to keep the current key"><small>Free: get one at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> (sign in, click Create API key).</small>'
-    + '<h3>Another AI provider (optional)</h3><small>Use a provider other than Google Gemini: any service that accepts OpenAI-style chat requests (OpenAI, OpenRouter, Groq, Mistral, a district gateway, or Claude and Gemini through their OpenAI-compatible addresses). Fill in all three. The address must be public on the internet (https, no port). Student writing is sent to this provider, so check its terms first.</small>'
+    + '<h3>Which AI will your school use?</h3>'
+    + '<label class="opt"><input type="radio" name="aiKind" id="aiGemini" value="gemini" checked> <span><b>Google Gemini</b> (the default; a free key works)</span></label>'
+    + '<label class="opt"><input type="radio" name="aiKind" id="aiOther" value="custom"> <span><b>Another AI provider</b>: OpenAI, Claude, OpenRouter, Groq, Mistral, a district gateway, or any service that accepts OpenAI-style requests</span></label>'
+    + '<div id="geminiBox" class="sub"><label for="key">Google Gemini key</label><input id="key" type="password" autocomplete="off" placeholder="Leave empty to keep the current key"><small>Free: get one at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> (sign in, click Create API key).</small></div>'
+    + '<div id="otherBox" class="sub" style="display:none"><small>Fill in all three, from your provider. The address must be public on the internet (https, no port). For Claude or Gemini, use their OpenAI-compatible address. Student writing is sent to this provider, so check its terms first.</small>'
     + '<label for="provUrl">Address</label><input id="provUrl" placeholder="https://api.openai.com/v1">'
     + '<label for="provModel">Model name</label><input id="provModel" placeholder="gpt-4o-mini">'
-    + '<label for="provKey">Provider key</label><input id="provKey" type="password" autocomplete="off" placeholder="Leave empty to keep the current key">'
-    + '<label style="font-weight:400"><input id="provReset" type="checkbox" style="width:auto"> Go back to Google Gemini (removes the provider settings)</label>'
+    + '<label for="provKey">Provider key</label><input id="provKey" type="password" autocomplete="off" placeholder="Leave empty to keep the current key"></div>'
     + '<label for="domains">School email domains (optional)</label><input id="domains" placeholder="myschool.org"><small>Anyone with a Google account on these domains may sign in as a teacher. Leave empty to add teachers one by one.</small>'
     + '<h3>Daily limits (optional)</h3><small>How many AI checks the free shared connection allows each day. Leave a box alone to keep it. Enter 0 for the standard number. Your AI key has its own spending limit at Google, which still applies.</small>'
     + '<label for="lim_student">Per student</label><input id="lim_student" inputmode="numeric" maxlength="6">'
@@ -1185,15 +1194,17 @@ function setupDialogHtml_() {
     + '<script>'
     + 'function line(ok,t){return "<div class=\\""+(ok?"ok":"bad")+"\\">"+(ok?"✓ ":"✗ ")+t+"</div>";}'
     + 'function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}'
-    + 'function show(s){var h="<b>Your setup</b>"+line(s.setup.pin,s.setup.pin?"Teacher PIN is set":"Teacher PIN is not set yet")+line(s.setup.aiKey,s.setup.aiKey?(s.ai&&s.ai.kind==="custom"?"AI provider is set: "+esc(s.ai.host)+" ("+esc(s.ai.model)+")":"AI key is set"):"AI key is not set yet")+line(s.setup.teacherSignIn,s.setup.teacherSignIn?"Teacher sign-in is available":"Teacher sign-in is off (optional)");'
+    + 'var aiKind="gemini";function pickAi(){var g=document.getElementById("aiGemini").checked;document.getElementById("geminiBox").style.display=g?"block":"none";document.getElementById("otherBox").style.display=g?"none":"block";}'
+    + 'document.getElementById("aiGemini").onchange=pickAi;document.getElementById("aiOther").onchange=pickAi;'
+    + 'function show(s){aiKind=s.ai&&s.ai.kind==="custom"?"custom":"gemini";document.getElementById(aiKind==="custom"?"aiOther":"aiGemini").checked=true;pickAi();var h="<b>Your setup</b>"+line(s.setup.pin,s.setup.pin?"Teacher PIN is set":"Teacher PIN is not set yet")+line(s.setup.aiKey,s.setup.aiKey?(s.ai&&s.ai.kind==="custom"?"AI provider is set: "+esc(s.ai.host)+" ("+esc(s.ai.model)+")":"AI key is set"):"AI key is not set yet")+line(s.setup.teacherSignIn,s.setup.teacherSignIn?"Teacher sign-in is available":"Teacher sign-in is off (optional)");'
     + 'h+=s.webAppUrl?"<div>Your school address:<br><code>"+esc(s.webAppUrl)+"</code></div>":"<div>Not published yet. See the last step below.</div>";document.getElementById("status").innerHTML=h;'
     + 'document.getElementById("school").placeholder=s.school||document.getElementById("school").placeholder;document.getElementById("domains").value=s.domains||"";["student","device","class","school","chat","chatSchool"].forEach(function(k){document.getElementById("lim_"+k).value=s.limits[k];});'
     + 'if(s.setup.pin&&s.setup.aiKey)document.getElementById("next").style.display="block";}'
     + 'google.script.run.withSuccessHandler(show).getSetupStatus();'
     + 'document.getElementById("save").onclick=function(){var b=this;b.disabled=true;document.getElementById("result").innerHTML="Saving…";'
-    + 'google.script.run.withSuccessHandler(function(s){b.disabled=false;var h="";(s.notes||[]).forEach(function(n){h+=line(true,esc(n));});(s.problems||[]).forEach(function(p){h+=line(false,esc(p));});document.getElementById("result").innerHTML=h;document.getElementById("pin").value="";document.getElementById("key").value="";document.getElementById("provKey").value="";document.getElementById("provReset").checked=false;show(s);})'
+    + 'google.script.run.withSuccessHandler(function(s){b.disabled=false;var h="";(s.notes||[]).forEach(function(n){h+=line(true,esc(n));});(s.problems||[]).forEach(function(p){h+=line(false,esc(p));});document.getElementById("result").innerHTML=h;document.getElementById("pin").value="";document.getElementById("key").value="";document.getElementById("provKey").value="";show(s);})'
     + '.withFailureHandler(function(e){b.disabled=false;document.getElementById("result").innerHTML=line(false,esc(e.message||e));})'
-    + '.saveSetup({school:document.getElementById("school").value,pin:document.getElementById("pin").value,key:document.getElementById("key").value,providerUrl:document.getElementById("provUrl").value,providerModel:document.getElementById("provModel").value,providerKey:document.getElementById("provKey").value,providerReset:document.getElementById("provReset").checked,domains:document.getElementById("domains").value,limits:{student:document.getElementById("lim_student").value,device:document.getElementById("lim_device").value,class:document.getElementById("lim_class").value,school:document.getElementById("lim_school").value,chat:document.getElementById("lim_chat").value,chatSchool:document.getElementById("lim_chatSchool").value}});};'
+    + '.saveSetup({school:document.getElementById("school").value,pin:document.getElementById("pin").value,key:document.getElementById("aiGemini").checked?document.getElementById("key").value:"",providerUrl:document.getElementById("aiOther").checked?document.getElementById("provUrl").value:"",providerModel:document.getElementById("aiOther").checked?document.getElementById("provModel").value:"",providerKey:document.getElementById("aiOther").checked?document.getElementById("provKey").value:"",providerReset:document.getElementById("aiGemini").checked&&aiKind==="custom",domains:document.getElementById("domains").value,limits:{student:document.getElementById("lim_student").value,device:document.getElementById("lim_device").value,class:document.getElementById("lim_class").value,school:document.getElementById("lim_school").value,chat:document.getElementById("lim_chat").value,chatSchool:document.getElementById("lim_chatSchool").value}});};'
     + '</script></body></html>';
 }
 
