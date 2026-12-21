@@ -8,8 +8,9 @@
  *    app's "Teacher Dashboard" uses to show usage statistics.
  *    No student writing or code is ever sent here for logging — only
  *    a name, timestamp, which tool was used, and scores.
- * 2. Proxies "generate" requests to the Gemini API using the API key
- *    stored below, so the app can offer a working default experience
+ * 2. Proxies "generate" requests to the AI provider the school picks in the setup
+ *    form (see "Which AI answers" below), using the key saved there, so the app can
+ *    offer a working default experience
  *    without every visitor needing their own key. The key never
  *    leaves this script - the browser only ever talks to this Web
  *    App, never to Gemini directly, for the default (no-own-key) flow.
@@ -22,8 +23,8 @@
  *      already inside it), or paste this whole file into Extensions > Apps Script
  *      of a new Sheet.
  *   2. Reload the Sheet and open the new menu "STEM Bridge AI > Set up / check my
- *      setup". Type a teacher PIN and paste your free Gemini key from
- *      aistudio.google.com/apikey. They are saved privately, not in this code.
+ *      setup". Type a teacher PIN, choose your AI provider and paste its key.
+ *      They are saved privately, not in this code.
  *   3. Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  *   4. Copy the Web app URL into the website: Settings > For teachers: set up my school.
  *
@@ -31,6 +32,11 @@
  * Values saved with the setup form take priority over the constants.)
  */
 
+/* ── Which AI answers ──
+   Each school chooses its AI in the Sheet menu STEM Bridge AI > Set up / check my setup ("AI provider"):
+   Google Gemini, Anthropic Claude, OpenAI, OpenRouter, Groq, Mistral, or any other OpenAI-style service.
+   Do NOT edit this code to change the AI. The GEMINI_* lines below are used only by a school that picks
+   Google Gemini; the other providers are listed in AI_PROVIDERS further down. */
 const PIN = 'change-me-1234'; // optional: prefer the Sheet menu STEM Bridge AI > Set up
 const GEMINI_API_KEY = 'paste-your-gemini-api-key-here'; // optional: prefer the Sheet menu STEM Bridge AI > Set up
 const GEMINI_MODEL = 'gemini-flash-latest';
@@ -334,12 +340,24 @@ function pruneOldCounters_(props, today) {
   });
 }
 
-/* ── Optional: the school's own AI provider, by address ──
-   Any service that accepts OpenAI-style chat requests (OpenAI, Azure OpenAI's v1 address, OpenRouter, Groq,
-   Mistral, Together, Gemini's or Claude's OpenAI-compatible addresses, a district gateway) can be set in the
-   Sheet menu form with an address, a model name and a key. All three live in Script Properties; the key is
-   never shown again. The answer is turned into the same shape the page already reads from Gemini. */
-const PROVIDER_RETRYABLE = [429, 500, 502, 503, 504];
+/* ── The school's AI provider ──
+   Chosen in the Sheet menu form (setting_AI_PROVIDER). Google Gemini uses its own path below (with backup models
+   when it is busy). Anthropic Claude uses Anthropic's Messages API. The others use OpenAI-style chat requests;
+   "custom" takes any such address (Azure OpenAI's v1 address, Together, a district gateway...). The key, and the
+   model and address when they differ from the list, live in Script Properties; the key is never shown again. The
+   answer is turned into the same shape the page already reads from Gemini. A school set up before the list keeps
+   working: a saved address counts as "custom", a saved Gemini key alone as "gemini". */
+const AI_PROVIDERS = {
+  gemini: { label: 'Google Gemini', keyUrl: 'https://aistudio.google.com/apikey', note: 'free key, no card needed' },
+  anthropic: { label: 'Anthropic Claude', api: 'anthropic', url: 'https://api.anthropic.com/v1/messages', model: 'claude-opus-5-5', keyUrl: 'https://console.anthropic.com/settings/keys' },
+  openai: { label: 'OpenAI', api: 'openai', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', keyUrl: 'https://platform.openai.com/api-keys' },
+  openrouter: { label: 'OpenRouter', api: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', model: 'openrouter/auto', keyUrl: 'https://openrouter.ai/keys' },
+  groq: { label: 'Groq', api: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', keyUrl: 'https://console.groq.com/keys' },
+  mistral: { label: 'Mistral', api: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', model: 'mistral-small-latest', keyUrl: 'https://console.mistral.ai/api-keys' },
+  custom: { label: 'Other (any OpenAI-style service)', api: 'openai' }
+};
+const ANTHROPIC_VERSION = '2026-10-21';
+const PROVIDER_RETRYABLE = [429, 500, 502, 503, 504, 529]; // 529: Anthropic overloaded
 const PROVIDER_REFUSED_MESSAGE = "This school's AI provider did not accept the request. Please ask your administrator to check the AI provider settings (Google Sheet menu: STEM Bridge AI > Set up).";
 
 // Returns the chat address to call, or '' when the address is not acceptable: https only, a real host name
@@ -369,16 +387,27 @@ function getProviderKey_() {
   return String(getSetting_('PROVIDER_KEY', '') || '');
 }
 
-// The school's own provider, or null when it is not fully set (address, model and key).
+// Which provider the school chose ('' = none yet).
+function aiChoice_() {
+  const c = String(getSetting_('AI_PROVIDER', '') || '');
+  if (AI_PROVIDERS[c]) return c;
+  if (cleanProviderUrl_(getSetting_('PROVIDER_URL', '')) && cleanProviderModel_(getSetting_('PROVIDER_MODEL', '')) && getProviderKey_()) return 'custom';
+  return getGeminiKey_() ? 'gemini' : '';
+}
+
+// The school's provider other than Gemini, or null (Gemini, nothing chosen, or not fully set).
 function getProvider_() {
-  const url = cleanProviderUrl_(getSetting_('PROVIDER_URL', ''));
-  const model = cleanProviderModel_(getSetting_('PROVIDER_MODEL', ''));
+  const c = aiChoice_();
+  if (!c || c === 'gemini') return null;
+  const p = AI_PROVIDERS[c];
   const key = getProviderKey_();
-  return url && model && key ? { url: url, model: model, key: key } : null;
+  const model = cleanProviderModel_(getSetting_('PROVIDER_MODEL', '')) || p.model || '';
+  const url = c === 'custom' ? cleanProviderUrl_(getSetting_('PROVIDER_URL', '')) : p.url;
+  return url && model && key ? { api: p.api, url: url, model: model, key: key, choice: c } : null;
 }
 
 function aiConfigured_() {
-  return !!(getProvider_() || getGeminiKey_());
+  return aiChoice_() === 'gemini' ? !!getGeminiKey_() : !!getProvider_();
 }
 
 function fetchProvider_(provider, payload) {
@@ -386,7 +415,7 @@ function fetchProvider_(provider, payload) {
     return UrlFetchApp.fetch(provider.url, {
       method: 'post',
       contentType: 'application/json',
-      headers: { Authorization: 'Bearer ' + provider.key },
+      headers: provider.api === 'anthropic' ? { 'x-api-key': provider.key, 'anthropic-version': ANTHROPIC_VERSION } : { Authorization: 'Bearer ' + provider.key },
       payload: payload,
       followRedirects: false, // never send the key on to some other address
       muteHttpExceptions: true
@@ -397,6 +426,11 @@ function fetchProvider_(provider, payload) {
 }
 
 function providerBody_(provider, system, userText, imageParts, tokenField) {
+  if (provider.api === 'anthropic') { // Anthropic's Messages API: photos first, then the text
+    const blocks = imageParts.map(p => ({ type: 'image', source: { type: 'base64', media_type: p.inlineData.mimeType, data: p.inlineData.data } }))
+      .concat([{ type: 'text', text: userText }]);
+    return JSON.stringify({ model: provider.model, max_tokens: 16000, system: system, messages: [{ role: 'user', content: blocks }] });
+  }
   const content = imageParts.length
     ? imageParts.map(p => ({ type: 'image_url', image_url: { url: 'data:' + p.inlineData.mimeType + ';base64,' + p.inlineData.data } })).concat([{ type: 'text', text: userText }])
     : userText;
@@ -421,9 +455,17 @@ function providerReply_(provider, response, hadPhotos) {
   if (code === 200) {
     let parsed = null;
     try { parsed = JSON.parse(response.getContentText()); } catch (e) { /* handled below */ }
-    const message = parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message;
-    let text = message ? message.content : '';
-    if (Array.isArray(text)) text = text.map(part => (part && typeof part.text === 'string' ? part.text : '')).join('');
+    let text = '';
+    if (provider.api === 'anthropic') {
+      if (parsed && parsed.stop_reason === 'refusal') {
+        return { ok: false, body: { error: { code: 400, status: 'INVALID_ARGUMENT', message: 'The AI provider declined to answer this request.' } } };
+      }
+      text = (parsed && Array.isArray(parsed.content) ? parsed.content : []).filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('');
+    } else {
+      const message = parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message;
+      text = message ? message.content : '';
+      if (Array.isArray(text)) text = text.map(part => (part && typeof part.text === 'string' ? part.text : '')).join('');
+    }
     if (typeof text === 'string' && text.trim()) {
       const model = cleanModelName_(parsed.model) || cleanModelName_(provider.model);
       return { ok: true, body: { candidates: [{ content: { parts: [{ text: text }] } }], modelVersion: model, _stemModel: model } };
@@ -963,7 +1005,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.24.0';
+const SCRIPT_VERSION = '0.25.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -1013,8 +1055,16 @@ function schoolInfo_() {
     school: getSchoolName_(),
     features: ['feedback', 'feedback_v2', 'student_feedback', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
     setup: { pin: !!getPin_(), aiKey: aiConfigured_(), teacherSignIn: !!getClientId_() },
-    ai: getProvider_() ? { kind: 'custom', host: providerHost_(getProvider_().url), model: getProvider_().model } : { kind: 'gemini' }
+    ai: aiPublicInfo_()
   };
+}
+
+// What anyone may learn about the school's AI: which provider, its host and model. Never the key.
+function aiPublicInfo_() {
+  const c = aiChoice_();
+  const p = getProvider_();
+  if (p) return { kind: 'custom', provider: c, host: providerHost_(p.url), model: p.model };
+  return c === 'gemini' ? { kind: 'gemini', provider: 'gemini' } : { kind: 'none', provider: '' };
 }
 
 function webAppUrl_() {
@@ -1070,6 +1120,10 @@ function saveSetup(form) {
     }
   }
 
+  const text = v => String(v === undefined || v === null ? '' : v).trim();
+  if (text(form.aiProvider)) {
+    saveAiChoice_(form, text(form.aiProvider), problems, notes);
+  } else {
   const key = String(form.key === undefined || form.key === null ? '' : form.key).trim();
   if (key) {
     if (key.length < 20 || key.length > 200 || /\s/.test(key)) {
@@ -1085,8 +1139,7 @@ function saveSetup(form) {
     }
   }
 
-  // Another AI provider, by address (optional). "Back to Gemini" clears all three settings.
-  const text = v => String(v === undefined || v === null ? '' : v).trim();
+  // (From a form older than the provider list:) another AI provider by address; "Back to Gemini" clears it.
   if (form.providerReset) {
     ['PROVIDER_URL', 'PROVIDER_MODEL', 'PROVIDER_KEY'].forEach(n => setSetting_(n, ''));
     notes.push('Back to Google Gemini.');
@@ -1116,6 +1169,8 @@ function saveSetup(form) {
     }
   }
 
+  }
+
   if (form.domains !== undefined && form.domains !== null) {
     const domains = String(form.domains).split(/[\s,;]+/).map(d => d.trim().toLowerCase()).filter(d => /^[a-z0-9.\-]+\.[a-z]{2,}$/.test(d));
     setSetting_('ALLOWED_TEACHER_DOMAINS', domains.join(','));
@@ -1138,6 +1193,55 @@ function saveSetup(form) {
   return Object.assign(getSetupStatus(), { problems: problems, notes: notes });
 }
 
+// The setup form's "AI provider" choice: checks the key with the provider before saving anything.
+function saveAiChoice_(form, choice, problems, notes) {
+  const text = v => String(v === undefined || v === null ? '' : v).trim();
+  const p = AI_PROVIDERS[choice];
+  if (!p) { problems.push('Please choose an AI provider from the list.'); return; }
+  const current = aiChoice_();
+  if (choice === 'gemini') {
+    const key = text(form.key);
+    if (key) {
+      if (key.length < 20 || key.length > 200 || /\s/.test(key)) { problems.push("That doesn't look like an AI key. It is one long piece of text without spaces."); return; }
+      const verdict = checkGeminiKey_(key);
+      if (verdict === 'invalid') { problems.push('Google says this key is not valid. Please copy it again from aistudio.google.com/apikey. Nothing was changed.'); return; }
+      setSetting_('GEMINI_API_KEY', key);
+      notes.push(verdict === 'valid' ? 'Google Gemini key saved and checked: it works.' : "Google Gemini key saved. (Couldn't check it with Google right now.)");
+    } else if (!getGeminiKey_()) {
+      problems.push('Paste your Google Gemini key to use Google Gemini.');
+      return;
+    }
+    setSetting_('AI_PROVIDER', 'gemini');
+    ['PROVIDER_URL', 'PROVIDER_MODEL', 'PROVIDER_KEY'].forEach(n => setSetting_(n, ''));
+    if (current !== 'gemini') notes.push('Your school now uses Google Gemini.');
+    return;
+  }
+  const same = current === choice;
+  const rawKey = text(form.providerKey), rawModel = text(form.providerModel), rawUrl = text(form.providerUrl);
+  if (same && !rawKey && !rawModel && !rawUrl) return; // nothing about the AI changed
+  if (rawKey && (rawKey.length < 8 || rawKey.length > 400 || /\s/.test(rawKey))) { problems.push("That doesn't look like an AI key. It is one long piece of text without spaces."); return; }
+  if (rawModel && !cleanProviderModel_(rawModel)) { problems.push('That model name has characters a model name does not use. Copy it from your provider.'); return; }
+  if (choice === 'custom' && rawUrl && !cleanProviderUrl_(rawUrl)) {
+    problems.push('That address is not accepted. Use an https address with a host name (not an IP address, localhost or an address with a port), for example https://api.openai.com/v1.');
+    return;
+  }
+  const key = rawKey || (same ? getProviderKey_() : '');
+  const model = cleanProviderModel_(rawModel) || (same ? cleanProviderModel_(getSetting_('PROVIDER_MODEL', '')) : '') || p.model || '';
+  const url = choice === 'custom' ? (cleanProviderUrl_(rawUrl) || (same ? cleanProviderUrl_(getSetting_('PROVIDER_URL', '')) : '')) : p.url;
+  if (!key) { problems.push('Paste the key from ' + p.label + '.'); return; }
+  if (!model || !url) { problems.push(choice === 'custom' ? 'For another service, fill in the address, the model name and the key.' : 'Type the model name from ' + p.label + '.'); return; }
+  const verdict = checkProvider_({ api: p.api, url: url, model: model, key: key });
+  if (verdict === 'invalid') {
+    problems.push(p.label + ' did not accept this key' + (choice === 'custom' ? ', address' : '') + ' or model name. Nothing was changed.');
+    return;
+  }
+  setSetting_('AI_PROVIDER', choice);
+  setSetting_('PROVIDER_URL', choice === 'custom' ? url : '');
+  setSetting_('PROVIDER_MODEL', model);
+  setSetting_('PROVIDER_KEY', key);
+  notes.push(verdict === 'valid' ? p.label + ' saved and checked: it answered.' : p.label + " saved. (Couldn't check it right now.)");
+}
+
 function onOpen() {
   try {
     SpreadsheetApp.getUi().createMenu('STEM Bridge AI')
@@ -1154,21 +1258,23 @@ function showSetupDialog() {
 function setupDialogHtml_() {
   return '<!doctype html><html><head><base target="_top"><meta charset="utf-8"><style>'
     + 'body{font:14px/1.5 system-ui,Arial,sans-serif;margin:16px;color:#1b2540}h3{margin:16px 0 4px;font-size:15px}'
-    + 'label{display:block;font-weight:700;margin:12px 0 3px}input{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #c3d2ee;border-radius:8px;font:inherit}'
+    + 'label{display:block;font-weight:700;margin:12px 0 3px}input,select{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid #c3d2ee;border-radius:8px;font:inherit;background:#fff}'
     + 'small{color:#46526e;display:block;margin-top:3px}button{margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font:700 15px system-ui;cursor:pointer}'
+    + '.opt{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0}.opt input{width:auto;margin-top:3px}.sub{border-left:3px solid #c3d2ee;padding-left:12px;margin-top:6px}'
     + '.ok{color:#15803d}.bad{color:#b91c1c}.box{background:#eef4ff;border-radius:10px;padding:10px 12px;margin:12px 0}ol{margin:6px 0 0 18px;padding:0}code{background:#fff;padding:1px 5px;border-radius:5px;word-break:break-all}'
     + '</style></head><body>'
     + '<div id="status" class="box">Checking…</div>'
     + '<label for="school">School name (shown to students when they connect)</label><input id="school" maxlength="80" placeholder="e.g. Lincoln Middle School">'
     + '<label for="pin">Teacher PIN</label><input id="pin" type="password" autocomplete="off" placeholder="Leave empty to keep the current PIN"><small>4 or more characters, no spaces. Only you should know it.</small>'
-    + '<label for="key">AI key (Google Gemini)</label><input id="key" type="password" autocomplete="off" placeholder="Leave empty to keep the current key"><small>Free: get one at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> (sign in, click Create API key).</small>'
-    + '<h3>Another AI provider (optional)</h3><small>Use a provider other than Google Gemini: any service that accepts OpenAI-style chat requests (OpenAI, OpenRouter, Groq, Mistral, a district gateway, or Claude and Gemini through their OpenAI-compatible addresses). Fill in all three. The address must be public on the internet (https, no port). Student writing is sent to this provider, so check its terms first.</small>'
-    + '<label for="provUrl">Address</label><input id="provUrl" placeholder="https://api.openai.com/v1">'
-    + '<label for="provModel">Model name</label><input id="provModel" placeholder="gpt-4o-mini">'
-    + '<label for="provKey">Provider key</label><input id="provKey" type="password" autocomplete="off" placeholder="Leave empty to keep the current key">'
-    + '<label style="font-weight:400"><input id="provReset" type="checkbox" style="width:auto"> Go back to Google Gemini (removes the provider settings)</label>'
+    + '<h3>Which AI will your school use?</h3>'
+    + '<label for="aiProvider">AI provider</label><select id="aiProvider"><option value="">Choose…</option></select>'
+    + '<div id="aiFields" class="sub" style="display:none">'
+    + '<div id="urlRow"><label for="provUrl">Address</label><input id="provUrl" placeholder="https://api.example.org/v1"><small>From your provider: https, a public address, no port.</small></div>'
+    + '<div id="modelRow"><label for="provModel">Model</label><input id="provModel"><small>Filled in for you. Change it only if your provider says so.</small></div>'
+    + '<label for="aiKey" id="aiKeyLabel">Key</label><input id="aiKey" type="password" autocomplete="off"><small id="keyHelp"></small>'
+    + '<small>Student writing is sent to the provider you choose, so check its terms first.</small></div>'
     + '<label for="domains">School email domains (optional)</label><input id="domains" placeholder="myschool.org"><small>Anyone with a Google account on these domains may sign in as a teacher. Leave empty to add teachers one by one.</small>'
-    + '<h3>Daily limits (optional)</h3><small>How many AI checks the free shared connection allows each day. Leave a box alone to keep it. Enter 0 for the standard number. Your AI key has its own spending limit at Google, which still applies.</small>'
+    + '<h3>Daily limits (optional)</h3><small>How many AI checks the free shared connection allows each day. Leave a box alone to keep it. Enter 0 for the standard number. Your AI key has its own spending limit at your AI provider, which still applies.</small>'
     + '<label for="lim_student">Per student</label><input id="lim_student" inputmode="numeric" maxlength="6">'
     + '<label for="lim_device">Per computer</label><input id="lim_device" inputmode="numeric" maxlength="6">'
     + '<label for="lim_class">Per class</label><input id="lim_class" inputmode="numeric" maxlength="6">'
@@ -1185,15 +1291,26 @@ function setupDialogHtml_() {
     + '<script>'
     + 'function line(ok,t){return "<div class=\\""+(ok?"ok":"bad")+"\\">"+(ok?"✓ ":"✗ ")+t+"</div>";}'
     + 'function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}'
-    + 'function show(s){var h="<b>Your setup</b>"+line(s.setup.pin,s.setup.pin?"Teacher PIN is set":"Teacher PIN is not set yet")+line(s.setup.aiKey,s.setup.aiKey?(s.ai&&s.ai.kind==="custom"?"AI provider is set: "+esc(s.ai.host)+" ("+esc(s.ai.model)+")":"AI key is set"):"AI key is not set yet")+line(s.setup.teacherSignIn,s.setup.teacherSignIn?"Teacher sign-in is available":"Teacher sign-in is off (optional)");'
+    + 'var P=' + JSON.stringify(Object.keys(AI_PROVIDERS).map(k => ({ id: k, label: AI_PROVIDERS[k].label, note: AI_PROVIDERS[k].note || '', model: AI_PROVIDERS[k].model || '', keyUrl: AI_PROVIDERS[k].keyUrl || '' }))) + ';'
+    + 'var cur={provider:"",model:""},initModel="";var sel=document.getElementById("aiProvider");'
+    + 'P.forEach(function(p){var o=document.createElement("option");o.value=p.id;o.textContent=p.label+(p.note?" ("+p.note+")":"");sel.appendChild(o);});'
+    + 'function preset(id){for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i];return null;}'
+    + 'function pickAi(){var v=sel.value,p=preset(v);document.getElementById("aiFields").style.display=v?"block":"none";if(!p)return;'
+    + 'document.getElementById("urlRow").style.display=v==="custom"?"block":"none";document.getElementById("modelRow").style.display=v==="gemini"?"none":"block";'
+    + 'initModel=v===cur.provider&&cur.model?cur.model:p.model;document.getElementById("provModel").value=initModel;'
+    + 'document.getElementById("aiKeyLabel").textContent=(v==="custom"?"Key":p.label+" key");'
+    + 'document.getElementById("aiKey").placeholder=v===cur.provider?"Leave empty to keep the current key":"Paste the key";'
+    + 'var kh=document.getElementById("keyHelp");kh.textContent="";if(p.keyUrl){kh.appendChild(document.createTextNode("Get one at "));var a=document.createElement("a");a.href=p.keyUrl;a.target="_blank";a.textContent=p.keyUrl.replace(/^https:\\/\\//,"");kh.appendChild(a);kh.appendChild(document.createTextNode(v==="gemini"?" (sign in, click Create API key; no card needed).":"."));}else kh.textContent="From your provider.";}'
+    + 'sel.onchange=pickAi;'
+    + 'function show(s,keep){cur={provider:(s.ai&&s.ai.provider)||"",model:(s.ai&&s.ai.model)||""};if(!keep){sel.value=cur.provider;pickAi();}var h="<b>Your setup</b>"+line(s.setup.pin,s.setup.pin?"Teacher PIN is set":"Teacher PIN is not set yet")+line(s.setup.aiKey,s.setup.aiKey?"AI provider: "+esc((preset(cur.provider)||{label:"set"}).label)+(cur.model?" ("+esc(cur.model)+")":""):"AI provider is not set yet")+line(s.setup.teacherSignIn,s.setup.teacherSignIn?"Teacher sign-in is available":"Teacher sign-in is off (optional)");'
     + 'h+=s.webAppUrl?"<div>Your school address:<br><code>"+esc(s.webAppUrl)+"</code></div>":"<div>Not published yet. See the last step below.</div>";document.getElementById("status").innerHTML=h;'
     + 'document.getElementById("school").placeholder=s.school||document.getElementById("school").placeholder;document.getElementById("domains").value=s.domains||"";["student","device","class","school","chat","chatSchool"].forEach(function(k){document.getElementById("lim_"+k).value=s.limits[k];});'
     + 'if(s.setup.pin&&s.setup.aiKey)document.getElementById("next").style.display="block";}'
     + 'google.script.run.withSuccessHandler(show).getSetupStatus();'
     + 'document.getElementById("save").onclick=function(){var b=this;b.disabled=true;document.getElementById("result").innerHTML="Saving…";'
-    + 'google.script.run.withSuccessHandler(function(s){b.disabled=false;var h="";(s.notes||[]).forEach(function(n){h+=line(true,esc(n));});(s.problems||[]).forEach(function(p){h+=line(false,esc(p));});document.getElementById("result").innerHTML=h;document.getElementById("pin").value="";document.getElementById("key").value="";document.getElementById("provKey").value="";document.getElementById("provReset").checked=false;show(s);})'
+    + 'google.script.run.withSuccessHandler(function(s){b.disabled=false;var h="";(s.notes||[]).forEach(function(n){h+=line(true,esc(n));});(s.problems||[]).forEach(function(p){h+=line(false,esc(p));});document.getElementById("result").innerHTML=h;document.getElementById("pin").value="";document.getElementById("aiKey").value="";show(s,(s.problems||[]).length>0);})'
     + '.withFailureHandler(function(e){b.disabled=false;document.getElementById("result").innerHTML=line(false,esc(e.message||e));})'
-    + '.saveSetup({school:document.getElementById("school").value,pin:document.getElementById("pin").value,key:document.getElementById("key").value,providerUrl:document.getElementById("provUrl").value,providerModel:document.getElementById("provModel").value,providerKey:document.getElementById("provKey").value,providerReset:document.getElementById("provReset").checked,domains:document.getElementById("domains").value,limits:{student:document.getElementById("lim_student").value,device:document.getElementById("lim_device").value,class:document.getElementById("lim_class").value,school:document.getElementById("lim_school").value,chat:document.getElementById("lim_chat").value,chatSchool:document.getElementById("lim_chatSchool").value}});};'
+    + '.saveSetup({school:document.getElementById("school").value,pin:document.getElementById("pin").value,aiProvider:sel.value,key:sel.value==="gemini"?document.getElementById("aiKey").value:"",providerKey:sel.value&&sel.value!=="gemini"?document.getElementById("aiKey").value:"",providerModel:sel.value&&sel.value!=="gemini"&&document.getElementById("provModel").value.trim()!==initModel?document.getElementById("provModel").value:"",providerUrl:sel.value==="custom"?document.getElementById("provUrl").value:"",domains:document.getElementById("domains").value,limits:{student:document.getElementById("lim_student").value,device:document.getElementById("lim_device").value,class:document.getElementById("lim_class").value,school:document.getElementById("lim_school").value,chat:document.getElementById("lim_chat").value,chatSchool:document.getElementById("lim_chatSchool").value}});};'
     + '</script></body></html>';
 }
 

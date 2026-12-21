@@ -17,10 +17,10 @@ one time, and needs no coding.
 
 You need a Google account. You do **not** need to edit any code or touch GitHub.
 
-**1. Make your own copy of the template Sheet.** Open the template link your
-project contact gave you (it ends in `/copy`) and click **Make a copy**. The
-copy already contains the script. (No link yet? Use the "Manual setup" steps
-further down.)
+**1. Make your own copy of the template Sheet.** Open
+[this link](https://docs.google.com/spreadsheets/d/1kGlSMgEycuroARFcetE91p96vbfl7gdmGoeFyMIlStY/copy)
+(also the **Make my copy** button in ⚙️ Settings → For teachers: set up my school on the website) and click
+**Make a copy**. The copy goes to your own Google Drive and already contains the script, with no PIN, key or data.
 
 **2. Set your PIN and AI key.** In your copy, reload the page. A new menu
 **STEM Bridge AI** appears at the top. Click **STEM Bridge AI → Set up / check
@@ -28,8 +28,10 @@ my setup**. Google will ask you to approve permissions the first time (click
 **Advanced → Go to … (unsafe)**: this is your own copy). In the form:
 - type your school's name (students see it when they connect),
 - choose a **teacher PIN** (4 or more characters, no spaces),
-- paste your free **AI key** from [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-  (sign in, click *Create API key*; no credit card).
+- choose your **AI provider** from the list (Google Gemini, Anthropic Claude, OpenAI, OpenRouter,
+  Groq, Mistral, or Other) and paste its **key**. The form shows where to get the key. Google Gemini
+  is the only one with a free key and no credit card: [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+  (sign in, click *Create API key*).
 
 Click **Save**. The form tells you whether the key works. Your PIN and key are
 saved privately in the script, not in the code.
@@ -134,23 +136,22 @@ If you prefer to paste the code yourself and keep your PIN and key in the script
    never need one of their own to use the app.
 6. Click the **Save** icon (or press Ctrl+S / Cmd+S).
 
-### Optional: use another AI provider instead of Gemini
+### Choosing the AI provider
 
-If your school prefers a different AI service, open the Sheet menu
-**STEM Bridge AI → Set up / check my setup** and fill in **Another AI provider**:
-the **address**, the **model name** and the **key**, all three. It works with any
-service that accepts OpenAI-style chat requests, for example OpenAI, OpenRouter, Groq,
-Mistral, Azure OpenAI's v1 address, a district gateway, or Claude and Gemini through
-their OpenAI-compatible addresses (look for "OpenAI compatibility" in your provider's
-documentation).
+Nothing in the code ties your school to one AI. In the Sheet menu **STEM Bridge AI → Set up /
+check my setup**, the **AI provider** list has Google Gemini, Anthropic Claude, OpenAI,
+OpenRouter, Groq and Mistral: pick one and paste its key; the address and a suggested model are
+filled in (change the model only if your provider says so). **Other** takes any service that
+accepts OpenAI-style chat requests (Azure OpenAI's v1 address, Together, a district gateway…):
+fill in its address, model name and key. To switch later, pick another provider and paste its key.
 
-- The address starts with `https://`, has a real host name, no port, and is reachable
+- For **Other**, the address starts with `https://`, has a real host name, no port, and is reachable
   from the internet (your script calls it from Google's servers, so a computer or model
   inside your school network will not work). Example: `https://api.openai.com/v1`.
 - The form makes one tiny test request (no student content) and refuses a provider
   that rejects the address, model or key. The key is stored only in the script and is
-  never shown again; leave the key box empty to keep it. **Go back to Google Gemini**
-  removes the provider settings.
+  never shown again; leave the key box empty to keep it. Choosing **Google Gemini**
+  and saving removes the other provider's settings.
 - The provider's answers must be JSON when the tool asks for it, and weaker models do
   this less reliably. Photo Check needs a model that can read photos.
 - The same kind of provider can also be chosen by any visitor on the website:
