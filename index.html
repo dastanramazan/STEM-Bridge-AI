@@ -6,7 +6,7 @@
   <title>STEM Bridge AI — Friendly Feedback for Every Student</title>
   <meta name="description" content="Free, open-source AI feedback on STEM writing and code for students, with teacher tools." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2314b8a6%22/%3E%3Cstop offset=%221%22 stop-color=%22%233b82f6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M32 3l25 14.5v29L32 61 7 46.5v-29z%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M14 40Q32 10 50 40%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cg stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M23 28.8V40%22/%3E%3Cpath d=%22M32 25V40%22/%3E%3Cpath d=%22M41 28.8V40%22/%3E%3C/g%3E%3Crect x=%2211%22 y=%2240%22 width=%2242%22 height=%224.5%22 rx=%222.2%22 fill=%22%23fff%22/%3E%3Cpath d=%22M17 51.5c4-4 7 4 11 0s7 4 11 0 5 3 8 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.65%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M47 14.5l1.5 3.6 3.6 1.5-3.6 1.5L47 24.7l-1.5-3.6-3.6-1.5 3.6-1.5z%22 fill=%22%23ffd84d%22/%3E%3C/svg%3E" />
-  <script>try{if(localStorage.getItem("stemBridgeTheme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+  <script>(function(){var t=null;try{t=localStorage.getItem("stemBridgeTheme");}catch(e){}try{if(t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
 
   <style>
     /* ════════════════════════════════════════
@@ -15,7 +15,7 @@
     ════════════════════════════════════════ */
     :root {
       color-scheme: light;
-      --bg:#f4f8ff; --surf:#ffffff; --surf2:#eef4ff; --faint:#eef4ff;
+      --bg:#f4f8ff; --surf:#ffffff; --surf2:#eef4ff; --faint:#eef4ff; --soft:#eef4ff;
       --border:#d9e3f5; --border2:#c3d2ee;
       --txt:#1b2540; --mut:#46526e;
       --a1:#0ea5e9;  --a1-ink:#0369a1; --a1-bg:#e0f4ff;   /* writing */
@@ -32,7 +32,7 @@
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg:#0f1730; --surf:#18223f; --surf2:#1e2a4d; --faint:#1e2a4d;
+      --bg:#0f1730; --surf:#18223f; --surf2:#1e2a4d; --faint:#1e2a4d; --soft:#1e2a4d;
       --border:#2e3b63; --border2:#3a4a78;
       --txt:#f1f5ff; --mut:#c3cde6;
       --a1-ink:#7dd3fc; --a1-bg:#0d2e45;
@@ -91,7 +91,7 @@
     .sample-btn{max-width:320px;}
     .name-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;}
     .name-row input{
-      flex:1 1 240px;max-width:380px;min-height:48px;padding:10px 14px;border-radius:12px;
+      flex:1 1 240px;min-width:0;box-sizing:border-box;max-width:380px;min-height:48px;padding:10px 14px;border-radius:12px;
       background:var(--surf);border:2px solid var(--border2);
     }
     .name-row input:focus{border-color:var(--a1);outline:none;}
@@ -135,6 +135,15 @@
     #k1FallbackNote{display:none;}
     #k1FallbackNote:not([hidden]){display:flex;}
     .fl[style*="font-size"]{font-weight:500;color:var(--mut);}
+    .feed-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+    .feed-modes .lang-pill{flex:1 1 auto;}
+    .form-hint{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--err-bg);color:var(--err);font-weight:600;font-size:.94rem;}
+    .confirm-modal{max-width:420px;}
+    .confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:16px;}
+    .confirm-actions button{width:auto;margin:0;padding:10px 20px;}
+    .btn-danger{background:#b91c1c;color:#fff;border:none;border-radius:12px;cursor:pointer;font:inherit;font-weight:700;}
+    .btn-danger:hover{background:#991b1b;}
+    #confirmOverlay{z-index:110;}
     select,textarea,#photoWorkName,#teacherPin,#keyName,#apiKeyInput,.t-input,.dash-body input[type="password"]{
       width:100%;background:var(--faint);border:2px solid var(--border);border-radius:12px;
       color:var(--txt);padding:11px 14px;min-height:46px;outline:none;transition:border-color .15s;
@@ -659,15 +668,15 @@
 
 <!-- ═══════════════════════════════ TOOL CARDS ══ -->
 <div class="mode-bar page">
-  <button class="mode-btn active-writing" id="btn-writing" type="button" onclick="setMode('writing')">
+  <button class="mode-btn active-writing" id="btn-writing" type="button" aria-pressed="true" onclick="setMode('writing')">
     <span class="mode-icon" aria-hidden="true">🔬</span>
     <span><b>Science Writing</b><span class="d">Friendly feedback on your lab report or explanation</span></span>
   </button>
-  <button class="mode-btn" id="btn-coding" type="button" onclick="setMode('coding')">
+  <button class="mode-btn" id="btn-coding" type="button" aria-pressed="false" onclick="setMode('coding')">
     <span class="mode-icon" aria-hidden="true">💻</span>
     <span><b>Coding Helper</b><span class="d">Hints that help you fix your code yourself</span></span>
   </button>
-  <button class="mode-btn" id="btn-photo" type="button" onclick="setMode('photo')">
+  <button class="mode-btn" id="btn-photo" type="button" aria-pressed="false" onclick="setMode('photo')">
     <span class="mode-icon" aria-hidden="true">📷</span>
     <span><b>Photo Check</b><span class="d">Take a picture of your paper work</span></span>
   </button>
@@ -689,7 +698,7 @@
 
       <!-- ── WRITING MODE ── -->
       <div id="writing-inputs">
-        <div class="fl">What kind of writing is it?</div>
+        <label class="fl" for="assignType">What kind of writing is it?</label>
         <select id="assignType">
           <option value="lab_report">Lab Report</option>
           <option value="research_essay">Research Essay</option>
@@ -699,7 +708,7 @@
           <option value="engineering_notebook">Engineering Notebook Entry (robotics)</option>
         </select>
 
-        <div class="fl">What grade are you in?</div>
+        <label class="fl" for="gradeW">What grade are you in?</label>
         <select id="gradeW" onchange="onGradeWChange()">
           <option value="K-1">Kindergarten–1st Grade</option>
           <option value="2">2nd Grade</option>
@@ -709,7 +718,7 @@
           <option value="11-12">High School 11–12</option>
         </select>
 
-        <div class="fl">Paste your writing here</div>
+        <label class="fl" for="writingText">Paste your writing here</label>
         <div id="voiceInputWrap" hidden>
           <button type="button" class="voice-input-btn" id="voiceInputBtn" onclick="toggleVoiceInput(this,'writingText')">🎤 Speak Instead of Type</button>
         </div>
@@ -736,7 +745,7 @@
         </div>
 
         <div id="teacherPinBox" class="pin-box" hidden>
-          <div class="fl">Teacher PIN</div>
+          <label class="fl" for="teacherPin">Teacher PIN</label>
           <div class="pin-row">
             <input type="password" id="teacherPin" autocomplete="off" placeholder="Enter your teacher PIN"
               onkeydown="if(event.key==='Enter')unlockTeacher()" />
@@ -746,27 +755,27 @@
         </div>
 
         <div id="photoWorkNameWrap" hidden>
-          <div class="fl">Student Name</div>
+          <label class="fl" for="photoWorkName">Student Name</label>
           <input type="text" id="photoWorkName" maxlength="60" autocomplete="off"
             placeholder="Name of the student whose work this is" style="margin-bottom:14px;" />
           <div class="recent-chips" id="recentChips"></div>
         </div>
 
         <div id="photoCheckTypeWrap" hidden>
-          <div class="fl">What are you checking?</div>
-          <div class="role-pills">
+          <div class="fl" id="flCheckType">What are you checking?</div>
+          <div role="group" aria-labelledby="flCheckType" class="role-pills">
             <button type="button" class="role-pill active" id="checkWriting" onclick="setCheckType('writing')">✍️ Writing</button>
             <button type="button" class="role-pill" id="checkTest" onclick="setCheckType('test')">📝 Test with answer key</button>
           </div>
         </div>
 
         <div id="photoWritingFields">
-          <div class="fl">Assignment Type</div>
+          <label class="fl" for="photoAssignType">Assignment Type</label>
           <select id="photoAssignType"></select>
         </div>
 
         <div id="photoTestFields" hidden>
-          <div class="fl">Answer Key</div>
+          <label class="fl" for="keySelect">Answer Key</label>
           <select id="keySelect" onchange="onKeySelect()"></select>
           <div class="key-actions">
             <button type="button" class="photo-add-btn small" id="keyEditBtn" onclick="openKeyEditor(false)">✏️ Edit key</button>
@@ -774,16 +783,16 @@
           </div>
 
           <div id="keyEditor" class="key-editor" hidden>
-            <div class="fl">Key name</div>
+            <label class="fl" for="keyName">Key name</label>
             <input type="text" id="keyName" maxlength="60" autocomplete="off" placeholder="e.g. Music quiz 3" style="margin-bottom:14px;" />
-            <div class="fl">Correct answers</div>
+            <label class="fl" for="keyText">Correct answers</label>
             <textarea id="keyText" maxlength="20000"
               placeholder="1. B&#10;2. C&#10;3. photosynthesis (2 pts)&#10;4. Because heat makes molecules move faster. Look for: heat, speed of molecules (3 pts)&#10;5. (check myself)"></textarea>
             <div class="key-hint">
               One answer per line, with the question number. Add points like (2 pts) &mdash; the default is 1. For written answers, write a sample answer and what to look for. Write (check myself) for questions you will mark yourself, like drawn notes.
             </div>
-            <div class="fl">Or read the key from a photo</div>
-            <div class="photo-actions">
+            <div class="fl" id="flKeyPhoto">Or read the key from a photo</div>
+            <div role="group" aria-labelledby="flKeyPhoto" class="photo-actions">
               <button type="button" class="photo-add-btn" id="keyCameraBtn" onclick="document.getElementById('keyCamera').click()">📷 Take Photo</button>
               <button type="button" class="photo-add-btn" id="keyGalleryBtn" onclick="document.getElementById('keyGallery').click()">🖼️ Choose Photo</button>
             </div>
@@ -798,18 +807,18 @@
             </div>
           </div>
 
-          <div class="fl">Test Format</div>
-          <div class="role-pills">
+          <div class="fl" id="flTestFormat">Test Format</div>
+          <div role="group" aria-labelledby="flTestFormat" class="role-pills">
             <button type="button" class="role-pill active" id="fmtSame" onclick="setTestFormat('same')">Questions and answers on the paper</button>
             <button type="button" class="role-pill" id="fmtSheet" onclick="setTestFormat('sheet')">Answer sheet only</button>
           </div>
         </div>
 
-        <div class="fl">Grade Level</div>
+        <label class="fl" for="photoGrade">Grade Level</label>
         <select id="photoGrade"></select>
 
-        <div class="fl">Photos of the work (up to 4 pages)</div>
-        <div class="photo-actions">
+        <div class="fl" id="flPhotos">Photos of the work (up to 4 pages)</div>
+        <div role="group" aria-labelledby="flPhotos" class="photo-actions">
           <button type="button" class="photo-add-btn" id="photoCameraBtn" onclick="document.getElementById('photoCamera').click()">📷 Take Photo</button>
           <button type="button" class="photo-add-btn" id="photoGalleryBtn" onclick="document.getElementById('photoGallery').click()">🖼️ Choose Photo</button>
           <button type="button" class="photo-add-btn" id="photoCamBtn" onclick="openCamera()">📹 Live camera</button>
@@ -843,7 +852,7 @@
 
       <!-- ── CODING MODE ── -->
       <div id="coding-inputs" style="display:none;">
-        <div class="fl">What grade are you in?</div>
+        <label class="fl" for="gradeC">What grade are you in?</label>
         <select id="gradeC">
           <option value="6-8">Middle School 6–8</option>
           <option value="9-10" selected>High School 9–10</option>
@@ -853,8 +862,8 @@
           K-5 students learn coding with block-based tools like Scratch or CodeMonkey — try Science Writing for that age range instead.
         </div>
 
-        <div class="fl">Which programming language?</div>
-        <div class="lang-pills">
+        <div class="fl" id="flLang">Which programming language?</div>
+        <div role="group" aria-labelledby="flLang" class="lang-pills">
           <button class="lang-pill active" onclick="setLang(this,'Python')">Python</button>
           <button class="lang-pill" onclick="setLang(this,'JavaScript')">JavaScript</button>
           <button class="lang-pill" onclick="setLang(this,'Java')">Java</button>
@@ -865,14 +874,14 @@
           <button class="lang-pill" onclick="setLang(this,'VEXcode Python')">🤖 VEXcode Python</button>
         </div>
 
-        <div class="fl">What do you need?</div>
-        <div style="display:flex;gap:8px;margin-bottom:14px;">
-          <button class="lang-pill active" style="flex:1;" onclick="setFeedMode(this,'code_feedback')">Check my code</button>
-          <button class="lang-pill" style="flex:1;" onclick="setFeedMode(this,'concept_qa')">Explain an idea</button>
-          <button class="lang-pill" style="flex:1;" onclick="setFeedMode(this,'debug')">Fix an error</button>
+        <div class="fl" id="flFeedMode">What do you need?</div>
+        <div class="feed-modes" role="group" aria-labelledby="flFeedMode">
+          <button class="lang-pill active" onclick="setFeedMode(this,'code_feedback')">Check my code</button>
+          <button class="lang-pill" onclick="setFeedMode(this,'concept_qa')">Explain an idea</button>
+          <button class="lang-pill" onclick="setFeedMode(this,'debug')">Fix an error</button>
         </div>
 
-        <div class="fl">Paste your code or question here</div>
+        <label class="fl" for="codingText">Paste your code or question here</label>
         <textarea id="codingText"
           placeholder="Paste your code or question here…&#10;&#10;Example: 'Why does my for loop run one extra time? for i in range(5): print(i)'"
           oninput="cc('codingText','ccc')"></textarea>
@@ -989,8 +998,8 @@
       <button class="dash-close" type="button" onclick="closeSettings()" aria-label="Close settings">✕</button>
     </div>
     <div class="dash-body">
-      <div class="fl">Look</div>
-      <div class="role-pills">
+      <div class="fl" id="flLook">Look</div>
+      <div role="group" aria-labelledby="flLook" class="role-pills">
         <button type="button" class="role-pill active" id="themeLight" onclick="setTheme('light')">☀️ Light</button>
         <button type="button" class="role-pill" id="themeDark" onclick="setTheme('dark')">🌙 Dark</button>
       </div>
@@ -1049,7 +1058,7 @@
           </div>
         </div>
         <div id="studentLinkBox" hidden>
-          <div class="fl">Link for your students</div>
+          <label class="fl" for="studentLinkInput">Link for your students</label>
           <div class="t-link"><input class="t-input" id="studentLinkInput" readonly /><button type="button" class="apikey-btn" onclick="copyStudentLink()">Copy link</button></div>
         </div>
         <div id="schoolMsg" class="photo-msg" role="status"></div>
@@ -1163,9 +1172,9 @@
 
 <!-- ═══════════════════════════════ TEACHER DASHBOARD MODAL ══ -->
 <div class="dash-overlay" id="dashOverlay" hidden>
-  <div class="dash-modal" role="dialog" aria-modal="true">
+  <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="dashTitle">
     <div class="dash-head">
-      <span>📊 Teacher Dashboard</span>
+      <span id="dashTitle">📊 Teacher Dashboard</span>
       <button class="dash-close" type="button" onclick="closeDashboard()" aria-label="Close dashboard">✕</button>
     </div>
     <div class="dash-body" id="dashBody"></div>
@@ -1180,6 +1189,19 @@
     <button type="button" class="apikey-btn nudge-go adult-only" onclick="nudgeChoose('adult')">I'm a teacher, parent, or school leader</button>
     <button type="button" class="apikey-btn nudge-go" id="nudgeStudentBtn" onclick="nudgeChoose('student')" hidden>I'm a student</button>
     <button type="button" class="apikey-btn nudge-later" onclick="snoozeNudge()">Not now</button>
+  </div>
+</div>
+
+<div class="dash-overlay" id="confirmOverlay" hidden>
+  <div class="dash-modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+    <div class="dash-head"><span id="confirmTitle">Are you sure?</span></div>
+    <div class="dash-body">
+      <p id="confirmMsg"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-ghost" id="confirmCancel">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmOk">OK</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1372,7 +1394,7 @@
   function setApiKeyError(msg) {
     const el = document.getElementById('apiKeyStatus');
     el.textContent = msg;
-    el.style.color = 'var(--bad, #b91c1c)';
+    el.style.color = 'var(--err)';
     el.setAttribute('role', 'status');
   }
 
@@ -1430,6 +1452,69 @@
     return safeGet('local', STUDENT_NAME_STORAGE) || document.getElementById('studentNameInput').value.trim();
   }
 
+  /* ── Friendly messages in place of the browser's alert() and confirm() ── */
+  // A short note right under the button, read out by screen readers; it goes away once the person types or the check runs.
+  function showFormHint(anchorId, msg, focusId) {
+    const anchor = document.getElementById(anchorId);
+    if (!anchor) return;
+    const hintId = anchorId + 'Hint';
+    let hint = document.getElementById(hintId);
+    if (!hint) {
+      hint = document.createElement('p');
+      hint.id = hintId;
+      hint.className = 'form-hint';
+      hint.setAttribute('role', 'alert');
+      anchor.insertAdjacentElement('afterend', hint);
+    }
+    hint.textContent = msg;
+    hint.hidden = false;
+    const f = focusId && document.getElementById(focusId);
+    if (f && f.offsetParent !== null) {
+      f.focus();
+      f.addEventListener('input', () => clearFormHint(anchorId), { once: true });
+    }
+  }
+  function clearFormHint(anchorId) {
+    const hint = document.getElementById(anchorId + 'Hint');
+    if (hint) { hint.hidden = true; hint.textContent = ''; }
+  }
+  function nameMissingHint(anchorId, msg) {
+    showFormHint(anchorId, msg || 'Please type your name in the box near the top of the page first.', 'studentNameInput');
+  }
+
+  // A small yes/no window in the page's own style. Resolves true only when the person presses the OK button.
+  function askConfirm(message, okLabel, title) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('confirmOverlay');
+      const ok = document.getElementById('confirmOk');
+      const cancel = document.getElementById('confirmCancel');
+      const back = document.activeElement;
+      document.getElementById('confirmTitle').textContent = title || 'Are you sure?';
+      document.getElementById('confirmMsg').textContent = message;
+      ok.textContent = okLabel || 'OK';
+      const finish = val => {
+        overlay.hidden = true;
+        ok.onclick = cancel.onclick = overlay.onclick = null;
+        document.removeEventListener('keydown', onKey, true);
+        if (back && back.focus && document.contains(back)) back.focus();
+        resolve(val);
+      };
+      const onKey = e => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+        else if (e.key === 'Tab') {
+          e.preventDefault();
+          (document.activeElement === ok ? cancel : ok).focus();
+        }
+      };
+      ok.onclick = () => finish(true);
+      cancel.onclick = () => finish(false);
+      overlay.onclick = e => { if (e.target === overlay) finish(false); };
+      document.addEventListener('keydown', onKey, true);
+      overlay.hidden = false;
+      cancel.focus();
+    });
+  }
+
   /* ── SETUP COLLAPSE (once name, and a key if needed, are saved) ── */
   const USE_OWN_KEY_STORAGE = 'stemBridgeUseOwnKey';
   let useOwnKey = false;
@@ -1466,18 +1551,27 @@
   /* ── THEME, SETTINGS, ABOUT ─────────────── */
   const THEME_STORAGE = 'stemBridgeTheme';
 
-  function setTheme(theme) {
-    const dark = theme === 'dark';
+  function applyTheme(dark) {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     document.getElementById('themeLight').classList.toggle('active', !dark);
     document.getElementById('themeDark').classList.toggle('active', dark);
-    safeSet('local', THEME_STORAGE, dark ? 'dark' : 'light');
+    document.getElementById('themeLight').setAttribute('aria-pressed', String(!dark));
+    document.getElementById('themeDark').setAttribute('aria-pressed', String(dark));
+  }
+
+  // A choice made in Settings is saved and wins; until then the page follows the system's light or dark setting.
+  function setTheme(theme) {
+    applyTheme(theme === 'dark');
+    safeSet('local', THEME_STORAGE, theme === 'dark' ? 'dark' : 'light');
   }
 
   function initTheme() {
-    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    document.getElementById('themeLight').classList.toggle('active', !dark);
-    document.getElementById('themeDark').classList.toggle('active', dark);
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark');
+    try {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const follow = e => { const t = safeGet('local', THEME_STORAGE); if (t !== 'dark' && t !== 'light') applyTheme(e.matches); };
+      if (mq.addEventListener) mq.addEventListener('change', follow); else if (mq.addListener) mq.addListener(follow);
+    } catch (e) {}
   }
 
   function openSettings() {
@@ -2170,7 +2264,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.28.0';
+  const APP_VERSION = '0.28.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2634,9 +2728,9 @@
     return `${list}
       <div class="t-card">
         <b>New class</b>
-        <div class="fl">Class name</div>
+        <label class="fl" for="newClassName">Class name</label>
         <input class="t-input" id="newClassName" maxlength="80" placeholder="e.g. 6th Science, Period 2" />
-        <div class="fl">School year (optional)</div>
+        <label class="fl" for="newClassYear">School year (optional)</label>
         <input class="t-input" id="newClassYear" maxlength="20" placeholder="2026–2027" />
         <button type="button" class="btn-main writing-btn" style="margin-top:12px;" onclick="createClassFromForm()">Create class</button>
       </div>`;
@@ -2660,20 +2754,20 @@
     return `${list}
       <div class="t-card">
         <b>New assignment</b>
-        <div class="fl">Class</div>
+        <label class="fl" for="newAsgClass">Class</label>
         <select class="t-input" id="newAsgClass">${d.classes.map(c => `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`).join('')}</select>
-        <div class="fl">Title</div>
+        <label class="fl" for="newAsgTitle">Title</label>
         <input class="t-input" id="newAsgTitle" maxlength="100" placeholder="e.g. Lab report: dissolving sugar" />
-        <div class="fl">Instructions for students (optional)</div>
+        <label class="fl" for="newAsgInstr">Instructions for students (optional)</label>
         <textarea class="t-input" id="newAsgInstr" maxlength="2000" rows="3" placeholder="e.g. Write up our experiment with 3 water temperatures. Include a data table with units."></textarea>
-        <div class="fl">Tool</div>
+        <label class="fl" for="newAsgTool">Tool</label>
         <select class="t-input" id="newAsgTool"><option value="writing">Science writing</option><option value="coding">Coding</option></select>
-        <div class="fl">How much help should the AI give?</div>
+        <label class="fl" for="newAsgHelp">How much help should the AI give?</label>
         <select class="t-input" id="newAsgHelp"><option value="hints">${HELP_LABELS.hints}</option><option value="hints_example">${HELP_LABELS.hints_example}</option><option value="reveal_after_2">${HELP_LABELS.reveal_after_2}</option></select>
-        <div class="fl">Rubric</div>
+        <label class="fl" for="newAsgRubric">Rubric</label>
         <select class="t-input" id="newAsgRubric" disabled><option>Standard (5 criteria)</option></select>
         <div class="dash-note" style="margin:4px 0 0;">Your own rubrics come in a later step. For now the standard five criteria are used.</div>
-        <div class="fl">Due date (optional)</div>
+        <label class="fl" for="newAsgDue">Due date (optional)</label>
         <input class="t-input" type="date" id="newAsgDue" />
         <button type="button" class="btn-main writing-btn" style="margin-top:12px;" onclick="createAssignmentFromForm()">Create assignment</button>
       </div>`;
@@ -2688,9 +2782,9 @@
       <div style="overflow-x:auto;"><table class="dash-table"><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="t-card" style="margin-top:14px;">
         <b>Add a teacher</b>
-        <div class="fl">Google account email</div>
+        <label class="fl" for="newTeacherEmail">Google account email</label>
         <input class="t-input" id="newTeacherEmail" maxlength="120" placeholder="teacher@yourschool.org" />
-        <div class="fl">Name (optional)</div>
+        <label class="fl" for="newTeacherName">Name (optional)</label>
         <input class="t-input" id="newTeacherName" maxlength="80" />
         <button type="button" class="btn-main writing-btn" style="margin-top:12px;" onclick="addTeacherFromForm()">Add teacher</button>
       </div>`;
@@ -2715,10 +2809,10 @@
     }, 'Class created ✓ Share the link or the code with your students.');
   }
 
-  function archiveClassBtn(btn) {
+  async function archiveClassBtn(btn) {
     const id = btn.dataset.id;
     const c = teacherData.classes.find(x => x.id === id);
-    if (!c || !confirm(`Archive the class "${c.name}"? It disappears from your list.`)) return;
+    if (!c || !(await askConfirm(`Archive the class "${c.name}"? It disappears from your list.`, 'Archive', 'Archive this class?'))) return;
     teacherAction(async () => {
       await teacherCall('t_class_archive', { classId: id });
       teacherData.classes = teacherData.classes.filter(x => x.id !== id);
@@ -2741,10 +2835,10 @@
     }, 'Assignment created ✓');
   }
 
-  function archiveAssignmentBtn(btn) {
+  async function archiveAssignmentBtn(btn) {
     const id = btn.dataset.id;
     const a = teacherData.assignments.find(x => x.id === id);
-    if (!a || !confirm(`Archive the assignment "${a.title}"?`)) return;
+    if (!a || !(await askConfirm(`Archive the assignment "${a.title}"? Students will no longer see it.`, 'Archive', 'Archive this assignment?'))) return;
     teacherAction(async () => {
       await teacherCall('t_assignment_archive', { assignmentId: id });
       teacherData.assignments = teacherData.assignments.filter(x => x.id !== id);
@@ -2760,9 +2854,9 @@
     }, 'Teacher added ✓ They can now sign in with that Google account.');
   }
 
-  function removeTeacherBtn(btn) {
+  async function removeTeacherBtn(btn) {
     const email = btn.dataset.email;
-    if (!confirm(`Remove ${email}? They will no longer be able to sign in.`)) return;
+    if (!(await askConfirm(`Remove ${email}? They will no longer be able to sign in.`, 'Remove', 'Remove this teacher?'))) return;
     teacherAction(async () => {
       await teacherCall('t_teacher_remove', { email });
       teacherData.teachers = teacherData.teachers.map(t => t.email === email ? { ...t, status: 'removed' } : t);
@@ -3019,6 +3113,7 @@
     Object.keys(MODE_VIEW).forEach(key => {
       const v = MODE_VIEW[key];
       document.getElementById(v.btn).className = 'mode-btn' + (key === m ? ' ' + v.active : '');
+      document.getElementById(v.btn).setAttribute('aria-pressed', String(key === m));
       document.getElementById(v.inputs).style.display = key === m ? '' : 'none';
     });
 
@@ -3922,13 +4017,14 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     const isK1 = grade === 'K-1';
     const minLen = isK1 ? 8 : 40;
     if (text.length < minLen) {
-      alert(isK1
-        ? 'Please enter at least a few words describing what the student observed.'
-        : 'Please enter at least 40 characters of student writing.');
+      showFormHint('analyzeBtn', isK1
+        ? 'Please write a few words about what you saw first.'
+        : 'Please write a little more first: at least 40 letters and spaces.', 'writingText');
       return;
     }
     const studentName = getStudentName();
-    if (!studentName) { alert('Please enter your name in the box near the top of the page before requesting feedback.'); return; }
+    if (!studentName) { nameMissingHint('analyzeBtn'); return; }
+    clearFormHint('analyzeBtn');
 
     stopReadAloud();
     const btn = document.getElementById('analyzeBtn');
@@ -4469,9 +4565,10 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
   async function analyzeCoding() {
     const text  = document.getElementById('codingText').value.trim();
     const grade = document.getElementById('gradeC').value;
-    if (text.length < 20) { alert('Please enter a question or code snippet.'); return; }
+    if (text.length < 20) { showFormHint('tuteBtn', 'Please paste your code or type a question first (at least 20 characters).', 'codingText'); return; }
     const studentName = getStudentName();
-    if (!studentName) { alert('Please enter your name in the box near the top of the page before requesting feedback.'); return; }
+    if (!studentName) { nameMissingHint('tuteBtn'); return; }
+    clearFormHint('tuteBtn');
 
     stopReadAloud();
     const btn = document.getElementById('tuteBtn');
@@ -4826,9 +4923,10 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     if (!photoPages.length || photoBusy) return;
     const teacher = photoRole === 'teacher';
     const appName = getStudentName();
-    if (!appName) { alert('Please enter your name in the box near the top of the page before requesting feedback.'); return; }
+    if (!appName) { nameMissingHint('photoAnalyzeBtn'); return; }
     const workName = teacher ? document.getElementById('photoWorkName').value.trim() : appName;
-    if (!workName) { alert("Please enter the student's name for this work."); return; }
+    if (!workName) { showFormHint('photoAnalyzeBtn', "Please type the student's name for this work.", 'photoWorkName'); return; }
+    clearFormHint('photoAnalyzeBtn');
     if (teacher && photoCheckType === 'test') return analyzeTest(workName);
 
     const atype = document.getElementById('photoAssignType').value;
@@ -5346,10 +5444,10 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
     refreshKeySelect(savedId);
   }
 
-  function deleteKey() {
+  async function deleteKey() {
     const key = getSelectedKey();
     if (!key) return;
-    if (!confirm(`Delete the answer key "${key.name}"? This can't be undone.`)) return;
+    if (!(await askConfirm(`Delete the answer key "${key.name}"? This can't be undone.`, 'Delete', 'Delete this answer key?'))) return;
     storeKeys(loadKeys().filter(k => k.id !== key.id));
     closeKeyEditor();
     refreshKeySelect('');
@@ -5388,7 +5486,8 @@ Return ONLY valid JSON (no markdown, no preamble):
   async function readKeyFromPhoto() {
     if (!keyPages.length || keyBusy) return;
     const appName = getStudentName();
-    if (!appName) { alert('Please enter your name in the box near the top of the page first.'); return; }
+    if (!appName) { nameMissingHint('keyReadBtn'); return; }
+    clearFormHint('keyReadBtn');
     keyBusy = true;
     renderKeyThumbs();
     setKeyMsg('Reading the key…');
@@ -5473,7 +5572,7 @@ Return ONLY valid JSON (no markdown, no preamble):
 
   async function analyzeTest(workName) {
     const key = getSelectedKey();
-    if (!key) { alert('Choose an answer key first, or create one with "New answer key".'); return; }
+    if (!key) { showFormHint('photoAnalyzeBtn', 'Choose an answer key first, or make one with "New answer key".', 'keySelect'); return; }
     const grade = document.getElementById('photoGrade').value;
 
     stopReadAloud();
