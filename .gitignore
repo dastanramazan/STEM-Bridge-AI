@@ -1,3 +1,4 @@
 # Screenshots from local test runs must never be committed
 undefined/
 *.png
+!docs/screenshots/*.png

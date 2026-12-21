@@ -4,9 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STEM Bridge AI — Friendly Feedback for Every Student</title>
-  <meta name="description" content="Free, open-source AI feedback on STEM writing and code for students, with teacher tools." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2314b8a6%22/%3E%3Cstop offset=%221%22 stop-color=%22%233b82f6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M32 3l25 14.5v29L32 61 7 46.5v-29z%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M14 40Q32 10 50 40%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cg stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M23 28.8V40%22/%3E%3Cpath d=%22M32 25V40%22/%3E%3Cpath d=%22M41 28.8V40%22/%3E%3C/g%3E%3Crect x=%2211%22 y=%2240%22 width=%2242%22 height=%224.5%22 rx=%222.2%22 fill=%22%23fff%22/%3E%3Cpath d=%22M17 51.5c4-4 7 4 11 0s7 4 11 0 5 3 8 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.65%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M47 14.5l1.5 3.6 3.6 1.5-3.6 1.5L47 24.7l-1.5-3.6-3.6-1.5 3.6-1.5z%22 fill=%22%23ffd84d%22/%3E%3C/svg%3E" />
-  <script>try{if(localStorage.getItem("stemBridgeTheme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+  <meta name="description" content="Free, open-source AI feedback on STEM writing, code, and handwritten work for K–12 students, with teacher tools and privacy-first design." />
+  <meta property="og:title" content="STEM Bridge AI — Free AI Feedback for K–12 Students" />
+  <meta property="og:description" content="Free, open-source AI feedback on science writing, code, and paper work. Gives hints, not answers. No signup required." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dastanramazan.github.io/STEM-Bridge-AI/" />
+  <meta property="og:image" content="https://dastanramazan.github.io/STEM-Bridge-AI/docs/screenshots/desktop-writing.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="STEM Bridge AI — Free AI Feedback for K–12 Students" />
+  <meta name="twitter:description" content="Free, open-source AI feedback on science writing, code, and handwritten work. Built for resource-limited K–12 schools." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2314b8a6%22/%3E%3Cstop offset=%221%22 stop-color=%22%233b82f6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M32 3l25 14.5v29L32 61 7 46.5v-29z%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M14 40Q32 10 50 40%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cg stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M23 28.8V40%22/%3E%3Cpath d=%22M32 25V40%22/%3E%3Cpath d=%22M41 28.8V40%22/%3E%3C/g%3E%3Crect x=%2211%22 y=%2240%22 width=%2242%22 height=%224.5%22 rx=%222.2%22 fill=%22%23fff%22/%3E%3Cpath d=%22M17 51.5c4-4 7 4 11 0s7 4 11 0 5 3 8 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.65%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M47 14.5l1.5 3.6 3.6 1.5-3.6 1.5L47 24.7l-1.5-3.6-3.6-1.5 3.6-1.5z%22 fill=%22%23ffd84d%22/%3E%3C/svg%3E" />
+  <script>try{var _t=localStorage.getItem("stemBridgeTheme");if(_t==="dark"||(!_t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 
   <style>
     /* ════════════════════════════════════════
@@ -15,7 +23,7 @@
     ════════════════════════════════════════ */
     :root {
       color-scheme: light;
-      --bg:#f4f8ff; --surf:#ffffff; --surf2:#eef4ff; --faint:#eef4ff;
+      --bg:#f4f8ff; --surf:#ffffff; --surf2:#eef4ff; --faint:#eef4ff; --soft:#e2ebff;
       --border:#d9e3f5; --border2:#c3d2ee;
       --txt:#1b2540; --mut:#46526e;
       --a1:#0ea5e9;  --a1-ink:#0369a1; --a1-bg:#e0f4ff;   /* writing */
@@ -32,7 +40,7 @@
     }
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg:#0f1730; --surf:#18223f; --surf2:#1e2a4d; --faint:#1e2a4d;
+      --bg:#0f1730; --surf:#18223f; --surf2:#1e2a4d; --faint:#1e2a4d; --soft:#24335c;
       --border:#2e3b63; --border2:#3a4a78;
       --txt:#f1f5ff; --mut:#c3cde6;
       --a1-ink:#7dd3fc; --a1-bg:#0d2e45;
@@ -45,11 +53,11 @@
       --code-bg:#111a35;
     }
     *{box-sizing:border-box;margin:0;padding:0;}
-    html{-webkit-text-size-adjust:100%;}
+    html{-webkit-text-size-adjust:100%;overflow-x:clip;}
     body{
       background:var(--bg);color:var(--txt);
       font-family:var(--font);font-size:1rem;line-height:1.55;
-      min-height:100vh;overflow-x:hidden;
+      min-height:100vh;overflow-x:clip;
     }
     button,input,select,textarea{font:inherit;color:inherit;}
     button{cursor:pointer;}
@@ -85,7 +93,7 @@
     .hello h1{font-size:1.6rem;letter-spacing:-.01em;line-height:1.25;}
     .hello-sub{color:var(--mut);margin-top:3px;font-size:.98rem;}
     .intro{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border-radius:14px;background:var(--tip-bg);line-height:1.45;}
-    .intro p{flex:1;min-width:20ch;}
+    .intro p{flex:1 1 220px;min-width:0;}
     .sample-note{border-left:6px solid var(--a1);background:var(--tip-bg);border-radius:0 12px 12px 0;padding:10px 14px;margin:0 0 12px;line-height:1.5;display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;}
     .sample-note span{flex:1;min-width:18ch;}
     .sample-btn{max-width:320px;}
@@ -100,7 +108,7 @@
     /* ── TOOL CARDS ──────────────────────── */
     .mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:12px;padding-bottom:12px;}
     .mode-btn{
-      display:flex;align-items:center;gap:14px;text-align:left;min-height:84px;padding:14px 16px;
+      display:flex;align-items:center;gap:14px;text-align:left;min-height:84px;min-width:0;padding:14px 16px;
       border-radius:18px;border:2px solid var(--border);background:var(--surf);transition:border-color .15s,box-shadow .15s;
     }
     .mode-btn:hover{border-color:var(--border2);box-shadow:var(--shadow);}
@@ -117,13 +125,14 @@
 
     /* ── WORKSPACE + PANELS ──────────────── */
     .workspace{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:6px;padding-bottom:48px;}
-    .panel{background:var(--surf);border:2px solid var(--border);border-radius:20px;overflow:hidden;}
-    .panel-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:2px solid var(--border);background:var(--surf2);}
+    .panel{background:var(--surf);border:2px solid var(--border);border-radius:20px;overflow:hidden;min-width:0;}
+    .panel-head{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:14px 20px;border-bottom:2px solid var(--border);background:var(--surf2);}
+    .panel-head > div:not(.ph-icon){min-width:0;flex:1 1 auto;}
     .ph-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:1.2rem;flex:none;}
     .ph-icon.cy{background:var(--a1-bg);} .ph-icon.vi{background:var(--a2-bg);} .ph-icon.gr{background:var(--photo-bg);}
     .ph-title{font-size:1.1rem;font-weight:800;}
-    .fb-lang{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-size:.92rem;font-weight:600;color:var(--mut);}
-    .fb-lang select{width:auto;min-height:40px;padding:6px 10px;margin:0;}
+    .fb-lang{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;white-space:nowrap;font-size:.9rem;font-weight:600;color:var(--mut);}
+    .fb-lang select{width:auto;min-height:38px;padding:5px 10px;margin:0;}
     .ph-sub{font-size:.9rem;color:var(--mut);}
     .panel-body{padding:18px 20px 22px;}
     .out-body{padding:18px 20px 22px;min-height:340px;}
@@ -143,6 +152,11 @@
     .coding-mode select:focus,.coding-mode textarea:focus{border-color:var(--a2);}
     input::placeholder,textarea::placeholder{color:var(--mut);opacity:.8;}
     textarea{resize:vertical;min-height:170px;line-height:1.6;}
+    #codingText{font-family:var(--mono);font-size:.94rem;line-height:1.6;tab-size:2;}
+    .coding-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+    .coding-modes .lang-pill{flex:1 1 130px;text-align:center;}
+    .inline-msg{display:none;margin:0 0 12px;padding:10px 13px;border-radius:12px;border:2px solid var(--err);background:var(--err-bg);color:var(--txt);font-size:.94rem;font-weight:600;line-height:1.45;}
+    .inline-msg:not([hidden]){display:block;}
     .cc{font-size:.88rem;color:var(--mut);text-align:right;margin:4px 0 12px;}
 
     /* ── BUTTONS ─────────────────────────── */
@@ -263,8 +277,15 @@
     .metric-val{font-size:1.5rem;font-weight:800;}
     .metric-lbl{font-size:.88rem;color:var(--mut);margin-top:2px;}
     .code-block{background:var(--code-bg);border:2px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;overflow-x:auto;}
+    .code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+    .code-head .code-label{margin-bottom:0;}
+    .copy-code-btn{min-height:34px;padding:4px 11px;border-radius:8px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border2);background:var(--surf);color:var(--txt);}
+    .copy-code-btn:hover{border-color:var(--a2);color:var(--a2-ink);}
     .code-block pre{font-family:var(--mono);font-size:.92rem;line-height:1.65;white-space:pre-wrap;color:var(--txt);}
     .code-label{font-size:.82rem;font-weight:700;color:var(--a2-ink);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em;}
+    .confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;}
+    .confirm-danger{background:var(--err);border-color:var(--err);color:#fff;}
+    .confirm-danger:hover{filter:brightness(.95);color:#fff;border-color:var(--err);}
 
     /* progress since last attempt */
     .progress-panel{padding:14px 16px;border-radius:16px;margin-bottom:16px;background:var(--a3-bg);border:2px solid var(--a3);}
@@ -531,14 +552,26 @@
       .mode-icon{width:42px;height:42px;font-size:1.4rem;}
     }
     @media(max-width:560px){
-      .page{padding:0 14px;}
-      .topbar{padding:10px 14px;}
-      .logo-name{font-size:1.15rem;}
-      .chip{padding:6px 12px;min-height:40px;}
-      .hello h1{font-size:1.3rem;}
-      .avatar{width:44px;height:44px;font-size:1.3rem;}
+      .page{padding:0 12px;}
+      .topbar{padding:10px 12px;gap:8px;flex-wrap:wrap;}
+      .logo{gap:7px;min-width:0;}
+      .logo svg{width:32px;height:32px;flex:none;}
+      .logo-name{font-size:1.05rem;white-space:nowrap;}
+      .topnav{gap:6px;flex-wrap:wrap;}
+      .chip{padding:6px 10px;min-height:38px;font-size:.82rem;}
+      .panel-head{flex-wrap:wrap;padding:12px 14px;}
+      .intro .apikey-btn{width:100%;}
+      .hello-ask,.hello-known{gap:10px;}
+      .hello h1{font-size:1.2rem;}
+      .avatar{width:38px;height:38px;font-size:1.15rem;}
+      .mode-bar{gap:6px;}
+      .mode-btn{padding:10px 4px;min-height:84px;}
+      .mode-btn b{font-size:.82rem;line-height:1.2;overflow-wrap:anywhere;}
+      .mode-icon{width:38px;height:38px;font-size:1.25rem;}
+      .fb-lang{margin-left:0;width:100%;justify-content:space-between;}
       .score-grid{grid-template-columns:repeat(2,1fr);}
       .panel-body,.out-body{padding:16px 14px 20px;}
+      .name-row input{flex:1 1 100%;max-width:none;}
       .name-row .btn-main{width:100%;}
     }
     @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
@@ -616,15 +649,15 @@
 
 <!-- ═══════════════════════════════ TOOL CARDS ══ -->
 <div class="mode-bar page">
-  <button class="mode-btn active-writing" id="btn-writing" type="button" onclick="setMode('writing')">
+  <button class="mode-btn active-writing" id="btn-writing" type="button" aria-pressed="true" onclick="setMode('writing')">
     <span class="mode-icon" aria-hidden="true">🔬</span>
     <span><b>Science Writing</b><span class="d">Friendly feedback on your lab report or explanation</span></span>
   </button>
-  <button class="mode-btn" id="btn-coding" type="button" onclick="setMode('coding')">
+  <button class="mode-btn" id="btn-coding" type="button" aria-pressed="false" onclick="setMode('coding')">
     <span class="mode-icon" aria-hidden="true">💻</span>
     <span><b>Coding Helper</b><span class="d">Hints that help you fix your code yourself</span></span>
   </button>
-  <button class="mode-btn" id="btn-photo" type="button" onclick="setMode('photo')">
+  <button class="mode-btn" id="btn-photo" type="button" aria-pressed="false" onclick="setMode('photo')">
     <span class="mode-icon" aria-hidden="true">📷</span>
     <span><b>Photo Check</b><span class="d">Take a picture of your paper work</span></span>
   </button>
@@ -646,7 +679,7 @@
 
       <!-- ── WRITING MODE ── -->
       <div id="writing-inputs">
-        <div class="fl">What kind of writing is it?</div>
+        <label class="fl" for="assignType">What kind of writing is it?</label>
         <select id="assignType">
           <option value="lab_report">Lab Report</option>
           <option value="research_essay">Research Essay</option>
@@ -656,7 +689,7 @@
           <option value="engineering_notebook">Engineering Notebook Entry (robotics)</option>
         </select>
 
-        <div class="fl">What grade are you in?</div>
+        <label class="fl" for="gradeW">What grade are you in?</label>
         <select id="gradeW" onchange="onGradeWChange()">
           <option value="K-1">Kindergarten–1st Grade</option>
           <option value="2">2nd Grade</option>
@@ -666,7 +699,7 @@
           <option value="11-12">High School 11–12</option>
         </select>
 
-        <div class="fl">Paste your writing here</div>
+        <label class="fl" for="writingText">Paste your writing here</label>
         <div id="voiceInputWrap" hidden>
           <button type="button" class="voice-input-btn" id="voiceInputBtn" onclick="toggleVoiceInput(this,'writingText')">🎤 Speak Instead of Type</button>
         </div>
@@ -675,8 +708,9 @@
         </div>
         <textarea id="writingText"
           placeholder="Paste your writing here…&#10;&#10;Example: 'In our experiment, we tested whether temperature affects how fast sugar dissolves. We used three cups at 10°C, 25°C, and 60°C…'"
-          oninput="cc('writingText','wcc')"></textarea>
+          oninput="cc('writingText','wcc');clearInlineMsg('writingFormMsg');"></textarea>
         <div class="cc"><span id="wcc">0</span> characters</div>
+        <div class="inline-msg" id="writingFormMsg" role="alert" hidden></div>
 
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
           ⚡ Check my writing
@@ -703,9 +737,9 @@
         </div>
 
         <div id="photoWorkNameWrap" hidden>
-          <div class="fl">Student Name</div>
+          <label class="fl" for="photoWorkName">Student Name</label>
           <input type="text" id="photoWorkName" maxlength="60" autocomplete="off"
-            placeholder="Name of the student whose work this is" style="margin-bottom:14px;" />
+            placeholder="Name of the student whose work this is" style="margin-bottom:14px;" oninput="clearInlineMsg('photoFormMsg')" />
           <div class="recent-chips" id="recentChips"></div>
         </div>
 
@@ -718,22 +752,22 @@
         </div>
 
         <div id="photoWritingFields">
-          <div class="fl">Assignment Type</div>
+          <label class="fl" for="photoAssignType">Assignment Type</label>
           <select id="photoAssignType"></select>
         </div>
 
         <div id="photoTestFields" hidden>
-          <div class="fl">Answer Key</div>
-          <select id="keySelect" onchange="onKeySelect()"></select>
+          <label class="fl" for="keySelect">Answer Key</label>
+          <select id="keySelect" onchange="onKeySelect();clearInlineMsg('photoFormMsg');"></select>
           <div class="key-actions">
             <button type="button" class="photo-add-btn small" id="keyEditBtn" onclick="openKeyEditor(false)">✏️ Edit key</button>
             <button type="button" class="photo-add-btn small" id="keyDeleteBtn" onclick="deleteKey()">🗑️ Delete key</button>
           </div>
 
           <div id="keyEditor" class="key-editor" hidden>
-            <div class="fl">Key name</div>
+            <label class="fl" for="keyName">Key name</label>
             <input type="text" id="keyName" maxlength="60" autocomplete="off" placeholder="e.g. Music quiz 3" style="margin-bottom:14px;" />
-            <div class="fl">Correct answers</div>
+            <label class="fl" for="keyText">Correct answers</label>
             <textarea id="keyText" maxlength="20000"
               placeholder="1. B&#10;2. C&#10;3. photosynthesis (2 pts)&#10;4. Because heat makes molecules move faster. Look for: heat, speed of molecules (3 pts)&#10;5. (check myself)"></textarea>
             <div class="key-hint">
@@ -762,7 +796,7 @@
           </div>
         </div>
 
-        <div class="fl">Grade Level</div>
+        <label class="fl" for="photoGrade">Grade Level</label>
         <select id="photoGrade"></select>
 
         <div class="fl">Photos of the work (up to 4 pages)</div>
@@ -791,6 +825,7 @@
           📷 Photograph just the page, flat and in good light — no faces, and cover the student's name if you can. Photos are sent to the AI to read and are not saved by this app.
         </div>
 
+        <div class="inline-msg" id="photoFormMsg" role="alert" hidden></div>
         <button class="btn-main photo-btn" id="photoAnalyzeBtn" onclick="analyzePhoto()" disabled>
           ⚡ Check the Work
         </button>
@@ -800,7 +835,7 @@
 
       <!-- ── CODING MODE ── -->
       <div id="coding-inputs" style="display:none;">
-        <div class="fl">What grade are you in?</div>
+        <label class="fl" for="gradeC">What grade are you in?</label>
         <select id="gradeC">
           <option value="6-8">Middle School 6–8</option>
           <option value="9-10" selected>High School 9–10</option>
@@ -823,17 +858,18 @@
         </div>
 
         <div class="fl">What do you need?</div>
-        <div style="display:flex;gap:8px;margin-bottom:14px;">
-          <button class="lang-pill active" style="flex:1;" onclick="setFeedMode(this,'code_feedback')">Check my code</button>
-          <button class="lang-pill" style="flex:1;" onclick="setFeedMode(this,'concept_qa')">Explain an idea</button>
-          <button class="lang-pill" style="flex:1;" onclick="setFeedMode(this,'debug')">Fix an error</button>
+        <div class="coding-modes">
+          <button class="lang-pill active" onclick="setFeedMode(this,'code_feedback')">Check my code</button>
+          <button class="lang-pill" onclick="setFeedMode(this,'concept_qa')">Explain an idea</button>
+          <button class="lang-pill" onclick="setFeedMode(this,'debug')">Fix an error</button>
         </div>
 
-        <div class="fl">Paste your code or question here</div>
-        <textarea id="codingText"
+        <label class="fl" for="codingText">Paste your code or question here</label>
+        <textarea id="codingText" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
           placeholder="Paste your code or question here…&#10;&#10;Example: 'Why does my for loop run one extra time? for i in range(5): print(i)'"
-          oninput="cc('codingText','ccc')"></textarea>
+          oninput="cc('codingText','ccc');clearInlineMsg('codingFormMsg');"></textarea>
         <div class="cc"><span id="ccc">0</span> characters</div>
+        <div class="inline-msg" id="codingFormMsg" role="alert" hidden></div>
 
         <button class="btn-main coding-btn" id="tuteBtn" onclick="analyzeCoding()">
           💡 Help me with my code
@@ -1067,9 +1103,9 @@
 
 <!-- ═══════════════════════════════ TEACHER DASHBOARD MODAL ══ -->
 <div class="dash-overlay" id="dashOverlay" hidden>
-  <div class="dash-modal" role="dialog" aria-modal="true">
+  <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="dashTitle">
     <div class="dash-head">
-      <span>📊 Teacher Dashboard</span>
+      <span id="dashTitle">📊 Teacher Dashboard</span>
       <button class="dash-close" type="button" onclick="closeDashboard()" aria-label="Close dashboard">✕</button>
     </div>
     <div class="dash-body" id="dashBody"></div>
@@ -1104,6 +1140,23 @@
       <button class="dash-close" type="button" onclick="closeFeedback()" aria-label="Close feedback form">✕</button>
     </div>
     <div class="dash-body" id="feedbackBody"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ CONFIRMATION MODAL ══ -->
+<div class="dash-overlay" id="confirmOverlay" hidden>
+  <div class="dash-modal" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="dash-head">
+      <span id="confirmTitle">Please confirm</span>
+      <button class="dash-close" type="button" onclick="closeConfirmDialog(false)" aria-label="Cancel">✕</button>
+    </div>
+    <div class="dash-body">
+      <p id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button type="button" class="apikey-btn" onclick="closeConfirmDialog(false)">Cancel</button>
+        <button type="button" class="apikey-btn" id="confirmOkBtn" onclick="closeConfirmDialog(true)">Confirm</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1259,7 +1312,7 @@
   function setApiKeyError(msg) {
     const el = document.getElementById('apiKeyStatus');
     el.textContent = msg;
-    el.style.color = 'var(--bad, #b91c1c)';
+    el.style.color = 'var(--err)';
     el.setAttribute('role', 'status');
   }
 
@@ -1296,6 +1349,7 @@
     }
     safeSet('local', STUDENT_NAME_STORAGE, val);
     setStudentNameStatus(true);
+    ['writingFormMsg', 'codingFormMsg', 'photoFormMsg'].forEach(clearInlineMsg);
     updateSetupUI();
   }
 
@@ -1454,9 +1508,69 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
+  /* ── Inline notices & accessible confirmation dialog (replaces native alert/confirm) ── */
+  function showInlineMsg(id, msg, opts) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+    if (opts && opts.focusId) {
+      const target = document.getElementById(opts.focusId);
+      if (target) {
+        if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => target.focus(), 120);
+      }
+    }
+  }
+  function clearInlineMsg(id) {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = ''; el.hidden = true; }
+  }
+  let confirmResolver = null;
+  function openConfirmDialog({ title = 'Please confirm', message = '', confirmLabel = 'Confirm', danger = false } = {}) {
+    if (confirmResolver) closeConfirmDialog(false);
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.textContent = confirmLabel;
+    okBtn.classList.toggle('confirm-danger', !!danger);
+    document.getElementById('confirmOverlay').hidden = false;
+    return new Promise(resolve => { confirmResolver = resolve; });
+  }
+  function closeConfirmDialog(result) {
+    document.getElementById('confirmOverlay').hidden = true;
+    const r = confirmResolver;
+    confirmResolver = null;
+    if (r) r(!!result);
+  }
+  function copyCodeBlock(btn) {
+    const pre = btn.closest('.code-block') && btn.closest('.code-block').querySelector('pre');
+    if (!pre) return;
+    const text = pre.textContent;
+    const done = () => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(range);
+      });
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+    }
+  }
+
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['settingsOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'classOverlay', 'privacyOverlay'].forEach(id => {
+    if (!document.getElementById('confirmOverlay').hidden) { closeConfirmDialog(false); return; }
+    ['settingsOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'studentFeedbackOverlay', 'classOverlay', 'privacyOverlay'].forEach(id => {
       const el = document.getElementById(id);
       if (el && !el.hidden) el.hidden = true;
     });
@@ -1465,6 +1579,7 @@
   // Clicking the dimmed background closes a window.
   document.addEventListener('click', e => {
     if (e.target.classList && e.target.classList.contains('dash-overlay')) {
+      if (e.target.id === 'confirmOverlay') { closeConfirmDialog(false); return; }
       e.target.hidden = true;
       updateSetupUI();
     }
@@ -2054,7 +2169,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.25.0';
+  const APP_VERSION = '0.25.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2599,10 +2714,17 @@
     }, 'Class created ✓ Share the link or the code with your students.');
   }
 
-  function archiveClassBtn(btn) {
+  async function archiveClassBtn(btn) {
     const id = btn.dataset.id;
     const c = teacherData.classes.find(x => x.id === id);
-    if (!c || !confirm(`Archive the class "${c.name}"? It disappears from your list.`)) return;
+    if (!c) return;
+    const ok = await openConfirmDialog({
+      title: 'Archive class?',
+      message: `Archive the class "${c.name}"? It disappears from your list.`,
+      confirmLabel: 'Archive class',
+      danger: true
+    });
+    if (!ok) return;
     teacherAction(async () => {
       await teacherCall('t_class_archive', { classId: id });
       teacherData.classes = teacherData.classes.filter(x => x.id !== id);
@@ -2625,10 +2747,17 @@
     }, 'Assignment created ✓');
   }
 
-  function archiveAssignmentBtn(btn) {
+  async function archiveAssignmentBtn(btn) {
     const id = btn.dataset.id;
     const a = teacherData.assignments.find(x => x.id === id);
-    if (!a || !confirm(`Archive the assignment "${a.title}"?`)) return;
+    if (!a) return;
+    const ok = await openConfirmDialog({
+      title: 'Archive assignment?',
+      message: `Archive the assignment "${a.title}"?`,
+      confirmLabel: 'Archive assignment',
+      danger: true
+    });
+    if (!ok) return;
     teacherAction(async () => {
       await teacherCall('t_assignment_archive', { assignmentId: id });
       teacherData.assignments = teacherData.assignments.filter(x => x.id !== id);
@@ -2644,9 +2773,15 @@
     }, 'Teacher added ✓ They can now sign in with that Google account.');
   }
 
-  function removeTeacherBtn(btn) {
+  async function removeTeacherBtn(btn) {
     const email = btn.dataset.email;
-    if (!confirm(`Remove ${email}? They will no longer be able to sign in.`)) return;
+    const ok = await openConfirmDialog({
+      title: 'Remove teacher?',
+      message: `Remove ${email}? They will no longer be able to sign in.`,
+      confirmLabel: 'Remove teacher',
+      danger: true
+    });
+    if (!ok) return;
     teacherAction(async () => {
       await teacherCall('t_teacher_remove', { email });
       teacherData.teachers = teacherData.teachers.map(t => t.email === email ? { ...t, status: 'removed' } : t);
@@ -2902,9 +3037,12 @@
 
     Object.keys(MODE_VIEW).forEach(key => {
       const v = MODE_VIEW[key];
-      document.getElementById(v.btn).className = 'mode-btn' + (key === m ? ' ' + v.active : '');
+      const btn = document.getElementById(v.btn);
+      btn.className = 'mode-btn' + (key === m ? ' ' + v.active : '');
+      btn.setAttribute('aria-pressed', key === m ? 'true' : 'false');
       document.getElementById(v.inputs).style.display = key === m ? '' : 'none';
     });
+    ['writingFormMsg', 'codingFormMsg', 'photoFormMsg'].forEach(clearInlineMsg);
 
     const v = MODE_VIEW[m];
     const iconIn  = document.getElementById('ph-icon-in');
@@ -3665,13 +3803,17 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     const isK1 = grade === 'K-1';
     const minLen = isK1 ? 8 : 40;
     if (text.length < minLen) {
-      alert(isK1
+      showInlineMsg('writingFormMsg', isK1
         ? 'Please enter at least a few words describing what the student observed.'
-        : 'Please enter at least 40 characters of student writing.');
+        : 'Please enter at least 40 characters of student writing.', { focusId: 'writingText' });
       return;
     }
     const studentName = getStudentName();
-    if (!studentName) { alert('Please enter your name in the box near the top of the page before requesting feedback.'); return; }
+    if (!studentName) {
+      showInlineMsg('writingFormMsg', 'Please enter your name in the box near the top of the page before checking.', { focusId: 'studentNameInput' });
+      return;
+    }
+    clearInlineMsg('writingFormMsg');
 
     stopReadAloud();
     const btn = document.getElementById('analyzeBtn');
@@ -4212,9 +4354,16 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
   async function analyzeCoding() {
     const text  = document.getElementById('codingText').value.trim();
     const grade = document.getElementById('gradeC').value;
-    if (text.length < 20) { alert('Please enter a question or code snippet.'); return; }
+    if (text.length < 20) {
+      showInlineMsg('codingFormMsg', 'Please enter a coding question or snippet (at least 20 characters).', { focusId: 'codingText' });
+      return;
+    }
     const studentName = getStudentName();
-    if (!studentName) { alert('Please enter your name in the box near the top of the page before requesting feedback.'); return; }
+    if (!studentName) {
+      showInlineMsg('codingFormMsg', 'Please enter your name in the box near the top of the page before checking.', { focusId: 'studentNameInput' });
+      return;
+    }
+    clearInlineMsg('codingFormMsg');
 
     stopReadAloud();
     const btn = document.getElementById('tuteBtn');
@@ -4290,7 +4439,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     const exampleBlock = d.exampleCode ? `
       <div class="sec-label vi">Example of a similar problem</div>
       <div class="code-block">
-        <div class="code-label">${escHtml(currentLang)}</div>
+        <div class="code-head"><div class="code-label">${escHtml(currentLang)}</div><button type="button" class="copy-code-btn" onclick="copyCodeBlock(this)">Copy code</button></div>
         <pre>${escHtml(d.exampleCode)}</pre>
       </div>
       <div class="dash-note" style="margin:6px 0 10px;">This is a different problem. Use the idea in your own code.</div>` : '';
@@ -4299,7 +4448,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
       <div class="code-reveal" hidden>
         <div class="sec-label vi">Corrected / Improved Code</div>
         <div class="code-block">
-          <div class="code-label">${escHtml(currentLang)}</div>
+          <div class="code-head"><div class="code-label">${escHtml(currentLang)}</div><button type="button" class="copy-code-btn" onclick="copyCodeBlock(this)">Copy code</button></div>
           <pre>${escHtml(d.correctedCode)}</pre>
         </div>
       </div>` : '');
@@ -4324,14 +4473,14 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     lastFeedback = codingFeedbackModel(d, getStudentName());
     document.getElementById('output-body').innerHTML = `
       <div id="resWrap">
-        <div class="res-tools">${readAloudButton()}${SHOW_SCORES_TOGGLE}</div>
-        ${EXPORT_ROW_HTML}
-        ${progressHtml}
-
-        <div class="sec-label vi">${tx("Here's what's going on")}</div>
+        <div class="sec-label vi" style="margin-top:0;">${tx("Here's what's going on")}</div>
         <div class="sec-txt">${escHtml(d.explanation)}</div>
 
         ${d.nextStep[0] ? `<div class="next vi"><div class="lab">${tx('Your next step')}</div><p>${escHtml(d.nextStep[0])}</p></div>` : ''}
+
+        <div class="res-tools">${readAloudButton()}${SHOW_SCORES_TOGGLE}</div>
+        ${EXPORT_ROW_HTML}
+        ${progressHtml}
 
         ${d.whatIsGood?.length ? `<div class="sec-label vi">${tx("What's working")}</div>
         <ul class="hl-list">${li(d.whatIsGood,'li-str','d-str')}</ul>` : ''}
@@ -4568,9 +4717,16 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     if (!photoPages.length || photoBusy) return;
     const teacher = photoRole === 'teacher';
     const appName = getStudentName();
-    if (!appName) { alert('Please enter your name in the box near the top of the page before requesting feedback.'); return; }
+    if (!appName) {
+      showInlineMsg('photoFormMsg', 'Please enter your name in the box near the top of the page before checking.', { focusId: 'studentNameInput' });
+      return;
+    }
     const workName = teacher ? document.getElementById('photoWorkName').value.trim() : appName;
-    if (!workName) { alert("Please enter the student's name for this work."); return; }
+    if (!workName) {
+      showInlineMsg('photoFormMsg', "Please enter the student's name for this work.", { focusId: 'photoWorkName' });
+      return;
+    }
+    clearInlineMsg('photoFormMsg');
     if (teacher && photoCheckType === 'test') return analyzeTest(workName);
 
     const atype = document.getElementById('photoAssignType').value;
@@ -5088,10 +5244,16 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
     refreshKeySelect(savedId);
   }
 
-  function deleteKey() {
+  async function deleteKey() {
     const key = getSelectedKey();
     if (!key) return;
-    if (!confirm(`Delete the answer key "${key.name}"? This can't be undone.`)) return;
+    const ok = await openConfirmDialog({
+      title: 'Delete answer key?',
+      message: `Delete the answer key "${key.name}"? This can't be undone.`,
+      confirmLabel: 'Delete key',
+      danger: true
+    });
+    if (!ok) return;
     storeKeys(loadKeys().filter(k => k.id !== key.id));
     closeKeyEditor();
     refreshKeySelect('');
@@ -5130,7 +5292,7 @@ Return ONLY valid JSON (no markdown, no preamble):
   async function readKeyFromPhoto() {
     if (!keyPages.length || keyBusy) return;
     const appName = getStudentName();
-    if (!appName) { alert('Please enter your name in the box near the top of the page first.'); return; }
+    if (!appName) { setKeyMsg('Please enter your name in the box near the top of the page first.'); document.getElementById('studentNameInput').focus(); return; }
     keyBusy = true;
     renderKeyThumbs();
     setKeyMsg('Reading the key…');
@@ -5215,7 +5377,10 @@ Return ONLY valid JSON (no markdown, no preamble):
 
   async function analyzeTest(workName) {
     const key = getSelectedKey();
-    if (!key) { alert('Choose an answer key first, or create one with "New answer key".'); return; }
+    if (!key) {
+      showInlineMsg('photoFormMsg', 'Choose an answer key first, or create one with "New answer key".', { focusId: 'keySelect' });
+      return;
+    }
     const grade = document.getElementById('photoGrade').value;
 
     stopReadAloud();
@@ -5612,9 +5777,23 @@ Return ONLY valid JSON (no markdown, no preamble):
     return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
   }
 
+  function initCodingEditor() {
+    const ta = document.getElementById('codingText');
+    if (!ta) return;
+    ta.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Keep Shift+Tab for keyboard focus navigation (WCAG 2.1.2 No Keyboard Trap).
+      e.preventDefault();
+      const start = ta.selectionStart, end = ta.selectionEnd;
+      ta.setRangeText('  ', start, end, 'end');
+      cc('codingText', 'ccc');
+    });
+  }
+
   initApiKey();
   initStudentName();
   initUseOwnKey();
+  initCodingEditor();
   onGradeWChange();
   initPhotoMode();
   updateSetupUI();

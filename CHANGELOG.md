@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.25.1] — 2026-12-20 — UI/UX, Accessibility, and Coding Editor Polish
+
+- **Fixed undefined CSS variables and dark-mode contrast.** Defined `--soft` in both light and dark themes (so device-code badges in the Teacher Dashboard have a visible pill background) and switched the API-key error color from undefined `--bad` to `--err`.
+- **Replaced native browser `alert()` and `confirm()` dialogs.** Student form validation now shows accessible inline messages (`role="alert"`) and focuses the field that needs attention; teacher destructive actions (archive class/assignment, remove teacher, delete answer key) now use a reusable, keyboard-accessible confirmation dialog.
+- **Accessibility improvements.** Associated form labels with `<label for="...">` across Science Writing, Photo Check, and Coding Helper; added `aria-pressed` state to the three tool-mode buttons; added `aria-labelledby` to the Teacher Dashboard dialog; and included the student feedback and confirmation dialogs in the `Escape` key handler.
+- **Coding Helper editor and result polish.** Switched the code input to a monospace font (`--mono`) with `spellcheck="false"`, added `Tab` indentation (2 spaces, leaving `Shift+Tab` free for keyboard navigation), added **Copy code** buttons on example/corrected code blocks, wrapped the three mode buttons so narrow phones never overflow, and moved the explanation and "Your next step" card above the utility row to match Science Writing.
+- **Responsive layout, automatic theme, and link previews.** Kept `Feedback in` on one line on desktop, tightened mobile layout guards, respected `prefers-color-scheme: dark` when no theme preference has been saved yet, and added Open Graph / Twitter Card metadata plus screenshots in `docs/screenshots/` for `README.md`.
+- Checked in headless Chrome at desktop (1280×900) and mobile (390×844 iframe) viewports, plus static label/CSS/dialog checks and JavaScript syntax verification via `jsc`.
+
 ## [0.25.0] — 2026-12-16 — One-Click Feedback and a Cleaner Top of the Page
 
 - **"Was this feedback helpful? 👍 👎" under every real result** (Science Writing, Coding Helper, Photo Check and test grading). One click, anonymous: only the tool, the answer and the app version go to the project's own script, into a new **QuickRatings** tab; the device code only limits repeats and is not stored. After a click, a short line offers the longer forms (one for adults, one for students), which stay optional. It never appears on the sample or after an error. In Spanish results the line is in Spanish.
