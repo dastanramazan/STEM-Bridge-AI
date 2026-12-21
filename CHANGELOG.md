@@ -6,6 +6,12 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.29.0] — 2026-12-21 — A Clearer First Screen
+
+- **One clear way to see an example.** The "See an example" button in the introduction is gone (the 1-minute tour sits right below it). Two buttons are left, each saying what it does: **✏️ Fill in an example** in the form puts sample text in the box so you can press the check button yourself, and **See a sample result** in the empty feedback panel shows a finished result at once, without asking the AI.
+- **The feedback language is chosen before the check.** "🌐 Feedback language: English / Español" moved from the top of the feedback panel to the top of the form on the left, where a student looks first. It is still one setting for all three tools and is remembered on the device.
+- `lesson.html` uses the new button name.
+
 ## [0.28.1] — 2026-12-21 — Accessibility and small fixes
 
 - **No more browser pop-ups.** A missing name, too short a text or a missing answer key now shows a short red note right under the button, read out by screen readers, and moves the cursor to the box to fill in. Archiving a class or an assignment, removing a teacher and deleting an answer key ask in a small window in the page's own style (Cancel is chosen first; Escape cancels).

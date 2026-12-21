@@ -122,8 +122,9 @@
     .ph-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:1.2rem;flex:none;}
     .ph-icon.cy{background:var(--a1-bg);} .ph-icon.vi{background:var(--a2-bg);} .ph-icon.gr{background:var(--photo-bg);}
     .ph-title{font-size:1.1rem;font-weight:800;}
-    .fb-lang{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-size:.92rem;font-weight:600;color:var(--mut);}
-    .fb-lang select{width:auto;min-height:40px;padding:6px 10px;margin:0;}
+    .fb-lang-row{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:2px;border-bottom:1px dashed var(--border);}
+    .fb-lang-row .fl{margin:0;}
+    .fb-lang-row select{width:auto;min-height:40px;padding:6px 10px;margin:0;}
     .ph-sub{font-size:.9rem;color:var(--mut);}
     .panel-body{padding:18px 20px 22px;}
     .out-body{padding:18px 20px 22px;min-height:340px;}
@@ -626,7 +627,6 @@
 <section class="hello page" id="hello">
   <div class="intro">
     <p><b>Free AI feedback on science writing, code, and paper work, for grades K–12.</b> It gives hints, not answers.</p>
-    <button type="button" class="apikey-btn" onclick="showExample()">👀 See an example</button>
   </div>
   <div class="tour-card" id="tourCard" hidden>
     <button type="button" class="tour-thumb" onclick="openTour()" aria-label="Play the 1-minute tour"><img src="media/quick-start-poster.jpg" alt="" width="144" height="81" loading="lazy"><span class="tour-play" aria-hidden="true">▶</span></button>
@@ -696,6 +696,15 @@
     </div>
     <div class="panel-body">
 
+      <!-- ── FEEDBACK LANGUAGE (all three tools) ── -->
+      <div class="fb-lang-row">
+        <label class="fl" for="feedbackLang"><span aria-hidden="true">🌐</span> Feedback language</label>
+        <select id="feedbackLang" onchange="setFeedbackLang(this.value)">
+          <option value="en">English</option>
+          <option value="es" lang="es">Español</option>
+        </select>
+      </div>
+
       <!-- ── WRITING MODE ── -->
       <div id="writing-inputs">
         <label class="fl" for="assignType">What kind of writing is it?</label>
@@ -733,7 +742,7 @@
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
           ⚡ Check my writing
         </button>
-        <button class="btn-ghost" onclick="loadWritingSample()">Try an example</button>
+        <button class="btn-ghost" onclick="loadWritingSample()"><span aria-hidden="true">✏️</span> Fill in an example</button>
       </div>
 
       <!-- ── PHOTO CHECK MODE ── -->
@@ -890,7 +899,7 @@
         <button class="btn-main coding-btn" id="tuteBtn" onclick="analyzeCoding()">
           💡 Help me with my code
         </button>
-        <button class="btn-ghost vi" onclick="loadCodingSample()">Try an example</button>
+        <button class="btn-ghost vi" onclick="loadCodingSample()"><span aria-hidden="true">✏️</span> Fill in an example</button>
       </div>
     </div>
   </div>
@@ -903,12 +912,6 @@
         <div class="ph-title" id="ph-title-out" role="heading" aria-level="2">Your Feedback</div>
         <div class="ph-sub" id="ph-sub-out">What's working and what to try next</div>
       </div>
-      <label class="fb-lang"><span>🌐 Feedback in</span>
-        <select id="feedbackLang" onchange="setFeedbackLang(this.value)">
-          <option value="en">English</option>
-          <option value="es" lang="es">Español</option>
-        </select>
-      </label>
     </div>
     <div class="print-brand" id="printBrand" hidden></div>
     <div class="out-body" id="output-body">
@@ -2264,7 +2267,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.28.1';
+  const APP_VERSION = '0.29.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3504,12 +3507,6 @@ ${plainLanguageRule(ctx.grade)}${language}Reply with plain text only: no JSON, n
     row.innerHTML = `<span class="rate-q">${escHtml(tx('Thank you!'))} 💙 ${escHtml(tx('Want to tell us more? It is optional.'))}</span>
       <button type="button" class="apikey-btn adult-only" onclick="openFeedback()">${escHtml(tx("I'm a teacher or parent"))}</button>
       ${studentFeedbackAvail ? `<button type="button" class="apikey-btn" onclick="openStudentFeedback()">${escHtml(tx("I'm a student"))}</button>` : ''}`;
-  }
-
-  // The "See an example" button at the top: the sample result, brought into view.
-  function showExample() {
-    showSampleResult();
-    document.getElementById('output-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* ── Students' anonymous feedback: three faces and, if they like, the name of their school. No name, email or free text. ── */
