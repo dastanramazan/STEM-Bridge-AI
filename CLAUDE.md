@@ -10,8 +10,8 @@ how student data is handled, `PRIVACY.md`.
   CSS, JS). No build step, bundler, npm, or framework: keep it that way.
 - **Default AI access goes through the teacher's own Apps Script proxy**
   (`LOG_ENDPOINT`, script at `google-apps-script/Code.gs`), which holds the
-  Gemini key and calls Gemini itself, passing the response through
-  unchanged except for one added field, `_stemModel` (the model that answered). With "Use our own AI key" in Settings the browser calls
+  school's AI key and calls the provider the school chose (see below), returning Gemini's response shape
+  plus one added field, `_stemModel` (the model that answered). With "Use our own AI key" in Settings the browser calls
   Anthropic, Gemini or "Other provider" (an OpenAI-style address and model the visitor types; checked by
   `cleanProviderUrl`, the same rule as the school script, sent with `redirect: 'error'`) directly with the
   visitor's own key, kept only in `sessionStorage` (only the address and model name go to `localStorage`).
