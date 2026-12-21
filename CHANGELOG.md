@@ -6,6 +6,12 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.31.0] — 2026-12-21 — Drafts Are Kept
+
+- **A refresh no longer loses the work.** What a student types in the Science Writing or Coding Helper box is kept in their own browser as a draft and comes back after a refresh or a restarted Chromebook. A line under the box says the draft is saved; **Clear** empties the box and deletes the draft (it asks first).
+- **Only on the device, and not for long.** Drafts are never sent anywhere or logged. Each is tied to the box and the student's name, is deleted after 3 days, and **Not you?** deletes every draft on the device, so the next student on a shared computer does not see them.
+- The Privacy window and PRIVACY.md say so.
+
 ## [0.30.2] — 2026-12-21 — A Better Code Box
 
 - **Code keeps its shape.** The Coding Helper box uses a fixed-width font, so indentation in Python, Java or JavaScript lines up.
