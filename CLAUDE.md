@@ -51,6 +51,11 @@ how student data is handled, `PRIVACY.md`.
   there too, or it silently stays English. Adult areas are marked `data-ui-lang="en"`; a result keeps its own language
   (`data-ui-lang` on `#resWrap`, labels through `tx()`). Student, teacher and AI words are never translated (`PAGE_SKIP`).
 
+- **Look ("lab notebook"):** colours, corners (`--r`) and the headline font (`--head`) are tokens in `:root` and
+  `[data-theme="dark"]`; use them, not fixed values. Red (`--pen`) is only for the example sheet on the first screen, never
+  for a student's own feedback. The font file and its licence are in `fonts/`: never link Google Fonts or another font host.
+  `updateHero()` shows the headline only with no saved name and outside student mode.
+
 - **Views by age:** `updateAgeView()` sets `view-k1` / `view-upper` on `<body>` from the grade in the form (not while a teacher
   grades photos); a result keeps `res-k1` / `res-upper`. Mark what K-1 should not see `not-k1`, and K-1-only parts `k1-only`.
   The K-1 result must keep "Check this yourself" and the AI note outside the folded part.
