@@ -51,6 +51,10 @@ how student data is handled, `PRIVACY.md`.
   there too, or it silently stays English. Adult areas are marked `data-ui-lang="en"`; a result keeps its own language
   (`data-ui-lang` on `#resWrap`, labels through `tx()`). Student, teacher and AI words are never translated (`PAGE_SKIP`).
 
+- **Views by age:** `updateAgeView()` sets `view-k1` / `view-upper` on `<body>` from the grade in the form (not while a teacher
+  grades photos); a result keeps `res-k1` / `res-upper`. Mark what K-1 should not see `not-k1`, and K-1-only parts `k1-only`.
+  The K-1 result must keep "Check this yourself" and the AI note outside the folded part.
+
 ## Privacy rules
 
 - Log only names, timestamps, tool, scores, the random device code (a

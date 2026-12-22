@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.35.0] — 2026-12-22 — A Page for Each Age
+
+- **K–1: picture cards and big buttons.** With Kindergarten–1st Grade chosen, Science Writing shows three cards ("What I saw", "What I think will happen", "Why it happened") instead of menus, a large microphone button (in browsers with voice input) and a large text box. The result shows the praise, the next step, a large Read Aloud button and the stars; the longer lists are folded under "More for a grown-up to read". Photo Check gets larger buttons too.
+- **Grades 9–12: denser, with the criteria in view.** A taller text box, a "What the AI looks at" list with the five criteria (or the engineering notebook ones), and a more compact result. Scores are shown from the start, as before.
+- **The grade is remembered** on the device and used in all three tools; **Not you?** forgets it.
+- English and Spanish. Grades 2–8 and the teacher's photo grading look as before.
+
 ## [0.34.0] — 2026-12-22 — See Your Progress
 
 - **Progress as bars.** After a revision, each area shows two bars, "Last time" and "Now", with a word for the change ("went up", "about the same", "lower this time"). A line on top names the biggest step up. A lower result is said calmly, without red. The numbers appear with **Show scores**. English and Spanish.

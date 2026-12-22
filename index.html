@@ -159,6 +159,42 @@
     input::placeholder,textarea::placeholder{color:var(--mut);opacity:.8;}
     textarea{resize:vertical;min-height:170px;line-height:1.6;}
     .cc{font-size:.88rem;color:var(--mut);text-align:right;margin:4px 0 12px;}
+    /* ── K-1: big picture cards, little to read ── */
+    .k1-only{display:none;}
+    .view-k1 .k1-only{display:block;}
+    .view-k1 .not-k1,.view-k1 .sample-btn{display:none !important;} /* the sample is a grades 6-8 lab report */
+    .view-k1 #writing-inputs,.view-k1 #photo-inputs{font-size:1.15rem;}
+    .view-k1 #writing-inputs .fl,.view-k1 #photo-inputs .fl:not(.photo-note){font-size:1.2rem;}
+    .k1-grade{align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px;font-weight:700;}
+    .view-k1 .k1-grade{display:flex;}
+    .k1-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px;}
+    .view-k1 .k1-cards{display:grid;}
+    .k1-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:12px 6px;margin:0;border:3px solid var(--border2);border-radius:18px;background:var(--surf);color:var(--txt);font:inherit;font-weight:700;font-size:1.05rem;line-height:1.2;text-align:center;cursor:pointer;}
+    .k1-card span{font-size:2.4rem;line-height:1;}
+    .k1-card[aria-pressed="true"]{border-color:var(--a1);background:var(--a1-bg);color:var(--a1-ink);}
+    .view-k1 .voice-input-btn{min-height:72px;font-size:1.3rem;border-radius:18px;}
+    .view-k1 #writingText{margin-bottom:12px;min-height:120px;font-size:1.3rem;line-height:1.5;}
+    .view-k1 #analyzeBtn,.view-k1 #photoAnalyzeBtn{min-height:68px;font-size:1.3rem;}
+    .view-k1 #photo-inputs .photo-add-btn{min-height:76px;font-size:1.15rem;}
+    .res-k1 .cheer .em{font-size:3.4rem;} .res-k1 .cheer b{font-size:1.5rem;} .res-k1 .cheer p,.res-k1 .next p{font-size:1.25rem;line-height:1.5;}
+    .res-k1 .res-tools .read-aloud-btn{min-height:64px;width:100%;font-size:1.25rem;}
+    .res-k1 .skill .stars{font-size:1.7rem;} .res-k1 .skill b{font-size:1.15rem;}
+    .grownup{margin:14px 0;border:2px solid var(--border);border-radius:14px;padding:4px 14px;}
+    .grownup summary{cursor:pointer;font-weight:700;padding:10px 0;}
+    @media(max-width:480px){.k1-cards{grid-template-columns:1fr;} .k1-card{flex-direction:row;justify-content:flex-start;gap:14px;min-height:64px;padding:8px 16px;text-align:left;font-size:1.15rem;} .k1-card span{font-size:2rem;}}
+    /* ── Grades 9-12: calmer and denser, with the criteria in view ── */
+    .rubric{display:none;}
+    .view-upper .rubric{display:block;margin:12px 0 6px;border:1.5px solid var(--border);border-radius:12px;padding:0 14px;}
+    .rubric summary{cursor:pointer;font-weight:700;font-size:.92rem;padding:10px 0;}
+    .rubric ul{list-style:none;padding:0 0 10px;display:grid;gap:5px;font-size:.92rem;line-height:1.4;}
+    .view-upper #writingText,.view-upper #codingText{min-height:260px;}
+    .res-upper .cheer{padding:11px 14px;margin-bottom:10px;background:var(--surf2);} .res-upper .cheer .em{font-size:1.5rem;} .res-upper .cheer b{font-size:1.08rem;}
+    .res-upper .next{padding:11px 14px;margin-bottom:10px;}
+    .res-upper .skills{gap:0;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;}
+    .res-upper .skill{padding:7px 12px;border-radius:0;grid-template-columns:1fr auto auto;} .res-upper .skill + .skill{border-top:1px solid var(--border);}
+    .res-upper .skill small{grid-column:auto;min-width:128px;text-align:right;}
+    .res-upper .hl-list{gap:4px;margin-bottom:10px;} .res-upper .hl-list li{padding:7px 11px;}
+    @media(max-width:480px){.res-upper .skill{grid-template-columns:1fr auto;} .res-upper .skill small{grid-column:1 / -1;text-align:left;}}
     #codingText{font-family:var(--mono);font-size:.93rem;line-height:1.55;tab-size:4;}
     .code-note{font-size:.84rem;color:var(--mut);margin:4px 0 0;}
     .draft-note{align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;color:var(--mut);margin:2px 0 10px;}
@@ -749,8 +785,15 @@
 
       <!-- ── WRITING MODE ── -->
       <div id="writing-inputs">
-        <label class="fl" for="assignType">What kind of writing is it?</label>
-        <select id="assignType">
+        <div class="k1-only k1-grade"><span><span aria-hidden="true">🧒</span> Kindergarten–1st Grade</span><button type="button" class="apikey-btn" onclick="changeK1Grade('gradeW')">Change grade</button></div>
+        <div class="fl k1-only" id="flK1Kind">What do you want to tell?</div>
+        <div class="k1-only k1-cards" role="group" aria-labelledby="flK1Kind">
+          <button type="button" class="k1-card" data-type="lab_report" aria-pressed="true" onclick="pickK1Kind(this)"><span aria-hidden="true">👀</span>What I saw</button>
+          <button type="button" class="k1-card" data-type="hypothesis" aria-pressed="false" onclick="pickK1Kind(this)"><span aria-hidden="true">🔮</span>What I think will happen</button>
+          <button type="button" class="k1-card" data-type="scientific_explanation" aria-pressed="false" onclick="pickK1Kind(this)"><span aria-hidden="true">💡</span>Why it happened</button>
+        </div>
+        <label class="fl not-k1" for="assignType">What kind of writing is it?</label>
+        <select id="assignType" class="not-k1" onchange="renderRubric()">
           <option value="lab_report">Lab Report</option>
           <option value="research_essay">Research Essay</option>
           <option value="scientific_explanation">Scientific Explanation</option>
@@ -759,8 +802,8 @@
           <option value="engineering_notebook">Engineering Notebook Entry (robotics)</option>
         </select>
 
-        <label class="fl" for="gradeW">What grade are you in?</label>
-        <select id="gradeW" onchange="onGradeWChange()">
+        <label class="fl not-k1" for="gradeW">What grade are you in?</label>
+        <select id="gradeW" class="not-k1" onchange="onGradeWChange();rememberGrade(this.value)">
           <option value="K-1">Kindergarten–1st Grade</option>
           <option value="2">2nd Grade</option>
           <option value="3-5">Elementary 3–5</option>
@@ -769,7 +812,9 @@
           <option value="11-12">High School 11–12</option>
         </select>
 
-        <label class="fl" for="writingText">Paste your writing here</label>
+        <details class="rubric" id="rubricBox"><summary>What the AI looks at</summary><ul id="rubricList"></ul></details>
+
+        <label class="fl" for="writingText" id="writingTextLabel">Paste your writing here</label>
         <div id="voiceInputWrap" hidden>
           <button type="button" class="voice-input-btn" id="voiceInputBtn" onclick="toggleVoiceInput(this,'writingText')">🎤 Speak Instead of Type</button>
         </div>
@@ -779,7 +824,7 @@
         <textarea id="writingText"
           placeholder="Paste your writing here…&#10;&#10;Example: 'In our experiment, we tested whether temperature affects how fast sugar dissolves. We used three cups at 10°C, 25°C, and 60°C…'"
           oninput="cc('writingText','wcc')"></textarea>
-        <div class="cc"><span id="wcc">0</span> characters</div>
+        <div class="cc not-k1"><span id="wcc">0</span> characters</div>
         <div class="draft-note" id="draftNote-writingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('writingText')">Clear</button></div>
 
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
@@ -821,7 +866,7 @@
           </div>
         </div>
 
-        <div id="photoWritingFields">
+        <div id="photoWritingFields" class="not-k1">
           <label class="fl" for="photoAssignType">Assignment Type</label>
           <select id="photoAssignType"></select>
         </div>
@@ -867,7 +912,7 @@
         </div>
 
         <label class="fl" for="photoGrade">Grade Level</label>
-        <select id="photoGrade"></select>
+        <select id="photoGrade" onchange="updateAgeView();if(photoRole==='student')rememberGrade(this.value)"></select>
 
         <div class="fl" id="flPhotos">Photos of the work (up to 4 pages)</div>
         <div role="group" aria-labelledby="flPhotos" class="photo-actions">
@@ -905,7 +950,7 @@
       <!-- ── CODING MODE ── -->
       <div id="coding-inputs" style="display:none;">
         <label class="fl" for="gradeC">What grade are you in?</label>
-        <select id="gradeC">
+        <select id="gradeC" onchange="updateAgeView();rememberGrade(this.value)">
           <option value="6-8">Middle School 6–8</option>
           <option value="9-10" selected>High School 9–10</option>
           <option value="11-12">High School 11–12</option>
@@ -1017,7 +1062,7 @@
       <h3>What your school's Google Sheet records</h3>
       <p>Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.</p>
       <h3>What stays on the device</h3>
-      <p>The name, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. A draft of the text in the Science Writing or Coding Helper box is kept in this browser so a refresh does not lose it; it is never sent or logged, and it is deleted after 3 days, by "Clear", or when someone presses "Not you?". Photos exist only in memory while in use.</p>
+      <p>The name, the grade chosen, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. A draft of the text in the Science Writing or Coding Helper box is kept in this browser so a refresh does not lose it; it is never sent or logged, and it is deleted after 3 days, by "Clear", or when someone presses "Not you?". Photos exist only in memory while in use.</p>
       <h3>Accounts</h3>
       <p>None for students. Teachers may sign in with Google; their email, name, classes, and assignments are kept in your school's Sheet.</p>
       <h3>The AI provider matters most</h3>
@@ -1489,6 +1534,7 @@
     DRAFT_BOXES.forEach(id => { const b = document.getElementById(id); if (b) b.value = ''; showDraftNote(id, ''); });
     ['wcc', 'ccc'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0'; });
     safeRemove('local', STUDENT_NAME_STORAGE);
+    safeRemove('local', GRADE_STORAGE);
     document.getElementById('studentNameInput').value = '';
     document.getElementById('studentNameInput').focus();
     setStudentNameStatus(false);
@@ -1667,6 +1713,7 @@
     const date = new Date().toLocaleDateString(resultLang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     brand.textContent = tx('My feedback from STEM Bridge AI') + (showingSampleOnScreen() ? (resultLang === 'es' ? ' (muestra)' : ' (sample)') : '') + (name ? ' · ' + name : '') + ' · ' + date;
     brand.hidden = false;
+    document.querySelectorAll('#resWrap .grownup').forEach(d => { d.open = true; }); // closed parts would not print
     document.body.classList.add('print-result');
     const done = () => { document.body.classList.remove('print-result'); brand.hidden = true; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
@@ -2318,7 +2365,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.34.0';
+  const APP_VERSION = '0.35.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3191,6 +3238,60 @@
         ${m === 'photo' ? '' : SAMPLE_BTN_HTML}
       </div>`;
     startDemoLoops();
+    updateAgeView();
+  }
+
+  /* ── The page by age. K-1: picture cards, big buttons, almost nothing to read. Grades 9-12: denser, with the
+     criteria in view. The classes on <body> follow the grade chosen in the form; a result keeps the look of the
+     grade it was checked for (resWrapOpen). A teacher grading photos always gets the standard form. ── */
+  const GRADE_STORAGE = 'stemBridgeGrade';
+  const isUpperGrade = g => g === '9-10' || g === '11-12';
+  function updateAgeView() {
+    const g = currentMode === 'photo' && photoRole === 'teacher' ? '' : currentGrade();
+    const k1 = g === 'K-1';
+    document.body.classList.toggle('view-k1', k1);
+    document.body.classList.toggle('view-upper', isUpperGrade(g));
+    document.getElementById('writingTextLabel').textContent = k1 ? 'Say it or type it' : 'Paste your writing here';
+    const kind = document.getElementById('assignType');
+    const cards = [...document.querySelectorAll('.k1-card')];
+    if (document.getElementById('gradeW').value === 'K-1' && !cards.some(c => c.dataset.type === kind.value)) kind.value = 'lab_report';
+    cards.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.type === kind.value)));
+    renderRubric();
+  }
+  function pickK1Kind(btn) {
+    document.getElementById('assignType').value = btn.dataset.type;
+    updateAgeView();
+  }
+  // Back from the K-1 cards to the ordinary form, with the grade menu ready to choose from.
+  function changeK1Grade(id) {
+    const sel = document.getElementById(id);
+    sel.value = '2';
+    onGradeWChange();
+    sel.focus();
+  }
+  // The grade is remembered on this device (never sent on its own) and forgotten by "Not you?".
+  function rememberGrade(g) {
+    safeSet('local', GRADE_STORAGE, g);
+    ['gradeW', 'gradeC', 'photoGrade'].forEach(id => {
+      const sel = document.getElementById(id);
+      if ([...sel.options].some(o => o.value === g)) sel.value = g;
+    });
+    onGradeWChange();
+  }
+  function restoreGrade() {
+    const g = safeGet('local', GRADE_STORAGE);
+    if (g) rememberGrade(g);
+  }
+  const RUBRIC_WORDS = {
+    'Scientific Accuracy': 'the facts and science words are right', 'Evidence Use': 'data and observations back up what you say',
+    'Clarity': 'a reader can follow it easily', 'Structure': 'the parts are in a clear order', 'Reasoning': 'you explain why the evidence leads to your claim',
+    'Problem or Goal': 'what problem the team is solving', 'Ideas Considered': 'more than one idea was compared',
+    'Reason for the Choice': 'why you chose this design', 'Testing and Results': 'what you tested and what happened', 'Next Changes': 'what you will change and why'
+  };
+  function renderRubric() {
+    const notebook = document.getElementById('assignType').value === NOTEBOOK_TYPE;
+    const names = Object.keys(RUBRIC_WORDS).slice(notebook ? 5 : 0, notebook ? 10 : 5);
+    document.getElementById('rubricList').innerHTML = names.map(n => `<li><b>${escHtml(SKILL_LABELS[n])}</b>: <span>${escHtml(RUBRIC_WORDS[n])}</span></li>`).join('');
   }
 
   /* ── Sample result: shows what feedback looks like without calling the AI.
@@ -4003,6 +4104,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     document.getElementById('writingText').placeholder = isK1
       ? `Type or speak what happened…\n\nExample: "It got hot." or "The ice melted."`
       : `Paste your writing here…\n\nExample: 'In our experiment, we tested whether temperature affects how fast sugar dissolves. We used three cups at 10°C, 25°C, and 60°C…'`;
+    updateAgeView();
   }
 
   function toggleVoiceInput(btn, targetTextareaId) {
@@ -4316,6 +4418,24 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      When an English text on the page changes, change its key here too. Settings, the teacher area and the
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
+    "Change grade": "Cambiar grado",
+    "What do you want to tell?": "¿Qué quieres contar?",
+    "What I saw": "Lo que vi",
+    "What I think will happen": "Lo que creo que va a pasar",
+    "Why it happened": "Por qué pasó",
+    "Say it or type it": "Dilo o escríbelo",
+    "More for a grown-up to read": "Más para que lo lea un adulto",
+    "What the AI looks at": "En qué se fija la IA",
+    "the facts and science words are right": "los datos y las palabras científicas son correctos",
+    "data and observations back up what you say": "los datos y las observaciones apoyan lo que dices",
+    "a reader can follow it easily": "un lector lo entiende con facilidad",
+    "the parts are in a clear order": "las partes tienen un orden claro",
+    "you explain why the evidence leads to your claim": "explicas por qué la evidencia lleva a tu conclusión",
+    "what problem the team is solving": "qué problema resuelve el equipo",
+    "more than one idea was compared": "se comparó más de una idea",
+    "why you chose this design": "por qué eligieron este diseño",
+    "what you tested and what happened": "qué probaron y qué pasó",
+    "what you will change and why": "qué van a cambiar y por qué",
     "Skip to the tools": "Ir a las herramientas",
     "Main": "Principal",
     "Language": "Idioma",
@@ -4630,7 +4750,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "What your school's Google Sheet records": "Lo que registra la hoja de Google de tu escuela",
     "Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.": "Nombre, fecha y hora, herramienta, grado, puntajes, el código de clase y la tarea (si el estudiante se unió a una clase), un código aleatorio del dispositivo y el nombre del modelo de IA. Nunca el texto, el código, las fotos ni las claves de respuestas.",
     "What stays on the device": "Lo que se queda en el dispositivo",
-    "The name, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. A draft of the text in the Science Writing or Coding Helper box is kept in this browser so a refresh does not lose it; it is never sent or logged, and it is deleted after 3 days, by \"Clear\", or when someone presses \"Not you?\". Photos exist only in memory while in use.": "El nombre, los últimos puntajes, una huella hecha solo de números para el panel de progreso, y las claves de respuestas y la lista de clase de un maestro. Un borrador del texto de Escritura científica o Ayuda con código se guarda en este navegador para que no se pierda al recargar; el borrador nunca se envía ni se registra, y se borra después de 3 días, con «Borrar» o cuando alguien presiona «¿No eres tú?». Las fotos existen solo en la memoria mientras se usan.",
+    "The name, the grade chosen, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. A draft of the text in the Science Writing or Coding Helper box is kept in this browser so a refresh does not lose it; it is never sent or logged, and it is deleted after 3 days, by \"Clear\", or when someone presses \"Not you?\". Photos exist only in memory while in use.": "El nombre, el grado elegido, los últimos puntajes, una huella hecha solo de números para el panel de progreso, y las claves de respuestas y la lista de clase de un maestro. Un borrador del texto de Escritura científica o Ayuda con código se guarda en este navegador para que no se pierda al recargar; el borrador nunca se envía ni se registra, y se borra después de 3 días, con «Borrar» o cuando alguien presiona «¿No eres tú?». Las fotos existen solo en la memoria mientras se usan.",
     "Accounts": "Cuentas",
     "None for students. Teachers may sign in with Google; their email, name, classes, and assignments are kept in your school's Sheet.": "Ninguna para estudiantes. Los maestros pueden iniciar sesión con Google; su correo, nombre, clases y tareas se guardan en la hoja de tu escuela.",
     "The AI provider matters most": "Lo más importante es el proveedor de IA",
@@ -5174,7 +5294,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const w = document.getElementById('resWrap');
     if (w) w.classList.toggle('show-nums', on);
   }
-  const resWrapOpen = () => `<div id="resWrap" lang="${resultLang}" data-ui-lang="${resultLang}"${showScoresOn() ? ' class="show-nums"' : ''}>`;
+  const resWrapOpen = () => `<div id="resWrap" lang="${resultLang}" data-ui-lang="${resultLang}" class="${[showScoresOn() ? 'show-nums' : '', currentGrade() === 'K-1' ? 'res-k1' : isUpperGrade(currentGrade()) ? 'res-upper' : ''].filter(Boolean).join(' ')}">`;
   const showScoresToggle = () => `<label class="toggle"><input type="checkbox"${showScoresOn() ? ' checked' : ''} onchange="setShowScores(this.checked)"> ${escHtml(tx('Show scores'))}</label>`;
 
   /* ── Copying an example or an allowed fix from a code block ── */
@@ -5259,6 +5379,12 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const next = d.suggestions[0] || d.improvements[0] || '';
     const more = d.suggestions.slice(1);
     const skills = d.scores.map(s => skillRowHtml(skillLabel(s.dimension), s.score)).join('');
+    const lists = `
+        <div class="two">
+          <div><div class="sec-label">${tx("What's working")}</div><ul class="hl-list">${listItemsHtml(d.strengths, 'li-str', 'd-str')}</ul></div>
+          <div><div class="sec-label">${tx('Try this next')}</div><ul class="hl-list">${listItemsHtml(d.improvements, 'li-imp', 'd-imp')}</ul></div>
+        </div>
+        ${more.length ? `<div class="sec-label">${tx('More ideas')}</div><ul class="hl-list">${listItemsHtml(more, 'li-sug', 'd-sug')}</ul>` : ''}`;
     return `
       ${resWrapOpen()}
         <div class="cheer"><div class="em" aria-hidden="true">${emoji}</div><div><b>${escHtml(headline)}</b><p>${escHtml(d.overallSummary)}</p></div></div>
@@ -5266,11 +5392,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
         <div class="res-tools">${readAloudButton()}</div>
         ${extraHtml || ''}
         ${skillsSectionHtml(tx("How you're doing"), skills)}
-        <div class="two">
-          <div><div class="sec-label">${tx("What's working")}</div><ul class="hl-list">${listItemsHtml(d.strengths, 'li-str', 'd-str')}</ul></div>
-          <div><div class="sec-label">${tx('Try this next')}</div><ul class="hl-list">${listItemsHtml(d.improvements, 'li-imp', 'd-imp')}</ul></div>
-        </div>
-        ${more.length ? `<div class="sec-label">${tx('More ideas')}</div><ul class="hl-list">${listItemsHtml(more, 'li-sug', 'd-sug')}</ul>` : ''}
+        ${currentGrade() === 'K-1' ? `<details class="grownup"><summary>${tx('More for a grown-up to read')}</summary>${lists}</details>` : lists}
         ${verifyHtml(d)}
         ${RESULT_FOOTER_HTML}
         ${rateRowHtml(currentMode)}
@@ -5521,6 +5643,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     document.getElementById('teacherPinBox').hidden = true;
     photoRole = role === 'teacher' ? 'teacher' : 'student';
     const teacher = photoRole === 'teacher';
+    updateAgeView();
     document.getElementById('roleTeacher').classList.toggle('active', teacher);
     document.getElementById('roleStudent').classList.toggle('active', !teacher);
     document.getElementById('photoWorkNameWrap').hidden = !teacher;
@@ -6764,6 +6887,7 @@ Return ONLY valid JSON (no markdown, no preamble):
   initUseOwnKey();
   onGradeWChange();
   initPhotoMode();
+  restoreGrade();
   updateSetupUI();
   initTheme();
   initClass();
