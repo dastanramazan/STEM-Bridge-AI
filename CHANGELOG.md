@@ -6,6 +6,12 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.32.0] — 2026-12-22 — Questions About Code
+
+- **Ask about your work in Coding Helper.** Under a Coding Helper result a student can now ask up to 5 questions about the hint, an error or an idea, as in Science Writing and Photo Check. The quick questions are "What does this error mean…", "Why is my next step important?" and "Can you explain this in easier words?" (also in Spanish).
+- **It keeps to the teacher's help level.** By default the tutor explains in words and writes no code; any code in its answer is removed before it is shown, with a note that the hints are there so the student can write it. If the teacher allows examples, it may show a short example on a different problem, never the student's code fixed.
+- Same limits as before (5 questions per result, 7 a day per student); nothing of the chat is saved or logged. No change to the school script.
+
 ## [0.31.0] — 2026-12-21 — Drafts Are Kept
 
 - **A refresh no longer loses the work.** What a student types in the Science Writing or Coding Helper box is kept in their own browser as a draft and comes back after a refresh or a restarted Chromebook. A line under the box says the draft is saved; **Clear** empties the box and deletes the draft (it asks first).
