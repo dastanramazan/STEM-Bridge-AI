@@ -150,11 +150,13 @@ how student data is handled, `PRIVACY.md`.
   shows the "Check this yourself" box and the "AI can make mistakes" note.
 - Student-facing prompts also carry `plainLanguageRule(grade)` (short sentences, a new term explained in
   about five words; full for grades 2-8, lighter for 9-12, none for K-1); keep it in every new prompt.
-- "Ask about your work" (`setupChat`/`sendChat`, Science Writing and Photo Check results only, never on the sample): up to 5
+- "Ask about your work" (`setupChat`/`sendChat`, on Science Writing, Coding Helper and Photo Check results, never on the sample): up to 5
   questions per result, sent with `kind: 'chat'` so the school script counts them apart from checks (`LIMIT_CHAT` 7,
   `LIMIT_CHAT_DEVICE` 35, `LIMIT_CHAT_SCHOOL` 300). The prompt keeps the feedback contract (explain, end with a guiding
   question, never write the work), stays on topic, asks for no personal information, and points a student in distress to a
-  trusted adult. Nothing of the chat is saved or logged. Shown only when `?action=info` lists `chat`, or with one's own key.
+  trusted adult. In Coding Helper it also follows the help level (`chatCodeRule`): no code at all by default (any code in the
+  answer is removed by `cleanChatCode`), at most a short example on a different problem when the teacher allows examples.
+  Nothing of the chat is saved or logged. Shown only when `?action=info` lists `chat`, or with one's own key.
 - The Word file is built in the browser and never sent anywhere. The coding
   tool gives no corrected code by default: `codeHelpPlan()` allows an example or a fix only for
   an assignment whose teacher chose that help level (and never in "Explain an idea"). Code in a
