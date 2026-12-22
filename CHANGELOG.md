@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.36.0] — 2026-12-22 — The Lab Notebook Look
+
+- **A first screen that says what this is.** A new visitor sees "One next step. Not the answer.", one sentence about the tool and a sheet with an invented example, then the name box. Once a name is saved, and on student devices, the page opens straight at the tools as before.
+- **A new look for the whole page:** graph paper, navy ink, almost square corners and a new headline font, in light and dark. The tools keep their own colours, and the K–1 view keeps its soft corners.
+- **For teachers, below the tools:** what the school's Sheet records and what it never records, what to do before using it with students, and where the project stands (no classroom pilot yet, scores not checked against teachers'). Hidden in student mode. English and Spanish.
+- The headline font (Familjen Grotesk, SIL Open Font License) is served from this site's `fonts/` folder, so the page still contacts no other site for its design.
+- **Privacy wording corrected.** The Privacy window, PRIVACY.md and Settings said a student's name is saved only in their browser. It is also recorded with the scores in the school's Sheet, and they now say so.
+- The heading of the progress panel is darker and easier to read.
+
 ## [0.35.0] — 2026-12-22 — A Page for Each Age
 
 - **K–1: picture cards and big buttons.** With Kindergarten–1st Grade chosen, Science Writing shows three cards ("What I saw", "What I think will happen", "Why it happened") instead of menus, a large microphone button (in browsers with voice input) and a large text box. The result shows the praise, the next step, a large Read Aloud button and the stars; the longer lists are folded under "More for a grown-up to read". Photo Check gets larger buttons too.
