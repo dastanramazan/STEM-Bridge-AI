@@ -303,10 +303,21 @@
     /* progress since last attempt */
     .progress-panel{padding:14px 16px;border-radius:16px;margin-bottom:16px;background:var(--a3-bg);border:2px solid var(--a3);}
     .progress-panel-title{font-weight:800;font-size:.88rem;letter-spacing:.06em;text-transform:uppercase;color:var(--a3);margin-bottom:10px;}
-    .progress-list{list-style:none;display:grid;gap:7px;}
-    .progress-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;}
-    .progress-delta{font-weight:800;}
-    .progress-summary{margin-top:10px;color:var(--mut);line-height:1.55;}
+    .progress-best{font-weight:800;font-size:1.05rem;margin-bottom:2px;}
+    .progress-key{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 8px;font-size:.86rem;color:var(--mut);}
+    .progress-key i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:6px;vertical-align:1px;}
+    .progress-key .was,.pbar.was span{background:var(--star-off);}
+    .progress-key .now,.pbar.now span{background:var(--a1-ink);}
+    .progress-list{list-style:none;display:grid;gap:12px;}
+    .progress-row{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:4px;}
+    .progress-delta{font-weight:700;font-size:.92rem;color:var(--mut);}
+    .progress-delta.up{color:var(--ok-ink);}
+    .progress-nums{display:none;}
+    .show-nums .progress-nums{display:inline;}
+    .pbar{height:8px;border-radius:4px;background:var(--surf);margin-top:3px;overflow:hidden;}
+    .pbar span{display:block;height:100%;border-radius:4px;}
+    .progress-summary{color:var(--mut);line-height:1.55;}
+    @media print{.pbar span,.progress-key i{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
 
     /* loading + empty */
     .loading,.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:14px;text-align:center;color:var(--mut);}
@@ -2307,7 +2318,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.33.0';
+  const APP_VERSION = '0.34.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4081,7 +4092,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     const prev = getPrevAttempt(tool, matchDetail);
     const sim = prev && Array.isArray(prev.fp) ? fingerprintSimilarity(prev.fp, fp) : 0;
     if (prev && prev.fp && prev.fp.length && sim >= SAME_WORK) {
-      return '<div class="progress-panel"><div class="progress-summary">This is the same text you checked last time, so there is nothing new to compare. Change your work, then check it again to see your progress.</div></div>';
+      return '<div class="progress-panel"><div class="progress-summary">This is almost the same text you checked last time, so there is not enough new to compare. Change your work a little more, then check it again to see your progress.</div></div>';
     }
     savePrevAttempt(tool, matchDetail, currentScoreList, fp);
     if (!prev || !prev.fp || sim < REVISION) return ''; // first check, an older saved record, or a different piece of work
@@ -4103,28 +4114,36 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     const improved = rows.filter(r => r.delta > NOISE).length;
     const declined = rows.filter(r => r.delta < -NOISE).length;
 
+    // Two bars per area (last time, now) and a word for the change; the numbers follow "Show scores".
     const items = rows.map(r => {
-      if (Math.abs(r.delta) <= NOISE) {
-        return `<li><span>${escHtml(r.label)}</span><span>${r.prevScore} → ${r.currScore} <span class="progress-delta" style="color:var(--mut)">‒ about the same</span></span></li>`;
-      }
-      const color = r.delta > 0 ? 'var(--a3)' : 'var(--err)';
-      const arrow = r.delta > 0 ? '▲' : '▼';
-      const sign = r.delta > 0 ? '+' : '';
-      return `<li><span>${escHtml(r.label)}</span><span>${r.prevScore} → ${r.currScore} <span class="progress-delta" style="color:${color}">${arrow} ${sign}${r.delta}</span></span></li>`;
+      const up = r.delta > NOISE, down = r.delta < -NOISE;
+      const word = up ? '▲ ' + tx('went up') : down ? tx('lower this time') : tx('about the same');
+      return `<li>
+          <div class="progress-row"><span>${escHtml(progressLabel(r.label))}</span><span class="progress-delta${up ? ' up' : ''}">${escHtml(word)}<span class="progress-nums"> · ${r.prevScore} → ${r.currScore}</span></span></div>
+          <div aria-hidden="true"><div class="pbar was"><span style="width:${r.prevScore}%"></span></div><div class="pbar now"><span style="width:${r.currScore}%"></span></div></div>
+        </li>`;
     }).join('');
 
+    const best = rows.reduce((a, r) => r.delta > a.delta ? r : a, rows[0]);
+    const bestLine = best.delta > NOISE ? `<div class="progress-best">🎉 ${escHtml(tx('Biggest step up:'))} ${escHtml(progressLabel(best.label))}</div>` : '';
     let summary;
-    if (improved > declined) summary = `You improved in ${improved} of ${rows.length} area${rows.length === 1 ? '' : 's'} since your last attempt! 🎉`;
-    else if (declined > improved) summary = `${declined} of ${rows.length} area${rows.length === 1 ? '' : 's'} went down compared to your last attempt — that can happen with a harder attempt or a different focus.`;
+    if (improved > declined) summary = `You improved in ${improved} of ${rows.length} area${rows.length === 1 ? '' : 's'} since your last attempt!`;
+    else if (declined > improved) summary = 'Some areas were lower this time. That can happen when you try something harder or change your focus.';
     else if (improved > 0) summary = 'Some areas went up and some went down compared to your last attempt.';
-    else summary = `Your scores are about the same as your last attempt.`;
+    else summary = 'Your scores are about the same as your last attempt.';
 
     return `
       <div class="progress-panel">
         <div class="progress-panel-title">📈 Progress Since Last Attempt</div>
-        <ul class="progress-list">${items}</ul>
+        ${bestLine}
         <div class="progress-summary">${escHtml(summary)}</div>
+        <div class="progress-key" aria-hidden="true"><span><i class="was"></i>${escHtml(tx('Last time'))}</span><span><i class="now"></i>${escHtml(tx('Now'))}</span></div>
+        <ul class="progress-list">${items}</ul>
       </div>`;
+  }
+  // The same names as in the skills list below the panel.
+  function progressLabel(label) {
+    return tx(SKILL_LABELS[label] || { 'Code Quality': 'Code quality', 'Correctness': 'Working correctly', 'Grade Readiness': 'Fits your grade level' }[label] || label);
   }
 
   /* ════════════════════════════════════════
@@ -4430,9 +4449,16 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Saved ✓ Look in your Downloads folder.": "Guardado ✓ Búscalo en tu carpeta de Descargas.",
     "Progress Since Last Attempt": "Tu progreso desde el último intento",
     "about the same": "casi igual",
+    "went up": "subió",
+    "lower this time": "más bajo esta vez",
+    "Last time": "La última vez",
+    "Now": "Ahora",
+    "Biggest step up:": "Lo que más subió:",
+    "Some areas were lower this time.": "Algunas áreas bajaron esta vez.",
+    "That can happen when you try something harder or change your focus.": "Puede pasar cuando intentas algo más difícil o cambias de enfoque.",
     "Your scores are about the same as your last attempt.": "Tus puntajes son casi iguales a los del último intento.",
     "Some areas went up and some went down compared to your last attempt.": "Algunas áreas subieron y otras bajaron desde tu último intento.",
-    "This is the same text you checked last time, so there is nothing new to compare. Change your work, then check it again to see your progress.": "Es el mismo texto que revisaste la última vez, así que no hay nada nuevo que comparar. Cambia tu trabajo y revísalo otra vez para ver tu progreso.",
+    "This is almost the same text you checked last time, so there is not enough new to compare. Change your work a little more, then check it again to see your progress.": "Es casi el mismo texto que revisaste la última vez, así que hay poco nuevo que comparar. Cambia tu trabajo un poco más y revísalo otra vez para ver tu progreso.",
     "Example of a similar problem": "Ejemplo de un problema parecido",
     "This is a different problem. Use the idea in your own code.": "Es un problema diferente. Usa la idea en tu propio código.",
     "Try fixing it yourself first — click to reveal the corrected code": "Primero intenta corregirlo tú. Haz clic para ver el código corregido",
@@ -4668,8 +4694,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "As far as we know, Google's free Gemini tier may use submitted content to improve its products, while paid tiers do not. Check Google's current terms. For real student work, especially photos, use a paid or district-approved key.": "Hasta donde sabemos, el nivel gratis de Gemini de Google puede usar el contenido enviado para mejorar sus productos, y los niveles de pago no. Revisa los términos actuales de Google. Para trabajos reales de estudiantes, sobre todo fotos, usa una clave de pago o aprobada por el distrito.",
   };
   const ES_PATTERNS = [
-    [/^You improved in (\d+) of (\d+) areas? since your last attempt! 🎉$/, "¡Mejoraste en $1 de $2 áreas desde tu último intento! 🎉"],
-    [/^(\d+) of (\d+) areas? went down compared to your last attempt — that can happen with a harder attempt or a different focus\.$/, "$1 de $2 áreas bajaron desde tu último intento. Puede pasar con un intento más difícil o con otro enfoque."],
+    [/^You improved in (\d+) of (\d+) areas? since your last attempt!$/, "¡Mejoraste en $1 de $2 áreas desde tu último intento!"],
     [/^It has (\d+) assignments? right now\.$/, "Tareas en este momento: $1."],
     [/^Tries so far: (\d+)\.$/, "Intentos hasta ahora: $1."],
     [/^The request timed out after (\d+) seconds because the AI is slow right now\.$/, "La solicitud tardó más de $1 segundos porque la IA está lenta ahora."],
@@ -6463,7 +6488,7 @@ Return ONLY valid JSON (no markdown, no preamble):
 
   /* ── SHARED API CALL ──────────────────── */
   const API_TIMEOUT_MS = 75000; // the AI can think for a while on code, and the proxy may retry on top of that
-  const ANTHROPIC_MODEL = 'claude-sonnet-4-20250514';
+  const ANTHROPIC_MODEL = 'claude-sonnet-5-6';
   const GEMINI_MODEL = 'gemini-flash-latest';
 
   const ANTHROPIC_FRIENDLY_ERRORS = {
@@ -6549,16 +6574,21 @@ Return ONLY valid JSON (no markdown, no preamble):
       },
       body: JSON.stringify({
         model: ANTHROPIC_MODEL,
-        max_tokens: 1000,
+        max_tokens: 16000, // the model thinks before it answers, and that counts here too
+        output_config: { effort: 'medium' },
         system,
         messages: [{ role: 'user', content: userContent }]
       })
     });
-    if (!data.content?.[0]?.text) {
+    // The answer can start with thinking blocks, so only the text blocks are read.
+    const answer = (Array.isArray(data.content) ? data.content : []).filter(b => b.type === 'text').map(b => b.text).join('');
+    if (data.stop_reason === 'refusal') throw new Error('The AI provider declined to answer this request.');
+    if (!answer) {
+      if (!data.error) throw retryableError('The AI provider sent an empty answer. Please try again.');
       throw new Error(friendlyError(ANTHROPIC_FRIENDLY_ERRORS, data?.error?.type, data?.error?.message));
     }
     lastModelUsed = modelNameForLog(data.model || ANTHROPIC_MODEL);
-    return data.content[0].text;
+    return answer;
   }
 
   async function callGemini(system, userContent, apiKey, opts = {}) {
@@ -6577,7 +6607,7 @@ Return ONLY valid JSON (no markdown, no preamble):
         body: JSON.stringify({
           contents: [{ role: 'user', parts }],
           systemInstruction: { parts: [{ text: system }] },
-          generationConfig: { maxOutputTokens: images.length ? 8192 : 1000 }
+          generationConfig: { maxOutputTokens: images.length ? 8192 : 4096 } // hidden thinking counts here too
         })
       }, opts.timeoutMs);
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;

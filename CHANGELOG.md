@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.34.0] — 2026-12-22 — See Your Progress
+
+- **Progress as bars.** After a revision, each area shows two bars, "Last time" and "Now", with a word for the change ("went up", "about the same", "lower this time"). A line on top names the biggest step up. A lower result is said calmly, without red. The numbers appear with **Show scores**. English and Spanish.
+- As before, only the last attempt is compared, and only numbers are kept in the browser.
+- After a very small change the page now says the text is "almost the same" as last time; it used to say "the same".
+- **Fixed: "Use our own AI key" with Claude.** It named a model that Anthropic retired in June 2026, so it could not work. It now uses Claude Sonnet 5.6, reads answers that begin with the model's thinking, and leaves enough room for them. The room for a visitor's own Gemini key was raised for the same reason.
+
 ## [0.33.0] — 2026-12-22 — The Page in Spanish
 
 - **One language choice at the top of the page.** "🌐 English / Español" now changes the whole student page and the AI's feedback together. It replaces the separate "Feedback language" menu in the form and is remembered on the device.
