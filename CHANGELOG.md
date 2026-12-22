@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.33.0] — 2026-12-22 — The Page in Spanish
+
+- **One language choice at the top of the page.** "🌐 English / Español" now changes the whole student page and the AI's feedback together. It replaces the separate "Feedback language" menu in the form and is remembered on the device.
+- **What is in Spanish:** the greeting, tool cards, forms, buttons, hints, messages and errors, drafts, progress, joining a class, "Ask about your work", the student feedback form, and the Privacy and About windows. The writing and coding examples and the sample results have Spanish versions, and voice input (K–1) listens in Spanish.
+- **What stays in English:** Settings, the teacher area, grading a test with an answer key, the adult feedback form, and the video.
+- A result keeps the language it was asked in. Text without a translation stays in English. The translation was written by the project and has not yet been reviewed by a Spanish teacher.
+- The line under the name box now says what the teacher sees ("your name and scores, not your writing or code"); the old "never saved" was no longer exact once drafts are kept on the device.
+
 ## [0.32.0] — 2026-12-22 — Questions About Code
 
 - **Ask about your work in Coding Helper.** Under a Coding Helper result a student can now ask up to 5 questions about the hint, an error or an idea, as in Science Writing and Photo Check. The quick questions are "What does this error mean…", "Why is my next step important?" and "Can you explain this in easier words?" (also in Spanish).
