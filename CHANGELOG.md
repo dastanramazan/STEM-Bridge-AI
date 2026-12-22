@@ -6,6 +6,11 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## 2026-12-22 — The lesson page in the new look (no version change)
+
+- `lesson.html` now has the lab notebook look of the site, in light and dark. On a phone the two figures scroll sideways at a readable size instead of shrinking.
+- Its text matches the site again: a student's first name is recorded in the school's Sheet with the scores, a teacher's assignment can allow more help with code than hints, and the three ideas appear after a name is typed.
+
 ## [0.36.0] — 2026-12-22 — The Lab Notebook Look
 
 - **A first screen that says what this is.** A new visitor sees "One next step. Not the answer.", one sentence about the tool and a sheet with an invented example, then the name box. Once a name is saved, and on student devices, the page opens straight at the tools as before.
