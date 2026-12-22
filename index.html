@@ -126,9 +126,10 @@
     .mode-icon .ic{width:28px;height:28px;stroke-width:1.9;}
     #btn-writing .mode-icon{color:var(--a1-ink);} #btn-coding .mode-icon{color:var(--a2-ink);} #btn-photo .mode-icon{color:var(--photo-ink);}
     .ph-title{font-size:1.1rem;font-weight:800;}
-    .fb-lang-row{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:2px;border-bottom:1px dashed var(--border);}
-    .fb-lang-row .fl{margin:0;}
-    .fb-lang-row select{width:auto;min-height:40px;padding:6px 10px;margin:0;}
+    .lang-pick{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:0 8px 0 13px;min-height:42px;border:2px solid var(--border);background:var(--surf);}
+    .lang-pick:hover,.lang-pick:focus-within{border-color:var(--a1);}
+    .lang-pick select{width:auto;min-height:38px;margin:0;padding:4px 6px;border:none;background-color:transparent;font-weight:700;font-size:.92rem;cursor:pointer;}
+    .lang-pick option{background:var(--surf);color:var(--txt);}
     .ph-sub{font-size:.9rem;color:var(--mut);}
     .panel-body{padding:18px 20px 22px;}
     .out-body{padding:18px 20px 22px;min-height:340px;}
@@ -646,6 +647,12 @@
     <div class="logo-name">STEM <span class="cyan">Bridge</span> AI</div>
   </div>
   <nav class="topnav" aria-label="Main">
+    <label class="lang-pick"><span aria-hidden="true">🌐</span>
+      <select id="feedbackLang" aria-label="Language" onchange="setFeedbackLang(this.value)">
+        <option value="en" lang="en">English</option>
+        <option value="es" lang="es">Español</option>
+      </select>
+    </label>
     <span class="chip class-chip" id="classChip" hidden></span>
     <span class="chip teacher-chip" id="teacherModeChip" hidden>👩‍🏫 Teacher mode</span>
     <button class="chip dim adult-only" type="button" onclick="openAbout()">About</button>
@@ -678,7 +685,7 @@
         <button class="btn-main writing-btn" type="button" onclick="saveStudentName()">Let's go!</button>
         <span class="apikey-status" id="studentNameStatus"></span>
       </div>
-      <p class="hello-sub">Your teacher sees your name and scores. Your writing and code are never saved.</p>
+      <p class="hello-sub">Your teacher sees your name and scores, not your writing or code.</p>
     </div>
   </div>
   <div class="hello-known" id="helloKnown" hidden>
@@ -728,15 +735,6 @@
       </div>
     </div>
     <div class="panel-body">
-
-      <!-- ── FEEDBACK LANGUAGE (all three tools) ── -->
-      <div class="fb-lang-row">
-        <label class="fl" for="feedbackLang"><span aria-hidden="true">🌐</span> Feedback language</label>
-        <select id="feedbackLang" onchange="setFeedbackLang(this.value)">
-          <option value="en">English</option>
-          <option value="es" lang="es">Español</option>
-        </select>
-      </div>
 
       <!-- ── WRITING MODE ── -->
       <div id="writing-inputs">
@@ -797,14 +795,14 @@
           <div class="photo-hint" id="teacherPinMsg" role="status"></div>
         </div>
 
-        <div id="photoWorkNameWrap" hidden>
+        <div id="photoWorkNameWrap" lang="en" data-ui-lang="en" hidden>
           <label class="fl" for="photoWorkName">Student Name</label>
           <input type="text" id="photoWorkName" maxlength="60" autocomplete="off"
             placeholder="Name of the student whose work this is" style="margin-bottom:14px;" />
           <div class="recent-chips" id="recentChips"></div>
         </div>
 
-        <div id="photoCheckTypeWrap" hidden>
+        <div id="photoCheckTypeWrap" lang="en" data-ui-lang="en" hidden>
           <div class="fl" id="flCheckType">What are you checking?</div>
           <div role="group" aria-labelledby="flCheckType" class="role-pills">
             <button type="button" class="role-pill active" id="checkWriting" onclick="setCheckType('writing')">✍️ Writing</button>
@@ -817,7 +815,7 @@
           <select id="photoAssignType"></select>
         </div>
 
-        <div id="photoTestFields" hidden>
+        <div id="photoTestFields" lang="en" data-ui-lang="en" hidden>
           <label class="fl" for="keySelect">Answer Key</label>
           <select id="keySelect" onchange="onKeySelect()"></select>
           <div class="key-actions">
@@ -1031,7 +1029,7 @@
 </div>
 
 <!-- ═══════════════════════════════ SETTINGS MODAL ══ -->
-<div class="dash-overlay" id="settingsOverlay" hidden>
+<div class="dash-overlay" id="settingsOverlay" lang="en" data-ui-lang="en" hidden>
   <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="dash-head">
       <span id="settingsTitle">⚙️ Settings</span>
@@ -1200,7 +1198,7 @@
 </div>
 
 <!-- ═══════════════════════════════ TEACHER AREA MODAL ══ -->
-<div class="dash-overlay" id="teacherOverlay" hidden>
+<div class="dash-overlay" id="teacherOverlay" lang="en" data-ui-lang="en" hidden>
   <div class="dash-modal t-modal" role="dialog" aria-modal="true" aria-labelledby="teacherTitle">
     <div class="dash-head">
       <span id="teacherTitle">🍎 Teacher area</span>
@@ -1211,7 +1209,7 @@
 </div>
 
 <!-- ═══════════════════════════════ TEACHER DASHBOARD MODAL ══ -->
-<div class="dash-overlay" id="dashOverlay" hidden>
+<div class="dash-overlay" id="dashOverlay" lang="en" data-ui-lang="en" hidden>
   <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="dashTitle">
     <div class="dash-head">
       <span id="dashTitle">📊 Teacher Dashboard</span>
@@ -1272,7 +1270,7 @@
   </div>
 </div>
 
-<div class="dash-overlay" id="feedbackOverlay" hidden>
+<div class="dash-overlay" id="feedbackOverlay" lang="en" data-ui-lang="en" hidden>
   <div class="dash-modal" style="max-width:640px;" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
     <div class="dash-head">
       <span id="feedbackTitle">💬 Tell us what you think</span>
@@ -1533,6 +1531,7 @@
       const ok = document.getElementById('confirmOk');
       const cancel = document.getElementById('confirmCancel');
       const back = document.activeElement;
+      if (back && back.closest('[data-ui-lang="en"]')) overlay.dataset.uiLang = 'en'; else delete overlay.dataset.uiLang;
       document.getElementById('confirmTitle').textContent = title || 'Are you sure?';
       document.getElementById('confirmMsg').textContent = message;
       ok.textContent = okLabel || 'OK';
@@ -1655,7 +1654,7 @@
     const brand = document.getElementById('printBrand');
     const name = getStudentName();
     const date = new Date().toLocaleDateString(resultLang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    brand.textContent = tx('My feedback from STEM Bridge AI') + (showingSampleOnScreen() ? ' (sample)' : '') + (name ? ' · ' + name : '') + ' · ' + date;
+    brand.textContent = tx('My feedback from STEM Bridge AI') + (showingSampleOnScreen() ? (resultLang === 'es' ? ' (muestra)' : ' (sample)') : '') + (name ? ' · ' + name : '') + ' · ' + date;
     brand.hidden = false;
     document.body.classList.add('print-result');
     const done = () => { document.body.classList.remove('print-result'); brand.hidden = true; window.removeEventListener('afterprint', done); };
@@ -2308,7 +2307,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.32.0';
+  const APP_VERSION = '0.33.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2642,7 +2641,7 @@
   function formatDue(due) {
     if (!due) return '';
     const d = new Date(due + 'T00:00:00');
-    return isNaN(d.getTime()) ? escHtml(due) : d.toLocaleDateString(undefined, { dateStyle: 'medium' });
+    return isNaN(d.getTime()) ? escHtml(due) : d.toLocaleDateString(feedbackLang === 'es' ? 'es-US' : undefined, { dateStyle: 'medium' });
   }
 
   function renderTeacherSignedIn() {
@@ -2729,7 +2728,7 @@
     const cls = teacherData.classes.find(c => c.id === tr.classId);
     const head = `
       <div class="t-row" style="margin-bottom:12px;">
-        <div><b>Results: ${escHtml(cls ? cls.name : 'class')}</b><div class="dash-note" style="margin:0;">Names, tries and scores only. Students' writing and code are never saved.</div></div>
+        <div><b>Results: ${escHtml(cls ? cls.name : 'class')}</b><div class="dash-note" style="margin:0;">Names, tries and scores only. Students' writing and code are never saved in the Sheet.</div></div>
         <div class="photo-actions" style="margin:0;">
           <button type="button" class="apikey-btn" data-id="${escHtml(tr.classId)}" onclick="showClassResults(this.dataset.id)">Refresh</button>
           <button type="button" class="apikey-btn" onclick="closeClassResults()">← Back to classes</button>
@@ -3219,6 +3218,35 @@
     checkYourself: ['Run your new loop and count the lines it prints. Is the first one 1 and the last one 10?']
   };
 
+  const SAMPLE_WRITING_ES = {
+    scores: SAMPLE_WRITING.scores,
+    overallSummary: 'Hiciste una prueba justa y diste tiempos exactos para las tres temperaturas, así que es fácil confiar en tu resultado. Tu explicación sobre las moléculas de agua que se mueven más rápido va por buen camino.',
+    strengths: [
+      'Cambiaste solo una cosa (la temperatura del agua) y dejaste igual la cantidad de azúcar y la forma de revolver.',
+      'Diste medidas reales: 45 segundos, 2 minutos y 10 segundos, y 4 minutos y 30 segundos.',
+      'Conectaste el resultado con una causa: el calor hace que las moléculas se muevan más rápido.'
+    ],
+    improvements: [
+      'El último párrafo mezcla tu razonamiento con ideas para la próxima vez.',
+      'Probaste cada temperatura una sola vez, así que una prueba rara podría cambiar el resultado.',
+      'El informe no dice tu predicción antes de los resultados.'
+    ],
+    suggestions: [
+      'Prueba a dividir tu último párrafo en dos partes: una para tu razonamiento científico y otra para lo que cambiarías la próxima vez.',
+      'Piensa en cómo repetir cada temperatura varias veces haría más fuerte tu evidencia, y dilo.',
+      'Agrega cerca del principio una oración que diga qué esperabas que pasara y por qué.'
+    ],
+    checkYourself: ['Busca «disolver» y «movimiento de partículas» en tus apuntes o en tu libro y comprueba que tu explicación coincide.']
+  };
+  const SAMPLE_CODING_ES = {
+    quality: 78, correctness: 60, gradeReadiness: 85,
+    explanation: 'Tu ciclo funciona y hace exactamente lo que pide range(10). Mira bien dónde empieza a contar range y dónde se detiene. ¿Cuál es el primer número que te da? ¿Está incluido el último número que querías?',
+    whatIsGood: ['Tu ciclo es corto y fácil de leer.', 'Describiste con claridad lo que esperabas y lo que pasó en realidad.'],
+    issues: ['range puede recibir dos números: dónde empezar y dónde parar. ¿Cuáles dos te darían del 1 al 10?', 'Recuerda que el número donde se detiene no se imprime.'],
+    nextStep: ['Prueba range con dos números y predice el resultado antes de ejecutarlo.', 'Prueba un tercer número, como range(0, 10, 2), y mira qué cambia.', 'Explícale a un compañero por qué range(1, 11) imprime el 10 pero no el 11.'],
+    checkYourself: ['Ejecuta tu nuevo ciclo y cuenta las líneas que imprime. ¿La primera es 1 y la última es 10?']
+  };
+
   function showSampleResult() {
     const coding = currentMode === 'coding';
     // Put the example work in the box if it is empty, so the feedback has something to point at.
@@ -3231,8 +3259,8 @@
     lastCodePlan = { kind: 'none' }; // a sample never shows code
     showingSample = true;
     try {
-      if (coding) renderCodingFeedback(JSON.parse(JSON.stringify(SAMPLE_CODING)));
-      else renderWritingFeedback(JSON.parse(JSON.stringify(SAMPLE_WRITING)));
+      if (coding) renderCodingFeedback(JSON.parse(JSON.stringify(feedbackLang === 'es' ? SAMPLE_CODING_ES : SAMPLE_CODING)));
+      else renderWritingFeedback(JSON.parse(JSON.stringify(feedbackLang === 'es' ? SAMPLE_WRITING_ES : SAMPLE_WRITING)));
     } finally { showingSample = false; }
     // A sample can be saved as Word or printed too, so a visitor can see how those work. The file is marked "sample".
     if (lastFeedback) lastFeedback.sample = true;
@@ -3797,7 +3825,13 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
   /* ── SAMPLES ──────────────────────────── */
   function loadWritingSample() {
     const isK1 = document.getElementById('gradeW').value === 'K-1';
-    document.getElementById('writingText').value = isK1
+    document.getElementById('writingText').value = feedbackLang === 'es' ? (isK1
+      ? `El cubo de hielo se hizo chiquito y se volvió agua porque hacía calor.`
+      : `En nuestro experimento queríamos saber si la temperatura del agua afecta qué tan rápido se disuelve el azúcar. Pusimos 10 gramos de azúcar en tres vasos de agua a diferentes temperaturas: fría (10 °C), ambiente (25 °C) y caliente (60 °C). Revolvimos cada vaso de la misma manera y medimos cuánto tardó el azúcar en desaparecer por completo.
+
+Nuestros resultados mostraron que el agua caliente disolvió el azúcar en 45 segundos, el agua a temperatura ambiente tardó 2 minutos y 10 segundos, y el agua fría tardó 4 minutos y 30 segundos.
+
+Creo que esto pasa porque el calor hace que las moléculas de agua se muevan más rápido, así que chocan más con el azúcar y lo separan más rápido. Esto podría ser importante para cocinar y preparar bebidas. Si lo hiciera otra vez, probaría más temperaturas para ver si hay un patrón.`) : isK1
       ? `The ice cube got small and it turned into water because it was hot.`
       : `In our experiment, we wanted to find out if the temperature of water affects how fast sugar dissolves. We put 10 grams of sugar into three cups of water at different temperatures: cold (10°C), room temperature (25°C), and hot (60°C). We stirred each cup the same way and timed how long it took for the sugar to completely disappear.
 
@@ -3808,7 +3842,13 @@ I think this happens because heat makes the water molecules move faster, so they
   }
 
   function loadCodingSample() {
-    document.getElementById('codingText').value =
+    document.getElementById('codingText').value = feedbackLang === 'es' ?
+`Escribí este ciclo, pero imprime un número de más que no quiero. ¿Puedes explicarme por qué y corregirlo?
+
+for i in range(10):
+    print(i)
+
+Solo quiero que imprima del 1 al 10, pero imprime del 0 al 9. ¿Por qué range empieza en 0?` :
 `I wrote this loop but it prints one extra number I don't want. Can you explain why and fix it?
 
 for i in range(10):
@@ -3962,7 +4002,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     }
     const recognizer = new SpeechRecognitionAPI();
     activeRecognizer = recognizer;
-    recognizer.lang = 'en-US';
+    recognizer.lang = feedbackLang === 'es' ? 'es-US' : 'en-US';
     recognizer.interimResults = false;
     recognizer.continuous = false;
 
@@ -4199,21 +4239,25 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      The Word file is built entirely in the browser (a .docx is just a zip of
      XML files) and saved to the student's own device. Nothing is sent anywhere.
   ════════════════════════════════════════ */
-  /* ── Feedback language: English (default) or Spanish. Only the AI's feedback text changes;
-     the page itself, the score names and the student's own words stay as they are. ── */
+  /* ── Language: English (default) or Spanish, one choice for the page and for the AI's feedback.
+     The student's own words stay as they are. ── */
   const FEEDBACK_LANG_STORAGE = 'stemBridgeFeedbackLang';
   let feedbackLang = 'en';
   function initFeedbackLang() {
     feedbackLang = safeGet('local', FEEDBACK_LANG_STORAGE) === 'es' ? 'es' : 'en';
     document.getElementById('feedbackLang').value = feedbackLang;
+    watchPageLanguage();
+    applyPageLanguage();
   }
   function setFeedbackLang(v) {
     feedbackLang = v === 'es' ? 'es' : 'en';
     safeSet('local', FEEDBACK_LANG_STORAGE, feedbackLang === 'es' ? 'es' : '');
+    applyPageLanguage();
+    if (document.querySelector('#output-body .sample-note')) showSampleResult(); // the sample exists in both languages
   }
   /* ── Fixed words on a result (section names, level names, the "check this yourself" box, the Word file).
      They follow the language the feedback was asked for, set when the result is drawn, so a Spanish result
-     does not mix Spanish text with English labels. Buttons and menus stay in English. ── */
+     does not mix Spanish text with English labels. The rest of the page is in ES_PAGE below. ── */
   let resultLang = 'en';
   const ES_UI = {
     'Your next step': 'Tu próximo paso', 'Show scores': 'Mostrar puntajes', 'Copy code': 'Copiar código', 'Copied ✓': 'Copiado ✓', 'Selected: press Ctrl+C': 'Seleccionado: pulsa Ctrl+C', 'Fix it now': 'Corrígelo ahora', 'Good question': '¡Buena pregunta', "How you're doing": 'Cómo vas', "What's working": 'Lo que va bien',
@@ -4245,8 +4289,494 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     'Please type a question first.': 'Primero escribe una pregunta.',
     'You have asked all the questions for this work. Check your work again to ask more.': 'Ya hiciste todas las preguntas para este trabajo. Revisa tu trabajo otra vez para hacer más.'
   };
-  function tx(en) { return resultLang === 'es' && ES_UI[en] ? ES_UI[en] : en; }
+  function tx(en) { return resultLang === 'es' ? ES_UI[en] || ES_PAGE[en] || en : en; }
   function skillLabel(key) { return tx(SKILL_LABELS[key] || key); }
+
+  /* ── The page in Spanish. The page is written in English; these are the Spanish words for what a student
+     sees. Text is matched whole (or sentence by sentence), so anything not listed simply stays in English.
+     When an English text on the page changes, change its key here too. Settings, the teacher area and the
+     adult form are marked data-ui-lang="en" and stay in English. ── */
+  const ES_PAGE = {
+    "Skip to the tools": "Ir a las herramientas",
+    "Main": "Principal",
+    "Language": "Idioma",
+    "Teacher mode": "Modo maestro",
+    "About": "Acerca de",
+    "Settings": "Configuración",
+    "Teacher": "Maestros",
+    "Exit teacher mode": "Salir del modo maestro",
+    "Free AI feedback on science writing, code, and paper work, for grades K–12.": "Retroalimentación gratis con IA sobre escritura científica, código y trabajos en papel, para los grados K–12.",
+    "It gives hints, not answers.": "Da pistas, no respuestas.",
+    "Play the 1-minute tour": "Reproducir el recorrido de 1 minuto",
+    "New here? Watch the 1-minute tour": "¿Es tu primera vez? Mira el recorrido de 1 minuto",
+    "Type your name, pick a tool, add your work, and read the feedback.": "Escribe tu nombre, elige una herramienta, agrega tu trabajo y lee la retroalimentación. (Video en inglés)",
+    "Watch (1 min)": "Ver (1 min)",
+    "Hide the tour": "Ocultar el recorrido",
+    "Hi there! 👋 What's your name?": "¡Hola! 👋 ¿Cómo te llamas?",
+    "Type your name": "Escribe tu nombre",
+    "Your name": "Tu nombre",
+    "Let's go!": "¡Vamos!",
+    "Saved": "Guardado",
+    "Your teacher sees your name and scores, not your writing or code.": "Tu maestro o maestra ve tu nombre y tus puntajes, no tu escritura ni tu código.",
+    "Hi,": "¡Hola,",
+    "! 👋 What would you like help with?": "! 👋 ¿Con qué quieres ayuda?",
+    "Using free AI access": "Usas el acceso gratis a la IA",
+    "Add your AI key in Settings to begin": "Agrega tu clave de IA en Configuración para empezar",
+    "Not you?": "¿No eres tú?",
+    "Have a class code?": "¿Tienes un código de clase?",
+    "AI is a helper, not a crutch.": "La IA es una ayuda, no hace el trabajo por ti.",
+    "Try it yourself first, check what the AI says (it can be wrong), and make the work your own.": "Primero inténtalo tú, comprueba lo que dice la IA (puede equivocarse) y haz que el trabajo sea tuyo.",
+    "Got it": "Entendido",
+    "Science Writing": "Escritura científica",
+    "Coding Helper": "Ayuda con código",
+    "Photo Check": "Revisión con foto",
+    "Friendly feedback on your lab report or explanation": "Comentarios amables sobre tu informe de laboratorio o explicación",
+    "Hints that help you fix your code yourself": "Pistas para que corrijas tu código tú mismo",
+    "Take a picture of your paper work": "Toma una foto de tu trabajo en papel",
+    "Your Writing": "Tu escritura",
+    "Paste your science writing": "Pega tu escritura científica",
+    "Your Feedback": "Tu retroalimentación",
+    "What's working and what to try next": "Lo que va bien y qué probar ahora",
+    "Your feedback will show up here. You'll see what's working and one next step.": "Tu retroalimentación aparecerá aquí. Verás lo que va bien y un próximo paso.",
+    "Your Code": "Tu código",
+    "Paste your code or ask a question": "Pega tu código o haz una pregunta",
+    "Your Help": "Tu ayuda",
+    "Hints so you can fix it yourself": "Pistas para que lo corrijas tú",
+    "Your help will show up here. We give hints first, so you can try it yourself.": "Tu ayuda aparecerá aquí. Primero damos pistas, para que lo intentes tú.",
+    "Photo of Your Work": "Foto de tu trabajo",
+    "Take a picture of paper work": "Toma una foto de un trabajo en papel",
+    "We read the page, then give feedback": "Leemos la página y luego damos retroalimentación",
+    "Take a picture of the paper work above to get started.": "Para empezar, toma una foto del trabajo en papel.",
+    "Science Writing demo: paste writing, click Check my writing, read feedback": "Demostración de Escritura científica: pega el texto, revisa y lee la retroalimentación",
+    "Coding Helper demo: paste code, click Help me with my code, get hints": "Demostración de Ayuda con código: pega el código, pide ayuda y recibe pistas",
+    "Photo Check demo: add a photo of paper work, click Check the Work, read feedback": "Demostración de Revisión con foto: agrega una foto, revisa el trabajo y lee la retroalimentación",
+    "What kind of writing is it?": "¿Qué tipo de texto es?",
+    "Lab Report": "Informe de laboratorio",
+    "Research Essay": "Ensayo de investigación",
+    "Scientific Explanation": "Explicación científica",
+    "Hypothesis Statement": "Hipótesis",
+    "Data Analysis Write-up": "Análisis de datos",
+    "Engineering Notebook Entry (robotics)": "Cuaderno de ingeniería (robótica)",
+    "What grade are you in?": "¿En qué grado estás?",
+    "Kindergarten–1st Grade": "Kínder–1.er grado",
+    "2nd Grade": "2.º grado",
+    "Elementary 3–5": "Primaria, grados 3–5",
+    "Middle School 6–8": "Secundaria (middle school), grados 6–8",
+    "High School 9–10": "Preparatoria (high school), grados 9–10",
+    "High School 11–12": "Preparatoria (high school), grados 11–12",
+    "Paste your writing here": "Pega tu texto aquí",
+    "Speak Instead of Type": "Hablar en vez de escribir",
+    "Listening… (click to stop)": "Escuchando… (haz clic para parar)",
+    "Voice input isn't available in this browser. For this age, it works best if a teacher or parent types what the child says out loud.": "La entrada por voz no está disponible en este navegador. A esta edad, lo mejor es que un maestro o familiar escriba lo que el niño o la niña dice en voz alta.",
+    "Paste your writing here… Example: 'In our experiment, we tested whether temperature affects how fast sugar dissolves. We used three cups at 10°C, 25°C, and 60°C…'": "Pega tu texto aquí…\n\nEjemplo: «En nuestro experimento probamos si la temperatura afecta qué tan rápido se disuelve el azúcar. Usamos tres vasos a 10 °C, 25 °C y 60 °C…»",
+    "Type or speak what happened… Example: \"It got hot.\" or \"The ice melted.\"": "Escribe o di lo que pasó…\n\nEjemplo: «Se calentó.» o «El hielo se derritió.»",
+    "characters": "caracteres",
+    "Clear": "Borrar",
+    "Check my writing": "Revisar mi texto",
+    "Fill in an example": "Poner un ejemplo",
+    "See a sample result": "Ver un resultado de muestra",
+    "Your draft is saved on this device for 3 days.": "Tu borrador queda guardado en este dispositivo por 3 días.",
+    "Your draft was brought back. It stays on this device for 3 days.": "Recuperamos tu borrador. Queda en este dispositivo por 3 días.",
+    "Clear your text?": "¿Borrar tu texto?",
+    "Clear the text in this box? Your saved draft is deleted too.": "¿Quieres borrar el texto de este cuadro? También se borra tu borrador guardado.",
+    "Cancel": "Cancelar",
+    "Are you sure?": "¿Seguro?",
+    "K-5 students learn coding with block-based tools like Scratch or CodeMonkey — try Science Writing for that age range instead.": "Los estudiantes de K–5 aprenden a programar con bloques, como Scratch o CodeMonkey. Para esa edad, prueba Escritura científica.",
+    "Which programming language?": "¿Qué lenguaje de programación?",
+    "What do you need?": "¿Qué necesitas?",
+    "Check my code": "Revisar mi código",
+    "Explain an idea": "Explicar una idea",
+    "Fix an error": "Resolver un error",
+    "Paste your code or question here": "Pega tu código o tu pregunta aquí",
+    "Paste your code or question here… Example: 'Why does my for loop run one extra time? for i in range(5): print(i)'": "Pega tu código o tu pregunta aquí…\n\nEjemplo: «¿Por qué mi ciclo for se repite una vez de más? for i in range(5): print(i)»",
+    "Tab adds 4 spaces, Shift+Tab removes them. To leave the box with the keyboard, press Esc, then Tab.": "Tab agrega 4 espacios y Shift+Tab los quita. Para salir del cuadro con el teclado, presiona Esc y luego Tab.",
+    "Help me with my code": "Ayúdame con mi código",
+    "Who is taking the photo?": "¿Quién toma la foto?",
+    "Teacher grading": "Maestro que califica",
+    "My own work": "Mi propio trabajo",
+    "Assignment Type": "Tipo de trabajo",
+    "Grade Level": "Grado",
+    "Photos of the work (up to 4 pages)": "Fotos del trabajo (hasta 4 páginas)",
+    "Take Photo": "Tomar foto",
+    "Choose Photo": "Elegir foto",
+    "Live camera": "Cámara en vivo",
+    "Choose a camera": "Elegir una cámara",
+    "Make the writing clearer": "Aclarar la escritura",
+    "Capture page": "Capturar página",
+    "(or press Space)": "(o presiona Espacio)",
+    "Close camera": "Cerrar cámara",
+    "Photograph just the page, flat and in good light — no faces, and cover the student's name if you can. Photos are sent to the AI to read and are not saved by this app.": "Fotografía solo la página, plana y con buena luz. Sin caras y, si puedes, tapa el nombre del estudiante. Las fotos se envían a la IA para que las lea y esta aplicación no las guarda.",
+    "Check the Work": "Revisar el trabajo",
+    "Clear photos": "Quitar fotos",
+    "Starting the camera…": "Iniciando la cámara…",
+    "Put your page under the camera, then press Capture.": "Pon tu página bajo la cámara y presiona Capturar.",
+    "The camera is still starting. One moment…": "La cámara todavía se está iniciando. Un momento…",
+    "The camera is blocked. Click the camera icon in the address bar and choose Allow. Some school computers block cameras: ask your teacher or tech helper.": "La cámara está bloqueada. Haz clic en el ícono de la cámara en la barra de direcciones y elige Permitir. Algunas computadoras escolares bloquean la cámara: pide ayuda a tu maestro o al equipo técnico.",
+    "No camera found. Plug in your document camera, then try again.": "No se encontró ninguna cámara. Conecta tu cámara de documentos e inténtalo de nuevo.",
+    "The camera is being used by another app or tab. Close it, then try again.": "Otra aplicación o pestaña está usando la cámara. Ciérrala e inténtalo de nuevo.",
+    "Couldn't start the camera. Please try again, or use Choose Photo instead.": "No se pudo iniciar la cámara. Inténtalo de nuevo o usa Elegir foto.",
+    "This browser can't use a live camera here. Use Take Photo or Choose Photo instead.": "Este navegador no puede usar la cámara en vivo aquí. Usa Tomar foto o Elegir foto.",
+    "Try taking it again, or pick a different one.": "Toma la foto de nuevo o elige otra.",
+    "Checking…": "Revisando…",
+    "Reading your writing…": "Leyendo tu texto…",
+    "Looking at your code…": "Mirando tu código…",
+    "Reading the handwriting and scoring the work…": "Leyendo la letra y revisando el trabajo…",
+    "Still working.": "Sigue trabajando.",
+    "The AI is taking longer than usual.": "La IA está tardando más de lo normal.",
+    "Read Feedback Aloud": "Leer en voz alta",
+    "Stop Reading": "Parar la lectura",
+    "Save as Word": "Guardar como Word",
+    "Include my work in the file": "Incluir mi trabajo en el archivo",
+    "Saved ✓ Look in your Downloads folder.": "Guardado ✓ Búscalo en tu carpeta de Descargas.",
+    "Progress Since Last Attempt": "Tu progreso desde el último intento",
+    "about the same": "casi igual",
+    "Your scores are about the same as your last attempt.": "Tus puntajes son casi iguales a los del último intento.",
+    "Some areas went up and some went down compared to your last attempt.": "Algunas áreas subieron y otras bajaron desde tu último intento.",
+    "This is the same text you checked last time, so there is nothing new to compare. Change your work, then check it again to see your progress.": "Es el mismo texto que revisaste la última vez, así que no hay nada nuevo que comparar. Cambia tu trabajo y revísalo otra vez para ver tu progreso.",
+    "Example of a similar problem": "Ejemplo de un problema parecido",
+    "This is a different problem. Use the idea in your own code.": "Es un problema diferente. Usa la idea en tu propio código.",
+    "Try fixing it yourself first — click to reveal the corrected code": "Primero intenta corregirlo tú. Haz clic para ver el código corregido",
+    "Corrected / Improved Code": "Código corregido o mejorado",
+    "Your next check will include it.": "Tu próxima revisión la incluirá.",
+    "Change your code and check it again.": "Cambia tu código y revísalo otra vez.",
+    "The fix unlocks after 2 tries.": "La solución se desbloquea después de 2 intentos.",
+    "What the AI read from the photo": "Lo que la IA leyó en la foto",
+    "(nothing could be read)": "(no se pudo leer nada)",
+    "Reading handwriting can go wrong. Compare this with the paper before trusting the feedback.": "La lectura de letra a mano puede fallar. Compara esto con el papel antes de confiar en la retroalimentación.",
+    "This photo was hard to read, so the scores below may not be reliable. Please retake it flat, in good light, and close enough to read the writing.": "Esta foto fue difícil de leer, así que los puntajes de abajo pueden no ser confiables. Tómala de nuevo con la página plana, buena luz y de cerca.",
+    "Some of the writing was unclear to the AI. Check what it read below against the paper.": "La IA no leyó bien una parte del texto. Compara lo que leyó, abajo, con el papel.",
+    "This is a sample.": "Esto es una muestra.",
+    "It was written in advance for our example lab report to show what feedback looks like. It did not use the AI, and nothing was sent anywhere. You can still try Save as Word or Print to see how they work.": "Se escribió de antemano para nuestro informe de ejemplo y enseña cómo se ve la retroalimentación. No usó la IA y no se envió nada. Puedes probar Guardar como Word o Imprimir para ver cómo funcionan.",
+    "It was written in advance for our example question to show what feedback looks like. It did not use the AI, and nothing was sent anywhere. You can still try Save as Word or Print to see how they work.": "Se escribió de antemano para nuestra pregunta de ejemplo y enseña cómo se ve la retroalimentación. No usó la IA y no se envió nada. Puedes probar Guardar como Word o Imprimir para ver cómo funcionan.",
+    "Close sample": "Cerrar muestra",
+    "(sample)": "(muestra)",
+    "Corrected code (I tried it myself first)": "Código corregido (primero lo intenté yo)",
+    "Please type your name in the box near the top of the page first.": "Primero escribe tu nombre en el cuadro de la parte de arriba de la página.",
+    "Please write a few words about what you saw first.": "Primero escribe unas palabras sobre lo que viste.",
+    "Please write a little more first: at least 40 letters and spaces.": "Primero escribe un poco más: por lo menos 40 letras y espacios.",
+    "Please paste your code or type a question first (at least 20 characters).": "Primero pega tu código o escribe una pregunta (por lo menos 20 caracteres).",
+    "Try again": "Intentar de nuevo",
+    "Use free access instead": "Usar el acceso gratis",
+    "Please try again.": "Inténtalo de nuevo.",
+    "Something went wrong.": "Algo salió mal.",
+    "That didn't go through.": "No se pudo enviar.",
+    "Please try again later.": "Inténtalo más tarde.",
+    "Something went wrong talking to the AI service.": "Algo salió mal al conectar con el servicio de IA.",
+    "Your API key is invalid or missing.": "Tu clave de API no es válida o falta.",
+    "Your API key doesn't have permission for this.": "Tu clave de API no tiene permiso para esto.",
+    "The AI model could not be found.": "No se encontró el modelo de IA.",
+    "You've sent too many requests.": "Enviaste demasiadas solicitudes.",
+    "The AI service is busy right now.": "El servicio de IA está ocupado ahora.",
+    "There was a problem with the request.": "Hubo un problema con la solicitud.",
+    "The AI service had an internal error.": "El servicio de IA tuvo un error interno.",
+    "The AI service is very busy right now.": "El servicio de IA está muy ocupado ahora.",
+    "The AI provider is busy right now.": "El proveedor de IA está ocupado ahora.",
+    "Your text is still here.": "Tu texto sigue aquí.",
+    "Wait a minute, then press Try again.": "Espera un minuto y presiona Intentar de nuevo.",
+    "A shorter piece of code or text is quicker.": "Un texto o código más corto es más rápido.",
+    "The AI service sent back a reply the page could not read.": "El servicio de IA envió una respuesta que la página no pudo leer.",
+    "This is usually temporary.": "Casi siempre es algo pasajero.",
+    "Wait a minute and try again.": "Espera un minuto e inténtalo de nuevo.",
+    "Could not reach the AI service.": "No se pudo conectar con el servicio de IA.",
+    "Check your internet connection and try again.": "Revisa tu conexión a internet e inténtalo de nuevo.",
+    "If you are on a school or work network or VPN, it may be blocking script.google.com; try another network or a private window.": "Si usas una red de la escuela o del trabajo, o una VPN, puede estar bloqueando script.google.com; prueba otra red o una ventana privada.",
+    "Could not understand the AI response — it was not valid JSON.": "No se pudo entender la respuesta de la IA.",
+    "AI response was not a valid object.": "La respuesta de la IA llegó incompleta.",
+    "AI response is missing the score breakdown.": "La respuesta de la IA llegó sin puntajes.",
+    "AI response contains an invalid score entry.": "La respuesta de la IA tiene un puntaje que no es válido.",
+    "AI response is missing the overall summary.": "La respuesta de la IA llegó sin resumen.",
+    "AI response is missing strengths, improvements, or suggestions.": "La respuesta de la IA llegó incompleta.",
+    "AI response is missing an explanation.": "La respuesta de la IA llegó sin explicación.",
+    "AI response is missing next steps.": "La respuesta de la IA llegó sin próximos pasos.",
+    "AI response is missing the text it read from the photo.": "La respuesta de la IA llegó sin el texto leído de la foto.",
+    "The AI provider declined to answer this request.": "El proveedor de IA no quiso responder a esta solicitud.",
+    "The AI provider sent an empty answer.": "El proveedor de IA envió una respuesta vacía.",
+    "Come back tomorrow!": "¡Vuelve mañana!",
+    "Please try again tomorrow.": "Inténtalo de nuevo mañana.",
+    "This computer has asked all of today's questions.": "Esta computadora ya hizo todas las preguntas de hoy.",
+    "Your school has used all of today's questions.": "Tu escuela ya usó todas las preguntas de hoy.",
+    "This computer has reached today's limit for the free AI connection.": "Esta computadora llegó al límite de hoy de la conexión gratis a la IA.",
+    "Your school has reached today's limit for the free AI connection.": "Tu escuela llegó al límite de hoy de la conexión gratis a la IA.",
+    "This school's AI key isn't set up yet.": "La clave de IA de esta escuela todavía no está configurada.",
+    "Please ask your administrator to finish the setup (Google Sheet menu: STEM Bridge AI > Set up).": "Pide a tu administrador que termine la configuración (menú de la hoja de Google: STEM Bridge AI > Set up).",
+    "Something went wrong on the server.": "Algo salió mal en el servidor.",
+    "Join your class": "Únete a tu clase",
+    "Close": "Cerrar",
+    "Type the 4-character class code your teacher gave you.": "Escribe el código de clase de 4 caracteres que te dio tu maestro o maestra.",
+    "Class code": "Código de clase",
+    "Find my class": "Buscar mi clase",
+    "Looking for your class…": "Buscando tu clase…",
+    "A class code has 4 letters or numbers, like K7M2.": "Un código de clase tiene 4 letras o números, como K7M2.",
+    "Check it and try again.": "Revísalo e inténtalo de nuevo.",
+    "That class code wasn't found.": "No se encontró ese código de clase.",
+    "Check it with your teacher.": "Compruébalo con tu maestro o maestra.",
+    "Too many wrong class codes were tried.": "Se probaron demasiados códigos equivocados.",
+    "Please wait a few minutes and try again.": "Espera unos minutos e inténtalo de nuevo.",
+    "Couldn't reach your school's server.": "No se pudo conectar con el servidor de tu escuela.",
+    "Couldn't load the class.": "No se pudo cargar la clase.",
+    "This page is not connected to a school.": "Esta página no está conectada a una escuela.",
+    "Classes work after your teacher gives you your school's link.": "Las clases funcionan después de que tu maestro o maestra te da el enlace de tu escuela.",
+    "Ask your teacher for the class link.": "Pídele el enlace de la clase.",
+    "This school hasn't switched on classes yet.": "Esta escuela todavía no activó las clases.",
+    "Ask your teacher.": "Pregunta a tu maestro o maestra.",
+    "Join": "¿Unirte a",
+    "Your teacher will see your name and scores for this class.": "Tu maestro o maestra verá tu nombre y tus puntajes de esta clase.",
+    "Only join if this is your class.": "Únete solo si esta es tu clase.",
+    "Yes, join": "Sí, unirme",
+    "No, thanks": "No, gracias",
+    "Your class:": "Tu clase:",
+    "Leave class": "Salir de la clase",
+    "Loading your assignments…": "Cargando tus tareas…",
+    "No assignments yet.": "Todavía no hay tareas.",
+    "You can still use any tool below.": "Puedes usar cualquier herramienta de abajo.",
+    "Start": "Empezar",
+    "Stop working on this": "Dejar esta tarea",
+    "Science writing": "Escritura científica",
+    "Coding": "Código",
+    "Hints only (recommended)": "Solo pistas",
+    "Hints and an example of a similar problem": "Pistas y un ejemplo de un problema parecido",
+    "Show the fix after 2 tries": "Mostrar la solución después de 2 intentos",
+    "Connect to a school?": "¿Conectar con una escuela?",
+    "Checking this link…": "Comprobando este enlace…",
+    "This link connects STEM Bridge AI to": "Este enlace conecta STEM Bridge AI con el servidor propio de",
+    "'s own server.": ".",
+    "Your name and scores will be saved in that school's Google Sheet, and what you write is sent to that school's AI connection. Only continue if your teacher gave you this link.": "Tu nombre y tus puntajes se guardarán en la hoja de Google de esa escuela, y lo que escribas se enviará a la conexión de IA de esa escuela. Continúa solo si tu maestro o maestra te dio este enlace.",
+    "Yes, connect": "Sí, conectar",
+    "Please share your feedback": "Danos tu opinión",
+    "Help us improve STEM Bridge AI": "Ayúdanos a mejorar STEM Bridge AI",
+    "Please share your feedback if you can. It takes about a minute, and it helps us improve this tool.": "Si puedes, danos tu opinión. Toma más o menos un minuto y nos ayuda a mejorar esta herramienta.",
+    "I'm a teacher, parent, or school leader": "Soy maestro/a, familiar o directivo/a",
+    "Not now": "Ahora no",
+    "Tell us what you think": "Cuéntanos qué piensas",
+    "Close this form": "Cerrar este formulario",
+    "Loading…": "Cargando…",
+    "Couldn't reach the server just now.": "No se pudo conectar con el servidor.",
+    "Please try again in a little while.": "Inténtalo de nuevo en un rato.",
+    "This form isn't switched on yet. Thank you for wanting to help!": "Este formulario todavía no está activado. ¡Gracias por querer ayudar!",
+    "You already sent your answers today. Thank you! 💙": "Ya enviaste tus respuestas hoy. ¡Gracias! 💙",
+    "You already sent your answers.": "Ya enviaste tus respuestas.",
+    "This is for students. It is": "Esto es para estudiantes. Es",
+    "anonymous": "anónimo",
+    ": please do not type your name. It takes less than a minute.": ": por favor, no escribas tu nombre. Toma menos de un minuto.",
+    "1. Did you like using STEM Bridge AI?": "1. ¿Te gustó usar STEM Bridge AI?",
+    "2. Was the feedback easy to understand?": "2. ¿Fue fácil entender la retroalimentación?",
+    "3. Did it help you with your work?": "3. ¿Te ayudó con tu trabajo?",
+    "Not really": "No mucho",
+    "A little": "Un poco",
+    "Yes!": "¡Sí!",
+    "Hard": "Difícil",
+    "OK": "Bien",
+    "Easy": "Fácil",
+    "No": "No",
+    "A bit": "Un poco",
+    "Your school (optional)": "Tu escuela (opcional)",
+    "For example: Lincoln Middle School": "Por ejemplo: Lincoln Middle School",
+    "Type only the name of your school, not your own name. This helps us see where answers come from.": "Escribe solo el nombre de tu escuela, no el tuyo. Así vemos de dónde vienen las respuestas.",
+    "Send": "Enviar",
+    "Sending…": "Enviando…",
+    "Please pick a face for at least one question.": "Elige una carita en por lo menos una pregunta.",
+    "Please type only the name of your school.": "Escribe solo el nombre de tu escuela.",
+    "Your answers help us make STEM Bridge AI better.": "Tus respuestas nos ayudan a mejorar STEM Bridge AI.",
+    "Lots of answers are arriving right now.": "Están llegando muchas respuestas ahora.",
+    "Free and open source · MIT License · v": "Gratis y de código abierto · Licencia MIT · v",
+    "Privacy": "Privacidad",
+    "Rate this tool": "Califica esta herramienta",
+    "For teachers": "Para maestros",
+    "Enter your school's teacher PIN to open teacher mode in this tab.": "Escribe el PIN de maestro de tu escuela para abrir el modo maestro en esta pestaña.",
+    "Teacher PIN": "PIN de maestro",
+    "Open": "Abrir",
+    "Type the PIN first.": "Primero escribe el PIN.",
+    "Incorrect PIN.": "PIN incorrecto.",
+    "Couldn't check the PIN.": "No se pudo comprobar el PIN.",
+    "Check your connection and try again.": "Revisa tu conexión e inténtalo de nuevo.",
+    "Too many wrong PIN attempts.": "Demasiados intentos con un PIN equivocado.",
+    "Please wait 15 minutes and try again.": "Espera 15 minutos e inténtalo de nuevo.",
+    "Teacher mode needs the school's script, and none is connected.": "El modo maestro necesita el script de la escuela, y no hay ninguno conectado.",
+    "One minute, with captions in the picture: type your name, pick a tool, add your work, check it, read the feedback.": "Un minuto, en inglés y con subtítulos en inglés: escribe tu nombre, elige una herramienta, agrega tu trabajo, revísalo y lee la retroalimentación.",
+    "Quick start: how to use STEM Bridge AI in one minute": "Inicio rápido: cómo usar STEM Bridge AI en un minuto (en inglés)",
+    "Privacy at a glance": "Resumen de privacidad",
+    "Close privacy summary": "Cerrar el resumen de privacidad",
+    "For teachers and school administrators.": "Para maestros y administradores escolares.",
+    "This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.": "Esto no es asesoría legal ni una certificación de FERPA o COPPA. Cada escuela decide si esta herramienta cumple sus reglas. Esta es una traducción; la versión principal es la de inglés.",
+    "What students enter": "Lo que escriben los estudiantes",
+    "A first name (saved only in their own browser) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.": "Un nombre (guardado solo en su propio navegador) y su texto, su código o una foto de un trabajo en papel. Un formulario corto para estudiantes hace tres preguntas con caritas y pide, si quieren, el nombre de su escuela; no pide nombre, correo ni texto libre. Debajo de un resultado, un clic en «¿Te ayudó esta retroalimentación?» 👍/👎 guarda solo la herramienta, la respuesta y la versión de la aplicación; el código del dispositivo se envía solo para limitar repeticiones y no se guarda. Las preguntas que un estudiante hace sobre su retroalimentación van a la misma IA y no se guardan.",
+    "Where it goes": "A dónde va",
+    "What your school's Google Sheet records": "Lo que registra la hoja de Google de tu escuela",
+    "Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.": "Nombre, fecha y hora, herramienta, grado, puntajes, el código de clase y la tarea (si el estudiante se unió a una clase), un código aleatorio del dispositivo y el nombre del modelo de IA. Nunca el texto, el código, las fotos ni las claves de respuestas.",
+    "What stays on the device": "Lo que se queda en el dispositivo",
+    "The name, last scores, a number-only fingerprint used for the progress panel, and a teacher's answer keys and class list. A draft of the text in the Science Writing or Coding Helper box is kept in this browser so a refresh does not lose it; it is never sent or logged, and it is deleted after 3 days, by \"Clear\", or when someone presses \"Not you?\". Photos exist only in memory while in use.": "El nombre, los últimos puntajes, una huella hecha solo de números para el panel de progreso, y las claves de respuestas y la lista de clase de un maestro. Un borrador del texto de Escritura científica o Ayuda con código se guarda en este navegador para que no se pierda al recargar; el borrador nunca se envía ni se registra, y se borra después de 3 días, con «Borrar» o cuando alguien presiona «¿No eres tú?». Las fotos existen solo en la memoria mientras se usan.",
+    "Accounts": "Cuentas",
+    "None for students. Teachers may sign in with Google; their email, name, classes, and assignments are kept in your school's Sheet.": "Ninguna para estudiantes. Los maestros pueden iniciar sesión con Google; su correo, nombre, clases y tareas se guardan en la hoja de tu escuela.",
+    "The AI provider matters most": "Lo más importante es el proveedor de IA",
+    "No ads, analytics, or trackers": "Sin anuncios, analíticas ni rastreadores",
+    "GitHub, which hosts the page, sees ordinary visit logs such as IP addresses.": "GitHub, donde está alojada la página, ve los registros normales de visitas, como direcciones IP.",
+    "Before using it with students": "Antes de usarla con estudiantes",
+    "☐ Use a paid or district-approved AI key.": "☐ Usa una clave de IA de pago o aprobada por el distrito.",
+    "☐ Get any consent your school requires, especially for students under 13.": "☐ Consigue los permisos que pida tu escuela, sobre todo para menores de 13 años.",
+    "☐ Photograph only the page: no faces, and cover names.": "☐ Fotografía solo la página: sin caras y con los nombres tapados.",
+    "☐ Delete Sheet rows when you no longer need them.": "☐ Borra las filas de la hoja cuando ya no las necesites.",
+    "Deleting data": "Borrar datos",
+    "Delete the rows in your Sheet. Clear the browser's site data. For anything an AI provider received, follow that provider's deletion process.": "Borra las filas de tu hoja. Borra los datos del sitio en el navegador. Para lo que recibió un proveedor de IA, sigue el proceso de ese proveedor.",
+    "Full policy:": "Política completa (en inglés):",
+    "PRIVACY.md on GitHub": "PRIVACY.md en GitHub",
+    ". Questions: dastanramazan@gmail.com": ". Preguntas: dastanramazan@gmail.com",
+    "Print / Save as PDF": "Imprimir / Guardar como PDF",
+    "About STEM Bridge AI": "Acerca de STEM Bridge AI",
+    "Close about": "Cerrar",
+    "Watch the 1-minute tour": "Ver el recorrido de 1 minuto (en inglés)",
+    "Free, friendly feedback on STEM work": "Retroalimentación gratis y amable sobre trabajos STEM",
+    "STEM Bridge AI gives students quick, personalized feedback on science writing and code, and helps teachers check handwritten work and paper tests. It is free and open source, and it runs in any web browser with nothing to install.": "STEM Bridge AI da a los estudiantes retroalimentación rápida y personalizada sobre escritura científica y código, y ayuda a los maestros a revisar trabajos escritos a mano y exámenes en papel. Es gratis y de código abierto, y funciona en cualquier navegador sin instalar nada.",
+    ": feedback on lab reports and explanations, for students in Kindergarten through 12th grade.": ": retroalimentación sobre informes de laboratorio y explicaciones, para estudiantes de kínder a 12.º grado.",
+    ": hints that lead students to fix their own code, from grade 6 up.": ": pistas para que los estudiantes corrijan su propio código, desde 6.º grado.",
+    ": read handwritten work from a photo, or mark a paper test against an answer key.": ": lee trabajos escritos a mano en una foto, o revisa un examen en papel con una clave de respuestas.",
+    "Tools in one platform": "Herramientas en una plataforma",
+    "Writing skills scored": "Habilidades de escritura evaluadas",
+    "Grade levels supported": "Grados",
+    "Using AI well": "Usar bien la IA",
+    "Try it yourself first.": "Primero inténtalo tú.",
+    "Make your own attempt before you ask.": "Haz tu propio intento antes de preguntar.",
+    "Check the AI.": "Comprueba lo que dice la IA.",
+    "It can be wrong. Compare it with your textbook, your notes, or your teacher.": "Puede equivocarse. Compáralo con tu libro, tus apuntes o tu maestro o maestra.",
+    "Make it yours.": "Hazlo tuyo.",
+    "Use the feedback to improve your own work. Don't copy it.": "Usa la retroalimentación para mejorar tu propio trabajo. No la copies.",
+    "Why we built it:": "Por qué la hicimos:",
+    "every student benefits from quick, personalized feedback, but it is hard for one teacher to give it to everyone. This tool is designed to help teachers offer it, especially in schools with limited resources.": "a todo estudiante le sirve una retroalimentación rápida y personalizada, pero para un solo maestro es difícil dársela a todos. Esta herramienta está pensada para ayudar a los maestros a ofrecerla, sobre todo en escuelas con pocos recursos.",
+    "Rate this tool (about a minute)": "Califica esta herramienta (un minuto, en inglés)",
+    "For teachers:": "Para maestros:",
+    "try it in one 45-minute class period": "pruébala en una clase de 45 minutos (en inglés)",
+    "Version": "Versión",
+    "· MIT License ·": "· Licencia MIT ·",
+    "Source code": "Código fuente",
+    "Scientific Accuracy": "Exactitud científica",
+    "Evidence Use": "Uso de evidencia",
+    "Clarity": "Escritura clara",
+    "Structure": "Organización",
+    "Reasoning": "Explicar por qué",
+    "Described What Happened": "Contar lo que pasó",
+    "Used a Science Word": "Usar una palabra científica",
+    "Problem or Goal": "Decir la meta",
+    "Ideas Considered": "Comparar ideas",
+    "Reason for the Choice": "Explicar tu elección",
+    "Testing and Results": "Pruebas y resultados",
+    "Next Changes": "Planear qué cambiar",
+    "Code Quality": "Calidad del código",
+    "Correctness": "Funciona bien",
+    "Grade Readiness": "Va con tu grado",
+    "How STEM Bridge AI works": "Cómo funciona STEM Bridge AI",
+    "Close the video": "Cerrar el video",
+    "Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses \"Use our own AI key\", their browser sends it straight to Anthropic, Google, or the provider they typed in.": "Pasa por el Google Apps Script de tu escuela a la IA Gemini de Google, que escribe la retroalimentación. Esta aplicación no lo guarda. Si alguien elige «Use our own AI key», su navegador lo envía directamente a Anthropic, a Google o al proveedor que haya escrito.",
+    "As far as we know, Google's free Gemini tier may use submitted content to improve its products, while paid tiers do not. Check Google's current terms. For real student work, especially photos, use a paid or district-approved key.": "Hasta donde sabemos, el nivel gratis de Gemini de Google puede usar el contenido enviado para mejorar sus productos, y los niveles de pago no. Revisa los términos actuales de Google. Para trabajos reales de estudiantes, sobre todo fotos, usa una clave de pago o aprobada por el distrito.",
+  };
+  const ES_PATTERNS = [
+    [/^You improved in (\d+) of (\d+) areas? since your last attempt! 🎉$/, "¡Mejoraste en $1 de $2 áreas desde tu último intento! 🎉"],
+    [/^(\d+) of (\d+) areas? went down compared to your last attempt — that can happen with a harder attempt or a different focus\.$/, "$1 de $2 áreas bajaron desde tu último intento. Puede pasar con un intento más difícil o con otro enfoque."],
+    [/^It has (\d+) assignments? right now\.$/, "Tareas en este momento: $1."],
+    [/^Tries so far: (\d+)\.$/, "Intentos hasta ahora: $1."],
+    [/^The request timed out after (\d+) seconds because the AI is slow right now\.$/, "La solicitud tardó más de $1 segundos porque la IA está lenta ahora."],
+    [/^You've used all (\d+) analyses for today\.$/, "Ya usaste tus $1 revisiones de hoy."],
+    [/^You've asked all (\d+) questions for today\.$/, "Ya hiciste tus $1 preguntas de hoy."],
+    [/^Page (\d+)$/, "Página $1"],
+    [/^Remove page (\d+)$/, "Quitar página $1"],
+    [/^Camera (\d+)$/, "Cámara $1"],
+    [/^Page (\d+) captured ✓ Put the next page under the camera, or press “Check the Work”\.$/, "Página $1 capturada ✓ Pon la siguiente página bajo la cámara o presiona «Revisar el trabajo»."],
+    [/^That's (\d+) pages, the most one check can hold\.$/, "Son $1 páginas, el máximo para una revisión."],
+    [/^Only (\d+) pages fit in one check\.$/, "Solo caben $1 páginas en una revisión."],
+    [/^Only (\d+) pages fit at a time, so the extra photos? (?:was|were) skipped\.$/, "Solo caben $1 páginas a la vez, así que no se agregaron las fotos de más."],
+    [/^(\d+) photos? couldn't be read\.$/, "Fotos que no se pudieron leer: $1."],
+    [/^due (.+)$/, "para el $1"],
+    [/^Through your school's own Google Apps Script to the AI provider your school chose \((.+?)(?:, model (.+?))?\), which writes the feedback\. This app does not save it\. .*$/, "Pasa por el Google Apps Script de tu escuela al proveedor de IA que eligió tu escuela ($1 $2), que escribe la retroalimentación. Esta aplicación no lo guarda. Si alguien elige «Use our own AI key», su navegador lo envía directamente a Anthropic, a Google o al proveedor que haya escrito."],
+    [/^Your school chose this AI provider \((.+?)\)\. Its terms decide .*$/, "Tu escuela eligió este proveedor de IA ($1). Sus términos deciden si el contenido enviado se puede guardar o usar para mejorar sus productos. Revísalos antes de usar la herramienta con estudiantes. Para trabajos reales de estudiantes, sobre todo fotos, usa una cuenta de pago o aprobada por el distrito."],
+  ];
+  const pageText = new WeakMap(); // text node or element → the English original and what was put in its place
+  const PAGE_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+  // Never translated: code, and words written by students, teachers or the AI.
+  const PAGE_SKIP = 'script,style,textarea,pre,#helloName,#classChip,.chat-q,.asg-card h3,.asg-card .ins,.class-head b,.photo-transcript .sec-txt,.sec-txt,.hl-list,.next p,.recent-chips';
+  const LEAD_MARKS = /^[\s\p{Extended_Pictographic}\uFE0F\u200D✓✕▶⏹‒☰—·]+/u;
+
+  function esText(raw) {
+    const text = raw.replace(/\s+/g, ' ').trim();
+    if (!/[A-Za-z]/.test(text)) return null;
+    const one = t => {
+      if (Object.hasOwn(ES_PAGE, t)) return ES_PAGE[t];
+      if (Object.hasOwn(ES_UI, t)) return ES_UI[t];
+      for (const [re, to] of ES_PATTERNS) {
+        const m = re.exec(t);
+        if (m) return to.replace(/ ?\$(\d)/g, (x, n) => m[n] ? x[0] === ' ' ? ' ' + m[n] : m[n] : '');
+      }
+      return null;
+    };
+    const all = (parts, glue) => { // every part must be known, so a text is never half translated
+      if (parts.length < 2) return null;
+      const out = parts.map(x => one(x));
+      return out.every(x => x !== null) ? out.join(glue) : null;
+    };
+    const whole = t => one(t) ?? all(t.split(/(?<=[.!?…])\s+/), ' ');
+    let out = whole(text);
+    if (out === null) {
+      const lead = (LEAD_MARKS.exec(text) || [''])[0];
+      const rest = text.slice(lead.length);
+      if (lead && rest) { const r = whole(rest); if (r !== null) out = lead + r; }
+    }
+    if (out === null && text.includes(' · ')) {
+      const parts = text.split(' · ');
+      const r = parts.map(x => one(x));
+      if (r.some(x => x !== null)) out = r.map((x, i) => x ?? parts[i]).join(' · ');
+    }
+    if (out === null) { const m = /^Help from the AI: (.+)$/.exec(text); if (m) out = 'Ayuda de la IA: ' + (one(m[1]) ?? m[1]); }
+    if (out === null) return null;
+    return /^\s*/.exec(raw)[0] + out + /\s*$/.exec(raw)[0];
+  }
+
+  function langFor(el) {
+    const box = el && el.closest('[data-ui-lang]');
+    return box ? box.dataset.uiLang : feedbackLang;
+  }
+  function swapText(host, key, now, lang, put) {
+    let rec = pageText.get(host);
+    const old = rec && rec[key];
+    const src = old && old.out === now ? old.src : now; // unchanged since we wrote it: go from the original
+    const es = lang === 'es' ? esText(src) : null;
+    const want = es === null ? src : es;
+    if (es !== null) { if (!rec) pageText.set(host, rec = {}); rec[key] = { src, out: es }; }
+    else if (old) delete rec[key];
+    if (want !== now) put(want);
+  }
+  function translateNode(root) {
+    const doText = n => {
+      const el = n.parentElement;
+      if (!el || !n.nodeValue.trim() || el.closest(PAGE_SKIP)) return;
+      swapText(n, 'text', n.nodeValue, langFor(el), v => { n.nodeValue = v; });
+    };
+    const doAttrs = el => PAGE_ATTRS.forEach(a => {
+      if (el.hasAttribute(a)) swapText(el, a, el.getAttribute(a), langFor(el), v => el.setAttribute(a, v));
+    });
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1) return;
+    doAttrs(root);
+    root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(doAttrs);
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(doText);
+  }
+  function applyPageLanguage() {
+    document.documentElement.lang = feedbackLang;
+    translateNode(document.body);
+    renderClassBox(); // dates follow the language
+  }
+  // New or changed text (messages, results, windows) is translated as it appears.
+  function watchPageLanguage() {
+    new MutationObserver(list => {
+      list.forEach(m => {
+        if (m.type === 'childList') m.addedNodes.forEach(translateNode);
+        else if (m.type === 'characterData') translateNode(m.target);
+        else translateAttr(m.target, m.attributeName);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: PAGE_ATTRS });
+  }
+  function translateAttr(el, a) {
+    if (el.hasAttribute(a)) swapText(el, a, el.getAttribute(a), langFor(el), v => el.setAttribute(a, v));
+  }
 
   // Added to the student-facing prompts. Empty for English, so English requests are unchanged.
   function feedbackLanguageRule() {
@@ -4431,8 +4961,8 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const d = fb.d;
     const date = new Date().toLocaleDateString(resultLang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-    title(tx('My feedback from STEM Bridge AI') + (fb.sample ? ' (sample)' : ''));
-    para([`${tx('Name')}: ${fb.name || tx('Student')}`, `${tx('Date')}: ${date}`, `${tx('Tool')}: ${fb.tool}`, ...fb.details.map(([k, v]) => `${tx(k)}: ${v}`)].join('   ·   '), { color: '46526E' });
+    title(tx('My feedback from STEM Bridge AI') + (fb.sample ? (resultLang === 'es' ? ' (muestra)' : ' (sample)') : ''));
+    para([`${tx('Name')}: ${fb.name || tx('Student')}`, `${tx('Date')}: ${date}`, `${tx('Tool')}: ${tx(fb.tool)}`, ...fb.details.map(([k, v]) => `${tx(k)}: ${v}`)].join('   ·   '), { color: '46526E' });
 
     h1(fb.headline);
     if (fb.summary) para(fb.summary);
@@ -4457,7 +4987,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
       para(fb.work.text, fb.work.mono ? { mono: true, size: 20 } : {});
     }
     if (fb.revealedCode && d.correctedCode) {
-      h2('Corrected code (I tried it myself first)');
+      h2(tx('Corrected code (I tried it myself first)'));
       para(d.correctedCode, { mono: true, size: 20 });
     }
 
@@ -4619,7 +5149,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
     const w = document.getElementById('resWrap');
     if (w) w.classList.toggle('show-nums', on);
   }
-  const resWrapOpen = () => `<div id="resWrap"${showScoresOn() ? ' class="show-nums"' : ''}>`;
+  const resWrapOpen = () => `<div id="resWrap" lang="${resultLang}" data-ui-lang="${resultLang}"${showScoresOn() ? ' class="show-nums"' : ''}>`;
   const showScoresToggle = () => `<label class="toggle"><input type="checkbox"${showScoresOn() ? ' checked' : ''} onchange="setShowScores(this.checked)"> ${escHtml(tx('Show scores'))}</label>`;
 
   /* ── Copying an example or an allowed fix from a code block ── */
@@ -4723,7 +5253,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
   }
 
   function renderWritingFeedback(d) {
-    resultLang = showingSample ? 'en' : feedbackLang; // a sample is always in English
+    resultLang = feedbackLang;
     const grade = document.getElementById('gradeW').value;
     const atype = document.getElementById('assignType').value;
     const speechParts = [
@@ -4842,7 +5372,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
   }
 
   function renderCodingFeedback(d) {
-    resultLang = showingSample ? 'en' : feedbackLang; // a sample is always in English
+    resultLang = feedbackLang;
     const quality = safeScore(d.quality);
     const correctness = safeScore(d.correctness);
     const gradeReadiness = safeScore(d.gradeReadiness);
@@ -5218,7 +5748,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
   }
 
   function renderPhotoFeedback(d, ctx) {
-    resultLang = showingSample ? 'en' : feedbackLang; // a sample is always in English
+    resultLang = feedbackLang;
     photoLast = { d, ctx };
     const warn = d.legibility === 'poor'
       ? `<div class="photo-warn bad">⚠️ This photo was hard to read, so the scores below may not be reliable. Please retake it flat, in good light, and close enough to read the writing.</div>`
@@ -5243,7 +5773,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
     const transcriptHtml = `
       <details class="photo-transcript">
         <summary>📄 What the AI read from the photo</summary>
-        <div class="sec-txt">${escHtml(d.transcription.trim() || '(nothing could be read)')}</div>
+        <div class="sec-txt">${escHtml(d.transcription.trim() || tx('(nothing could be read)'))}</div>
         <div class="photo-hint">Reading handwriting can go wrong. Compare this with the paper before trusting the feedback.</div>
       </details>`;
 

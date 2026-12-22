@@ -45,6 +45,12 @@ how student data is handled, `PRIVACY.md`.
   Teacher PIN. Teacher mode in the page is a convenience screen, not strong
   security.
 
+- **Spanish page:** one choice (`#feedbackLang` in the top bar) for the page and the AI's feedback. The page is written in
+  English; `ES_PAGE` / `ES_PATTERNS` hold the Spanish for what students see, matched on the whole English text (or sentence
+  by sentence) by `translateNode` and a MutationObserver. When you add or change a student-facing text, add or change its key
+  there too, or it silently stays English. Adult areas are marked `data-ui-lang="en"`; a result keeps its own language
+  (`data-ui-lang` on `#resWrap`, labels through `tx()`). Student, teacher and AI words are never translated (`PAGE_SKIP`).
+
 ## Privacy rules
 
 - Log only names, timestamps, tool, scores, the random device code (a
