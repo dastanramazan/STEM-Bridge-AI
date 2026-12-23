@@ -11,6 +11,7 @@ All notable changes are documented here. Dates are the dates of the commits in t
 - **A way in for a new teacher, with no PIN.** "I'm a teacher: show me how it helps" on the first screen, and the Teacher button when no school is connected, open a short "Start here" window. Before, the Teacher button asked for a PIN that a new teacher does not have. The dashboard is one click away under "I have a PIN".
 - **Exit tickets (prototype).** A teacher types one question and photographs up to 32 short answers on paper. The page shows the idea the class is missing, a 5-minute reteach with a check question, and three groups: teach it again, one hint away, ready to move on. There are no scores, and the teacher can move any ticket to another group.
 - An invented example class opens without photos and without the AI.
+- "My class" has an Exit tickets button too, so a teacher who signed in with a PIN can reach it. Closing the tickets returns to "My class".
 - No names are asked for. Photos go to the AI to be read; nothing is logged or saved, and the page forgets the tickets when it is closed. On the shared demo the page asks teachers not to use real student work.
 - The AI's reading and grouping have not been checked on real student handwriting.
 - No change to the school script.

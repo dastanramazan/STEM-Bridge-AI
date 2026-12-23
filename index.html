@@ -508,7 +508,7 @@
     .cv-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;} .cv-two > div{min-width:0;padding:14px 16px;border:1px solid var(--border2);border-radius:var(--r);}
     .cv-go{list-style:none;margin-top:8px;} .cv-go li{padding:9px 0;border-top:1px solid var(--border);line-height:1.45;overflow-wrap:anywhere;}
     .cv-bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 1.6em;gap:10px;align-items:center;padding:5px 0;line-height:1.25;} .cv-bar i{height:13px;background:var(--soft);} .cv-bar u{display:block;height:100%;background:var(--border2);} .cv-bar.top{font-weight:700;} .cv-bar.top u{background:var(--a1-ink);}
-    .cv-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0;} .cv-link label{flex:1 1 160px;overflow-wrap:anywhere;} .cv-link select{flex:1 1 200px;width:auto;}
+    .cv-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0;} .cv-link label{flex:1 1 160px;overflow-wrap:anywhere;} .cv-link select{flex:1 1 200px;width:auto;} .cv-tickets{margin:16px 0;} .cv-tickets span{flex:1 1 220px;}
     @media(max-width:700px){.cv-two{grid-template-columns:1fr;}}
     .plan{margin:0 0 16px;padding:14px 16px 16px;border:1px solid var(--border2);border-radius:var(--r);}
     .plan input{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px 12px;background:var(--faint);border:2px solid var(--border);border-radius:var(--r);font-weight:400;}
@@ -1399,7 +1399,7 @@
     </div>
     <div class="dash-body">
       <div class="start-main">
-        <h3>A stack of exit tickets in, a plan for tomorrow out</h3>
+        <h3>Exit tickets: a plan for tomorrow</h3>
         <p>Photograph your students' short answers on paper. You get the idea the class is missing, three groups, and a 5-minute reteach. Students need no device and no account.</p>
         <div class="plan-row"><button type="button" class="btn-main photo-btn" onclick="openTickets(true)">See an example class</button><button type="button" class="apikey-btn" onclick="openTickets(false)">Use my own tickets</button></div>
         <p class="dash-note">No PIN and no setup. The example opens at once and uses no AI.</p>
@@ -1910,8 +1910,8 @@
   });
   document.querySelectorAll('.dash-overlay').forEach(o => overlayObserver.observe(o, { attributes: true, attributeFilter: ['hidden'] }));
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Tab') return;
-    const o = [...document.querySelectorAll('.dash-overlay')].find(x => !x.hidden);
+    if (e.key !== 'Tab' || e.defaultPrevented) return;
+    const o = [...document.querySelectorAll('.dash-overlay')].filter(x => !x.hidden).pop(); // the last one is on top
     if (!o) return;
     const dlg = o.querySelector('[role="dialog"]');
     if (!dlg) return;
@@ -1925,7 +1925,9 @@
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['settingsOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'classOverlay', 'privacyOverlay', 'tourOverlay', 'startOverlay', 'ticketOverlay'].forEach(id => {
+    const top = document.getElementById('ticketOverlay'); // can be open over "My class", which must stay open
+    if (!top.hidden) { top.hidden = true; return; }
+    ['settingsOverlay', 'aboutOverlay', 'dashOverlay', 'teacherOverlay', 'feedbackOverlay', 'classOverlay', 'privacyOverlay', 'tourOverlay', 'startOverlay'].forEach(id => {
       const el = document.getElementById(id);
       if (el && !el.hidden) el.hidden = true;
     });
@@ -3370,6 +3372,7 @@
             ${needRows.map(([l, n], i) => `<div class="cv-bar${i === 0 && (needRows.length === 1 || n > needRows[1][1]) ? ' top' : ''}"><span>${escHtml(l)}</span><i><u style="width:${Math.round(n / scored.length * 100)}%"></u></i><b>${n}</b></div>`).join('') || '<p>Nothing to show yet.</p>'}</div>
         </div>
         <p class="dash-note" style="margin-top:12px;">These come from AI scores, which have not been checked against teachers' scores. Use them to decide whom to talk to, not as grades. “Checked again” does not always mean the work was changed.</p>` : ''}
+        <div class="cv-link cv-tickets"><span><b>Short answers on paper?</b> Photograph them and get a plan for tomorrow. Nothing is added to these results.</span><button type="button" class="apikey-btn" id="${id}Tickets" onclick="openTickets(false)">Exit tickets</button></div>
         <div class="plan" id="${id}Plan"></div>
         <details class="dash-list"${roster.size ? '' : ' open'}><summary>Class list${roster.size ? ` · ${pl(roster.size, 'name')}` : ''}${v.code ? ` · class ${escHtml(v.code)}` : ''}</summary>
           <p class="dash-note">One name per line. With a list you also see who has not started. It is saved only in this browser.</p>
