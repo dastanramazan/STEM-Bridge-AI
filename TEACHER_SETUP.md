@@ -325,6 +325,14 @@ question is faster). It never records what the student wrote.
   "Check the Work", leave the tool, or switch tabs. On school-managed
   Chromebooks an administrator can block cameras; if the browser says the
   camera is blocked, ask your tech helper to allow it for this site.
+- **My class.** The Teacher Dashboard opens with this view. It counts
+  from the usage log who has checked their work, who checked again, whom to
+  visit first and why, and which skill is lowest for most students. Choose
+  the period, the work and, if students joined with a class code, the class.
+  Paste your class list there to see who has not started; a first name is
+  matched to the list when only one student has it, and you can match the
+  rest by hand. The scores come from the AI and have not been checked
+  against teachers' scores: use them to decide whom to talk to, not as grades.
 - **Telling people apart (device codes).** Anyone can type any name, so
   each logged result also carries a **device code**: a short random code
   (like `K7M2`) made by that browser. It appears in the Sheet's **Device**

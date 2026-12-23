@@ -481,13 +481,25 @@
     .dash-table th,.dash-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;}
     .dash-table th{color:var(--mut);font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;}
     .dev{font-family:var(--mono);font-weight:700;letter-spacing:.04em;background:var(--soft);border-radius:6px;padding:1px 6px;}
-    .dflag{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:6px;margin:1px 4px 1px 0;border:2px solid var(--warn);color:var(--warn);}
+    .dflag{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:6px;margin:1px 4px 1px 0;border:2px solid var(--warn);color:var(--txt);}
     .dflag.info{border-color:var(--a1);color:var(--a1-ink);}
     .dash-note{font-size:.92rem;color:var(--mut);line-height:1.55;margin:0 0 12px;}
     .dash-list{border:2px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:18px;background:var(--faint);}
     .dash-list summary{cursor:pointer;font-weight:700;}
     .dash-list textarea{min-height:110px;margin:8px 0;}
-    .t-modal{max-width:860px;}
+    .t-modal{max-width:860px;} #dashOverlay .dash-modal{max-width:980px;}
+    /* My class: who checked, whom to visit, what the class needs */
+    .cv{margin-bottom:26px;} .cv h2{font-size:1.5rem;line-height:1.2;} .cv h3{font-size:1.12rem;margin-bottom:2px;}
+    .cv-filters{display:flex;flex-wrap:wrap;gap:10px 14px;margin:12px 0 16px;} .cv-filters label{flex:1 1 170px;min-width:0;font-size:.9rem;font-weight:700;} .cv-filters select{margin-top:4px;}
+    .cv-lead{font-family:var(--head);font-size:1.22rem;font-weight:700;line-height:1.3;margin-bottom:12px;}
+    .cv-tiles{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:18px;}
+    .cv-tiles li{min-width:0;padding:7px 10px;border:2px solid var(--a1-ink);border-radius:var(--r);line-height:1.25;overflow-wrap:anywhere;} .cv-tiles b{display:block;} .cv-tiles span{font-size:.82rem;}
+    .cv-tiles .again{background:var(--btn);border-color:var(--btn);color:var(--btn-txt);} .cv-tiles .once{background:var(--a1-bg);} .cv-tiles .none{border:2px dashed var(--border2);color:var(--mut);}
+    .cv-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;} .cv-two > div{min-width:0;padding:14px 16px;border:1px solid var(--border2);border-radius:var(--r);}
+    .cv-go{list-style:none;margin-top:8px;} .cv-go li{padding:9px 0;border-top:1px solid var(--border);line-height:1.45;overflow-wrap:anywhere;}
+    .cv-bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 1.6em;gap:10px;align-items:center;padding:5px 0;line-height:1.25;} .cv-bar i{height:13px;background:var(--soft);} .cv-bar u{display:block;height:100%;background:var(--border2);} .cv-bar.top{font-weight:700;} .cv-bar.top u{background:var(--a1-ink);}
+    .cv-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0;} .cv-link label{flex:1 1 160px;overflow-wrap:anywhere;} .cv-link select{flex:1 1 200px;width:auto;}
+    @media(max-width:700px){.cv-two{grid-template-columns:1fr;}}
     .t-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
     .t-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
     .t-tab{min-height:44px;padding:8px 18px;border-radius:var(--r);font-weight:700;border:2px solid var(--border2);background:transparent;color:var(--txt);}
@@ -2433,7 +2445,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.36.0';
+  const APP_VERSION = '0.37.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2788,6 +2800,11 @@
       <div id="tMsg" class="photo-msg" role="status"></div>
       <div id="tPanel">${panel}</div>
       ${feedbackLinkHtml()}`;
+    if (document.getElementById('teacherClassView')) {
+      const cls = teacherData.classes.find(c => c.id === teacherResults.classId);
+      openClassView('teacherClassView', teacherResults.entries, { scope: teacherResults.classId, code: cls ? cls.code : '',
+        titles: new Map(teacherData.assignments.map(a => [a.id, a.title])) });
+    }
   }
 
   /* ── Results for one class, grouped by assignment. Built from the usage log only
@@ -2872,7 +2889,7 @@
     if (archived.length) groups.push(resultsGroupHtml('Archived assignments', 'Work logged for assignments you have archived', archived));
     const other = tr.entries.filter(e => !e.assignmentId);
     groups.push(resultsGroupHtml('Other work in this class', 'Done by students in this class without starting an assignment', other));
-    return head + groups.join('');
+    return `${head}<div id="teacherClassView"></div>${groups.join('')}`;
   }
 
   function classesPanelHtml() {
@@ -3118,18 +3135,188 @@
     return String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
   }
 
-  function loadClassListText() {
-    return safeGet('local', CLASS_LIST_STORAGE) || '';
+  /* ── MY CLASS: who has checked, whom to visit first, what the class needs. Counted in the browser
+     from the usage log (names, times, scores); no AI and no student work. It is shown in the PIN
+     dashboard and in the teacher area. The class list and the "same student" links stay on this device. ── */
+  const NAME_LINKS_STORAGE = 'stemBridgeNameLinks';
+  const CODING_SKILLS = ['Code Quality', 'Correctness'];
+  let classView = null;
+
+  const rosterKey = code => CLASS_LIST_STORAGE + (code ? '::' + code : '');
+  function loadRoster(code) {
+    const seen = new Map();
+    (safeGet('local', rosterKey(code)) || '').split(/\r?\n/).forEach(n => { const k = normName(n); if (k && !seen.has(k)) seen.set(k, n.trim()); });
+    return seen;
+  }
+  function loadNameLinks(code) {
+    try { return new Map(JSON.parse(safeGet('local', NAME_LINKS_STORAGE + (code ? '::' + code : '')) || '[]')); } catch (e) { return new Map(); }
+  }
+  // Students type a first name; the list may hold full names. Only a match with exactly one student counts.
+  function matchRoster(typed, roster, links) {
+    if (roster.has(typed)) return typed;
+    const linked = links && links.get(typed);
+    if (linked && roster.has(linked)) return linked;
+    if (!typed) return '';
+    const hits = [...roster.keys()].filter(k => k.startsWith(typed + ' ') || (typed.includes(' ') && k.startsWith(typed)));
+    return hits.length === 1 ? hits[0] : '';
+  }
+
+  function openClassView(hostId, entries, opts) {
+    const keep = classView && classView.hostId === hostId && classView.scope === (opts.scope || '') ? classView : null;
+    const usable = entries.filter(e => e.tool !== 'test' && Number.isFinite(new Date(e.timestamp).getTime()));
+    classView = { hostId, scope: opts.scope || '', entries: usable, titles: opts.titles || new Map(), fixedCode: opts.code || '',
+      code: opts.code || (keep ? keep.code : ''), work: keep ? keep.work : '', days: keep ? keep.days : null };
+    if (classView.days === null) classView.days = usable.some(e => inPeriod(e, 1)) ? 1 : usable.some(e => inPeriod(e, 7)) ? 7 : 0;
+    renderClassView();
+  }
+
+  // days: 1 = today, 7 = today and the six days before, 0 = everything
+  function inPeriod(e, days) {
+    if (!days) return true;
+    const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (days - 1));
+    return new Date(e.timestamp) >= from;
+  }
+
+  function workOf(e) {
+    if (e.assignmentId && classView.titles.has(e.assignmentId)) return { key: 'a:' + e.assignmentId, label: classView.titles.get(e.assignmentId) };
+    if (e.tool === 'coding') return { key: 'coding', label: 'Coding' };
+    const d = String(e.detail || '').trim().toLowerCase() || String(e.tool || 'other');
+    return { key: 'w:' + d, label: d.charAt(0).toUpperCase() + d.slice(1) };
+  }
+
+  // The skill names for a log row, or [] when the row's scores cannot be named for certain.
+  function skillsOf(e) {
+    const sc = (Array.isArray(e.scores) ? e.scores : []).filter(v => v !== '' && v !== null).map(Number);
+    if (sc.some(n => !Number.isFinite(n))) return [];
+    let names;
+    if (e.tool === 'coding') {
+      if (/concept_qa$/.test(String(e.detail || '')) || sc.length !== 3) return [];
+      names = CODING_SKILLS; // the third number says whether the task fits the grade, which is not a skill
+    } else {
+      names = writingSkills(String(e.grade || '') === 'K-1', String(e.detail || '').trim().replace(/ /g, '_'));
+      if (sc.length !== names.length) return [];
+    }
+    return names.map((n, i) => ({ label: progressLabelEn(n), score: sc[i] }));
+  }
+
+  const lowestSkill = skills => skills.reduce((a, b) => (b.score < a.score ? b : a));
+
+  function classPeople(entries, roster, links) {
+    const people = new Map();
+    roster.forEach((name, key) => people.set(key, { key, name, onList: true, rows: [] }));
+    entries.forEach(e => {
+      const typed = normName(e.name);
+      const key = matchRoster(typed, roster, links);
+      const id = key || '?' + typed;
+      if (!people.has(id)) people.set(id, { key: typed, name: String(e.name || '').trim() || '(no name)', onList: false, rows: [] });
+      people.get(id).rows.push(e);
+    });
+    people.forEach(p => {
+      p.rows.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const byWork = new Map();
+      p.rows.forEach(e => { const k = workOf(e).key; byWork.set(k, (byWork.get(k) || []).concat(e)); });
+      p.again = [...byWork.values()].some(list => list.length > 1);
+      const scored = p.rows.filter(e => skillsOf(e).length);
+      const last = scored[scored.length - 1];
+      p.skills = last ? skillsOf(last) : [];
+      p.sameWork = last ? scored.filter(e => workOf(e).key === workOf(last).key) : [];
+    });
+    return [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  // Why a teacher might stop by this student, or null. A reason to talk, never a grade.
+  function visitReason(p) {
+    if (!p.skills.length) return null;
+    const low = lowestSkill(p.skills), n = p.sameWork.length;
+    if (low.score >= 60) return null;
+    const veryLow = p.skills.filter(s => s.score < 40).length;
+    const before = n >= 3 ? skillsOf(p.sameWork[0]).find(s => s.label === low.label) : null;
+    const stuck = !!before && low.score - before.score <= NOISE;
+    const checked = n === 1 ? 'Checked once.' : `Checked ${n} times.`;
+    const text = stuck ? `Checked ${n} times, and “${low.label}” has not gone up.`
+      : veryLow > 1 ? `${checked} ${veryLow} skills are at “${levelFor(0).label}”.`
+      : `${checked} “${low.label}” is at “${levelFor(low.score).label}”.`;
+    return { text, rank: veryLow * 100 + (stuck ? 150 : 0) + (100 - low.score) };
+  }
+
+  function renderClassView() {
+    const v = classView, host = v && document.getElementById(v.hostId);
+    if (!host) return;
+    const focusId = document.activeElement && host.contains(document.activeElement) ? document.activeElement.id : '';
+    const codes = [...new Set(v.entries.map(e => String(e.classCode || '')).filter(Boolean))].sort();
+    if (!v.fixedCode && v.code && !codes.includes(v.code)) v.code = '';
+    const inClass = v.entries.filter(e => v.fixedCode || !v.code || String(e.classCode || '') === v.code);
+    const works = new Map(inClass.map(e => { const w = workOf(e); return [w.key, w.label]; }));
+    if (v.work && !works.has(v.work)) v.work = '';
+    const rows = inClass.filter(e => inPeriod(e, v.days) && (!v.work || workOf(e).key === v.work));
+    const roster = loadRoster(v.code), links = loadNameLinks(v.code);
+    const all = classPeople(rows, roster, links);
+    const people = roster.size ? all.filter(p => p.onList) : all;
+    const strangers = roster.size ? all.filter(p => !p.onList) : [];
+    const did = people.filter(p => p.rows.length), again = did.filter(p => p.again).length;
+    const absent = people.filter(p => !p.rows.length);
+    const scored = did.filter(p => p.skills.length);
+    const visits = scored.map(p => ({ p, why: visitReason(p) })).filter(x => x.why).sort((a, b) => b.why.rank - a.why.rank);
+    const needs = new Map();
+    scored.forEach(p => { const l = lowestSkill(p.skills).label; needs.set(l, (needs.get(l) || 0) + 1); });
+    const needRows = [...needs].sort((a, b) => b[1] - a[1]);
+    const id = v.hostId;
+    const opt = (val, label, cur) => `<option value="${escHtml(val)}"${String(val) === String(cur) ? ' selected' : ''}>${escHtml(label)}</option>`;
+    const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const lead = !did.length ? (roster.size ? `No one on your list has checked their work ${v.days === 1 ? 'today' : 'in this period'}.` : `No checks ${v.days === 1 ? 'today' : 'in this period'}.`)
+      : `${roster.size ? `${did.length} of ${pl(people.length, 'student')}` : pl(did.length, 'student')} checked their work. ${again ? `${again} checked again.` : 'No one has checked again yet.'}`;
+    host.innerHTML = `
+      <section class="cv" aria-labelledby="${id}T">
+        <h2 id="${id}T">My class</h2>
+        <div class="cv-filters">
+          <label>When<select id="${id}Days" onchange="setClassView('days', Number(this.value))">${opt(1, 'Today', v.days)}${opt(7, 'Last 7 days', v.days)}${opt(0, 'All time', v.days)}</select></label>
+          <label>Work<select id="${id}Work" onchange="setClassView('work', this.value)">${opt('', 'All work', v.work)}${[...works].map(([k, l]) => opt(k, l, v.work)).join('')}</select></label>
+          ${!v.fixedCode && codes.length ? `<label>Class<select id="${id}Code" onchange="setClassView('code', this.value)">${opt('', 'Everyone', v.code)}${codes.map(c => opt(c, 'Class code ' + c, v.code)).join('')}</select></label>` : ''}
+        </div>
+        <p class="cv-lead" role="status">${escHtml(lead)}</p>
+        ${people.length ? `<ul class="cv-tiles">${people.map(p => {
+          const st = !p.rows.length ? ['none', 'not started'] : p.again ? ['again', 'checked again'] : ['once', 'checked'];
+          return `<li class="${st[0]}"><b>${escHtml(p.name)}</b><span>${st[1]}</span></li>`; }).join('')}</ul>` : ''}
+        ${strangers.length ? `<details class="dash-list" id="${id}Links" open><summary>${pl(strangers.length, 'name')} not matched to your list</summary>
+          <p class="dash-note">If this is a student on your list, choose who. These students are not counted here until you do.</p>
+          ${strangers.map((p, i) => `<div class="cv-link"><label for="${id}L${i}">“${escHtml(p.name)}” is</label><select id="${id}L${i}" data-typed="${escHtml(p.key)}" onchange="linkStudentName(this)">${opt('', 'Not on my list', '')}${[...roster].map(([k, n]) => opt(k, n, '')).join('')}</select></div>`).join('')}</details>` : ''}
+        ${did.length ? `<div class="cv-two">
+          <div><h3>Go to first</h3><p class="dash-note" style="margin:0;">A reason to stop by, not a grade.</p>
+            <ul class="cv-go">${visits.slice(0, 5).map(x => `<li><b>${escHtml(x.p.name)}</b><br>${escHtml(x.why.text)}</li>`).join('')
+              || `<li>${scored.length ? 'No one stands out in these checks.' : 'These checks have no skill scores.'}</li>`}${absent.length ? `<li><b>Not started</b><br>${escHtml(absent.map(p => p.name).join(', '))}</li>` : ''}</ul></div>
+          <div><h3>What the class needs</h3><p class="dash-note" style="margin:0 0 8px;">Each student's lowest skill in the latest check (${pl(scored.length, 'student')}).</p>
+            ${needRows.map(([l, n], i) => `<div class="cv-bar${i === 0 && (needRows.length === 1 || n > needRows[1][1]) ? ' top' : ''}"><span>${escHtml(l)}</span><i><u style="width:${Math.round(n / scored.length * 100)}%"></u></i><b>${n}</b></div>`).join('') || '<p>Nothing to show yet.</p>'}</div>
+        </div>
+        <p class="dash-note" style="margin-top:12px;">These come from AI scores, which have not been checked against teachers' scores. Use them to decide whom to talk to, not as grades. “Checked again” does not always mean the work was changed.</p>` : ''}
+        <details class="dash-list"${roster.size ? '' : ' open'}><summary>Class list${roster.size ? ` · ${pl(roster.size, 'name')}` : ''}${v.code ? ` · class ${escHtml(v.code)}` : ''}</summary>
+          <p class="dash-note">One name per line. With a list you also see who has not started. It is saved only in this browser.</p>
+          <textarea id="${id}List" rows="5" aria-label="Class list, one name per line" placeholder="Maria Lopez&#10;Ben Carter">${escHtml(safeGet('local', rosterKey(v.code)) || '')}</textarea>
+          <button class="apikey-btn" type="button" onclick="saveClassList()">Save list</button>
+        </details>
+      </section>`;
+    if (focusId) (document.getElementById(focusId) || document.getElementById(id + 'Days')).focus();
+  }
+
+  function setClassView(field, value) { classView[field] = value; renderClassView(); }
+
+  function linkStudentName(sel) {
+    if (!sel.value) return;
+    const links = loadNameLinks(classView.code);
+    links.set(sel.dataset.typed, sel.value);
+    safeSet('local', NAME_LINKS_STORAGE + (classView.code ? '::' + classView.code : ''), JSON.stringify([...links]));
+    renderClassView();
   }
 
   function saveClassList() {
-    safeSet('local', CLASS_LIST_STORAGE, document.getElementById('classListInput').value);
-    renderDashboardStats(dashEntries);
+    const text = document.getElementById(classView.hostId + 'List').value;
+    safeSet('local', rosterKey(classView.code), text);
+    if (!text.trim()) { try { localStorage.removeItem(NAME_LINKS_STORAGE + (classView.code ? '::' + classView.code : '')); } catch (e) { /* storage blocked */ } }
+    if (classView.hostId === 'dashClassView') renderDashboardStats(dashEntries); else renderClassView();
   }
 
   function renderDashboardStats(entries) {
     dashEntries = entries;
-    const classNames = new Set(loadClassListText().split(/\r?\n/).map(normName).filter(Boolean));
+    const classNames = loadRoster(''), nameLinks = loadNameLinks('');
     const hasList = classNames.size > 0;
     const students = {};
     const deviceNames = {};
@@ -3167,7 +3354,7 @@
     const flagsFor = (key) => {
       const st = students[key];
       const flags = [];
-      if (hasList && !classNames.has(key)) { flags.push('<span class="dflag">Not on class list</span>'); unknownCount++; }
+      if (hasList && !matchRoster(key === 'unknown' ? '' : key, classNames, nameLinks)) { flags.push('<span class="dflag">Not on class list</span>'); unknownCount++; }
       if (st.devices.size > 1) flags.push(`<span class="dflag info">${st.devices.size} devices</span>`);
       if ([...st.devices].some(d => deviceNames[d].size > 1)) flags.push('<span class="dflag info">Device used with other names</span>');
       return flags.join('') || '—';
@@ -3205,6 +3392,8 @@
 
     const tz = (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || 'your time zone';
     document.getElementById('dashBody').innerHTML = `
+      <div id="dashClassView"></div>
+      <div class="sec-label">All use of the site</div>
       <div class="dash-stats-row">
         <div class="dash-stat"><div class="dash-stat-val">${entries.length}</div><div class="dash-stat-lbl">Total Uses</div></div>
         <div class="dash-stat"><div class="dash-stat-val">${keys.length}</div><div class="dash-stat-lbl">Unique Students</div></div>
@@ -3215,12 +3404,6 @@
         ${hasList ? `<div class="dash-stat"><div class="dash-stat-val" id="dashUnknownCount">${unknownCount}</div><div class="dash-stat-lbl">Names not on list</div></div>` : ''}
       </div>
       <p class="dash-note">Anyone can type any name, so each entry also shows a <b>device code</b>: a short random code made by that browser. The same code under different names, or different codes under one name, are worth a look. A shared school computer has one code for everyone. Times are in your time zone (${escHtml(tz)}).</p>
-      <details class="dash-list">
-        <summary>Class list (optional)${hasList ? ` · ${classNames.size} names` : ''}</summary>
-        <p class="dash-note">One name per line. Names that are not on the list get a "Not on class list" flag. The list is saved only in this browser.</p>
-        <textarea id="classListInput" rows="5" placeholder="Maria Lopez&#10;Ben Carter">${escHtml(loadClassListText())}</textarea>
-        <button class="apikey-btn" type="button" onclick="saveClassList()">Save list</button>
-      </details>
       <div class="sec-label">Latest activity</div>
       <div style="overflow-x:auto;margin-bottom:20px;">
         <table class="dash-table">
@@ -3243,6 +3426,7 @@
         </table>
       </div>
     `;
+    openClassView('dashClassView', entries, {});
     document.getElementById('dashBody').insertAdjacentHTML('beforeend', feedbackLinkHtml());
     // Counting flags happens while rendering rows, so the stat box is filled in afterwards.
     const box = document.getElementById('dashUnknownCount');
@@ -4313,8 +4497,12 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
       </div>`;
   }
   // The same names as in the skills list below the panel.
+  function progressLabelEn(label) {
+    return SKILL_LABELS[label] || { 'Code Quality': 'Code quality', 'Correctness': 'Working correctly', 'Grade Readiness': 'Fits your grade level' }[label] || label;
+  }
+
   function progressLabel(label) {
-    return tx(SKILL_LABELS[label] || { 'Code Quality': 'Code quality', 'Correctness': 'Working correctly', 'Grade Readiness': 'Fits your grade level' }[label] || label);
+    return tx(progressLabelEn(label));
   }
 
   /* ════════════════════════════════════════
@@ -4345,6 +4533,19 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     {"dimension":"Clarity","score":<0-100>},
     {"dimension":"Structure","score":<0-100>},
     {"dimension":"Reasoning","score":<0-100>}`;
+  }
+
+  // The names in the order writingScoreSchema asks for them. The log keeps numbers only, so this order gives them meaning.
+  function writingSkills(isK1, atype) {
+    return isK1 ? ['Described What Happened', 'Used a Science Word']
+      : atype === NOTEBOOK_TYPE ? ['Problem or Goal', 'Ideas Considered', 'Reason for the Choice', 'Testing and Results', 'Next Changes']
+      : ['Scientific Accuracy', 'Evidence Use', 'Clarity', 'Structure', 'Reasoning'];
+  }
+
+  function scoresToLog(scores, isK1, atype) {
+    const by = new Map(scores.map(s => [String(s.dimension).trim().toLowerCase(), safeScore(s.score)]));
+    const names = writingSkills(isK1, atype).map(n => n.toLowerCase());
+    return names.length === scores.length && names.every(n => by.has(n)) ? names.map(n => by.get(n)) : scores.map(s => safeScore(s.score));
   }
 
   function scoreCardsHtml(scores, editable) {
@@ -4417,7 +4618,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
       const d = extractJson(res);
       validateWritingResponse(d);
       renderWritingFeedback(d);
-      logUsage({ name: studentName, tool: 'writing', detail: atype.replace(/_/g,' '), grade, scores: d.scores.map(s => safeScore(s.score)) });
+      logUsage({ name: studentName, tool: 'writing', detail: atype.replace(/_/g,' '), grade, scores: scoresToLog(d.scores, grade === 'K-1', atype) });
     } catch(e) {
       showError(e);
     }
@@ -5969,7 +6170,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
       // only when the photo was readable enough for the scores to mean something.
       // A teacher's result is only logged when they press Save.
       if (!teacher && d.legibility !== 'poor') {
-        logUsage({ name: workName, tool: 'photo', detail: atype.replace(/_/g,' '), grade, scores: d.scores.map(s => safeScore(s.score)) });
+        logUsage({ name: workName, tool: 'photo', detail: atype.replace(/_/g,' '), grade, scores: scoresToLog(d.scores, grade === 'K-1', atype) });
       }
     } catch (e) {
       showError(e);
@@ -6069,7 +6270,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
       const t = testTotals();
       logUsage({ name: ctx.workName, tool: 'test', detail: `${ctx.keyName} – ${fmtPts(t.earned)}/${fmtPts(t.possible)}`.slice(0, 80), grade: ctx.grade, scores: [t.percent] });
     } else {
-      const scores = Array.from(document.querySelectorAll('#output-body .sc-edit')).map(el => safeScore(el.value));
+      const scores = scoresToLog(Array.from(document.querySelectorAll('#output-body .sc-edit')).map(el => ({ dimension: el.closest('.sc-card').dataset.dim, score: el.value })), ctx.grade === 'K-1', ctx.atype);
       logUsage({ name: ctx.workName, tool: 'photo', detail: ctx.atype.replace(/_/g,' '), grade: ctx.grade, scores });
     }
     addRecentStudent(ctx.workName);
