@@ -60,6 +60,11 @@ how student data is handled, `PRIVACY.md`.
   grades photos); a result keeps `res-k1` / `res-upper`. Mark what K-1 should not see `not-k1`, and K-1-only parts `k1-only`.
   The K-1 result must keep "Check this yourself" and the AI note outside the folded part.
 
+- **Start here and exit tickets:** the Teacher button (`openTeacher`) opens `#startOverlay` when no school is connected, so a new
+  teacher never meets a PIN first. Exit tickets (`tickets`, `#ticketOverlay`) need no PIN because they show and save no student
+  records: keep it so (no names, no scores, no logging; page memory only). Photos go 4 to a request, then one text request
+  writes the plan. A photo the AI does not answer for exactly once is "unreadable", never guessed.
+
 ## Privacy rules
 
 - Log only names, timestamps, tool, scores, the random device code (a
