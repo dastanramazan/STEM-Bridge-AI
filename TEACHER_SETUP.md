@@ -306,6 +306,17 @@ question is faster). It never records what the student wrote.
   budget alert. Ask people to photograph only the page, with no faces, and
   to cover the student's name when possible, and check your school's
   student-privacy policy first.
+- **A stack of tests.** In Photo Check's Teacher mode choose **A stack of
+  tests**, the answer key and the pages in each test (1 to 3). Photograph
+  the tests one after another, or choose all the photos at once, in the
+  order of your stack, and type each student's name (or fill them in from
+  your class list). The AI marks the tests one by one. Open every test
+  marked 👀, correct any points, then save all the results or copy the
+  table for your gradebook. You also see which questions the class missed
+  most. Up to 40 tests fit in a stack. Keep the tab open until you save:
+  nothing is kept after you close it. **Each test uses one check** of the
+  daily limits (by default 50 for a computer and 100 for a school); you can
+  change them in the Set up form.
 - **Teacher mode and answer keys.** Photo Check's Teacher mode asks for
   the same PIN as your Dashboard. Answer keys you save are stored only in
   that browser on your device, never in the Sheet or on a server. The PIN

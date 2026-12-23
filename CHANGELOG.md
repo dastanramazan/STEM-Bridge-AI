@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.39.0] — 2026-12-23 — A Stack of Tests
+
+- **Photo Check, Teacher mode: mark a class's paper tests in one go.** Choose the answer key and 1 to 3 pages for each test, photograph the stack in order, and the AI marks up to 40 tests one after another. The check can be stopped and continued, and a test that fails does not stop the rest.
+- A table shows each score and which tests need the teacher's look. Any test can be opened to see its photos and correct points before saving.
+- **The questions the class missed most** are listed, and can be sent to "Plan from this" as a topic.
+- Save all results at once, or copy the table for a gradebook. Names are typed by the teacher, or filled in from the class list, and are not sent to the AI.
+- Photos, answers and marks stay in the open page; only names, percents and points are saved.
+- No change to the school script.
+
 ## [0.38.0] — 2026-12-23 — Plan From This
 
 - **Drafts for the next lesson, under "My class".** A teacher types a topic and asks for a 5-minute warm-up, a 45-minute lesson plan or a follow-up assignment. The skill the class needs most and its usual grade are filled in and can be changed.
