@@ -528,7 +528,7 @@
     #planPrint{display:none;}
     @media print{
       .print-plan > *:not(#planPrint){display:none !important;}
-      .print-plan{background:#fff;color:#000;} .print-plan #planPrint{display:block;font-size:12pt;line-height:1.45;}
+      .print-plan{background:#fff;color:#000;min-height:0;overflow:visible;} .print-plan #planPrint{display:block;font-size:12pt;line-height:1.45;}
       #planPrint h1{font-size:18pt;margin-bottom:8pt;} #planPrint h2{font-size:13pt;margin:12pt 0 3pt;break-after:avoid;} #planPrint li{margin-left:16pt;}
     }
     .t-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
@@ -7583,7 +7583,7 @@ Return ONLY valid JSON:
   function ticketPlanText() {
     const t = tickets, p = t.plan;
     const nums = g => t.list.map((x, i) => x.group === g ? i + 1 : 0).filter(Boolean).join(', ') || 'none';
-    return `Plan from exit tickets\n\nThe question\n${t.question.trim()}\n\nWhat the class is missing\n${p.gap}. ${p.why}\n\nGroups (ticket numbers)\n${Object.entries(TICKET_GROUPS).map(([g, [label]]) => `• ${label}: ${nums(g)}`).join('\n')}${t.list.some(x => x.group === 'unreadable') ? `\n• Read these yourself: ${nums('unreadable')}` : ''}\n\n5-minute reteach\n${p.steps.map(x => '• ' + x).join('\n')}\n\nSay to the “one hint away” group\n${p.hint}\n\nCheck question\n${p.check}`;
+    return `Plan from exit tickets\n\nThe question\n${t.question.trim()}\n\nWhat the class is missing\n${/[.!?]$/.test(p.gap) ? p.gap : p.gap + '.'} ${p.why}\n\nGroups (ticket numbers)\n${Object.entries(TICKET_GROUPS).map(([g, [label]]) => `• ${label}: ${nums(g)}`).join('\n')}${t.list.some(x => x.group === 'unreadable') ? `\n• Read these yourself: ${nums('unreadable')}` : ''}\n\n5-minute reteach\n${p.steps.map(x => '• ' + x).join('\n')}\n\nSay to the “one hint away” group\n${p.hint}\n\nCheck question\n${p.check}`;
   }
 
   async function copyTicketPlan() {
