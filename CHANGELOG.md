@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.37.0] — 2026-12-23 — My Class
+
+- **The Teacher Dashboard opens with "My class":** who has checked their work, who checked again and, with a class list, who has not started. Choose the period, the work and the class code.
+- **"Go to first"** names up to five students with the reason, for example a skill that has not gone up after several checks. **"What the class needs"** counts each student's lowest skill.
+- It is counted in the teacher's browser from the names, times and scores already in the Sheet. No AI is used and nothing new is recorded. The class list and matched names stay in that browser.
+- A student who types only a first name is now matched to a full name on the class list when only one student has it.
+- The scores of one check are now always recorded in the same order, so each number keeps its meaning.
+- No change to the school script.
+
 ## 2026-12-22 — The lesson page in the new look (no version change)
 
 - `lesson.html` now has the lab notebook look of the site, in light and dark. On a phone the two figures scroll sideways at a readable size instead of shrinking.

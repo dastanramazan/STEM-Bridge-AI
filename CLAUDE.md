@@ -147,6 +147,11 @@ how student data is handled, `PRIVACY.md`.
   confirm before saving anything. Teacher-written text (titles, instructions) is
   shown escaped and is not sent to the AI.
 
+- **My class** (`openClassView`/`renderClassView`): one view for the PIN dashboard and the teacher area, counted in the
+  browser from the log, no AI. Scores have no names in the Sheet: `scoresToLog` keeps them in `writingSkills` order and
+  `skillsOf` names them only when the count fits, so never change that order. A reason to visit is never a grade; keep the
+  note that AI scores are unchecked. The class list and name matches stay in `localStorage`.
+
 ## School registration (optional)
 
 - After a teacher connects a school the page may offer a small optional card; it posts
