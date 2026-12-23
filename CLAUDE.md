@@ -156,6 +156,11 @@ how student data is handled, `PRIVACY.md`.
   the typed topic, grade and skill, never names, scores or student work; keep the "Written by AI" note; the draft stays in page
   memory and is never saved or logged. It is not student feedback, so the feedback contract does not apply to it.
 
+- **A stack of tests** (`stack`, `runStack`, Photo Check teacher mode): `askTest` is the one request for a single test and for each
+  test of a stack. Photos, answers and marks live in page memory only (never `localStorage`); names are not sent to the AI
+  (`limitName` is "Test paper N"); saving goes one row at a time through `logUsage` (it resolves true only when the script
+  answers `ok`). Keep the "Needs you" flags and the AI-draft note.
+
 ## School registration (optional)
 
 - After a teacher connects a school the page may offer a small optional card; it posts

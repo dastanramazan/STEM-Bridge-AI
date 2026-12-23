@@ -412,6 +412,16 @@
     .photo-thumb-n{position:absolute;left:5px;bottom:5px;padding:1px 7px;border-radius:5px;background:rgba(15,23,48,.85);font-size:.8rem;color:#fff;}
     .photo-thumb-x{position:absolute;right:5px;top:5px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(15,23,48,.88);color:#fff;font-size:.9rem;line-height:1;}
     .photo-note{display:block;font-weight:500;color:var(--mut);font-size:.92rem;line-height:1.55;margin-bottom:14px;}
+    /* A stack of tests */
+    .stack-papers{display:grid;gap:8px;margin-bottom:14px;} .stack-papers[hidden]{display:none;}
+    .st-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--faint);}
+    .st-pages{display:flex;gap:6px;} .st-page{position:relative;width:52px;height:70px;border:1px solid var(--border2);overflow:hidden;background:var(--surf);} .st-page img{width:100%;height:100%;object-fit:cover;display:block;}
+    .st-page button{position:absolute;right:0;top:0;width:28px;height:28px;border:0;background:rgba(15,23,48,.88);color:#fff;line-height:1;}
+    .st-main{min-width:0;} .st-main label{display:block;font-weight:700;font-size:.92rem;} .st-main input{display:block;width:100%;min-height:42px;margin-top:3px;padding:7px 10px;background:var(--surf);border:2px solid var(--border);border-radius:var(--r);font-weight:400;}
+    .st-foot{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;color:var(--mut);margin-top:4px;align-items:center;} .st-foot button{background:none;border:0;padding:4px 0;min-height:28px;color:var(--a1-ink);text-decoration:underline;font-size:.88rem;}
+    .st-table td{vertical-align:middle;} .st-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;} .st-look{font-weight:700;} .st-look::before{content:'👀 ';}
+    .st-miss{list-style:none;margin:8px 0 16px;} .st-miss li{padding:8px 0;border-top:1px solid var(--border);overflow-wrap:anywhere;} .st-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+    .st-photos img{width:100%;height:auto;margin-top:10px;border:1px solid var(--border2);}
     .photo-msg{font-size:.92rem;color:var(--warn);margin:-4px 0 12px;line-height:1.5;font-weight:600;}
     .photo-msg:empty{display:none;}
     .photo-warn{border:2px solid var(--warn);background:var(--warn-bg);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;line-height:1.55;}
@@ -438,7 +448,7 @@
     .pin-row{display:flex;gap:8px;margin-bottom:8px;}
     .pin-row input{margin-bottom:0;}
     .pin-row .photo-add-btn{flex:0 0 auto;min-width:100px;}
-    .key-actions{display:flex;gap:8px;margin:-4px 0 14px;flex-wrap:wrap;}
+    .key-actions{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap;}
     .key-editor{border:2px solid var(--border2);background:var(--faint);border-radius:var(--r);padding:14px;margin-bottom:14px;}
     .key-editor textarea{min-height:150px;margin-bottom:10px;}
     .key-hint{font-size:.92rem;line-height:1.55;color:var(--mut);margin:-4px 0 12px;}
@@ -923,6 +933,7 @@
           <div role="group" aria-labelledby="flCheckType" class="role-pills">
             <button type="button" class="role-pill active" id="checkWriting" onclick="setCheckType('writing')">✍️ Writing</button>
             <button type="button" class="role-pill" id="checkTest" onclick="setCheckType('test')">📝 Test with answer key</button>
+            <button type="button" class="role-pill" id="checkStack" onclick="setCheckType('stack')">📚 A stack of tests</button>
           </div>
         </div>
 
@@ -969,6 +980,10 @@
             <button type="button" class="role-pill active" id="fmtSame" onclick="setTestFormat('same')">Questions and answers on the paper</button>
             <button type="button" class="role-pill" id="fmtSheet" onclick="setTestFormat('sheet')">Answer sheet only</button>
           </div>
+          <div id="stackFields" hidden>
+            <label class="fl" for="stackPer">Pages in each test</label>
+            <select id="stackPer" onchange="setStackPer(Number(this.value))"><option value="1">1 page</option><option value="2">2 pages</option><option value="3">3 pages</option></select>
+          </div>
         </div>
 
         <label class="fl" for="photoGrade">Grade Level</label>
@@ -996,6 +1011,11 @@
         <input type="file" id="photoGallery" accept="image/*" multiple hidden onchange="addPhotos(this)" />
         <div class="photo-msg" id="photoMsg" role="status"></div>
         <div class="photo-thumbs" id="photoThumbs"></div>
+        <div id="stackBox" lang="en" data-ui-lang="en" hidden>
+          <button type="button" class="photo-add-btn small" id="stackFillBtn" style="margin-bottom:10px;" onclick="fillStackNames()" hidden>Fill in names from my class list, in order</button>
+          <datalist id="stackNames"></datalist>
+          <div class="stack-papers" id="stackPapers"></div>
+        </div>
         <div class="fl photo-note">
           📷 Photograph just the page, flat and in good light — no faces, and cover the student's name if you can. Photos are sent to the AI to read and are not saved by this app.
         </div>
@@ -1883,12 +1903,12 @@
   function modelNameForLog(name) { return String(name || '').replace(/[^A-Za-z0-9._:\/\-]/g, '').slice(0, 60); }
 
   function logUsage(payload) {
-    if (!LOG_ENDPOINT) return;
-    fetch(LOG_ENDPOINT, {
+    if (!LOG_ENDPOINT) return Promise.resolve(false);
+    return fetch(LOG_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight Apps Script can't answer
       body: JSON.stringify({ action: 'log', device: getDeviceCode(), ...classLogFields(payload.tool), ...(lastModelUsed ? { model: lastModelUsed } : {}), ...payload })
-    }).catch(() => { /* logging is best-effort; never interrupt the student's feedback */ });
+    }).then(r => r.json()).then(d => !!(d && d.ok)).catch(() => false); // best-effort: never interrupts the student's feedback
   }
 
   /* ════════════════════════════════════════
@@ -2455,7 +2475,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.38.0';
+  const APP_VERSION = '0.39.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3636,6 +3656,7 @@ Respond ONLY with JSON, no markdown:
       </div>`;
     startDemoLoops();
     updateAgeView();
+    if (m === 'photo') renderStackResults();
   }
 
   /* ── The page by age. K-1: picture cards, big buttons, almost nothing to read. Grades 9-12: denser, with the
@@ -6197,9 +6218,12 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     photoBusy = true;
     setPhotoMsg('');
     renderPhotoThumbs();
-    const { skipped, failed } = await ingestFiles(files, photoPages, PHOTO_MAX_PAGES, renderPhotoThumbs);
+    const st = isStack() ? stack : null;
+    const { skipped, failed } = st
+      ? await ingestFiles(files, { get length() { return stack !== st || stackFull() ? 1 : 0; }, push: addStackPage }, 1, renderPhotoThumbs)
+      : await ingestFiles(files, photoPages, PHOTO_MAX_PAGES, renderPhotoThumbs);
     photoBusy = false;
-    setPhotoMsg(photoNotes(skipped, failed, PHOTO_MAX_PAGES));
+    setPhotoMsg(st ? [skipped ? `A stack holds ${STACK_MAX} tests, so ${skipped} photo${skipped === 1 ? ' was' : 's were'} skipped.` : '', photoNotes(0, failed)].filter(Boolean).join(' ') : photoNotes(skipped, failed, PHOTO_MAX_PAGES));
     renderPhotoThumbs();
   }
 
@@ -6226,6 +6250,8 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
   }
 
   function renderPhotoThumbs() {
+    if (isStack()) { renderStackPapers(); return; }
+    ['checkWriting', 'checkTest', 'roleStudent'].forEach(id => { document.getElementById(id).disabled = false; });
     buildThumbs(document.getElementById('photoThumbs'), photoPages, removePhoto);
     const full = photoPages.length >= PHOTO_MAX_PAGES;
     document.getElementById('photoCameraBtn').disabled = full || photoBusy;
@@ -6241,6 +6267,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
   }
 
   function clearPhotos() {
+    if (isStack()) { clearStack(); return; }
     photoPages = [];
     setPhotoMsg('');
     renderPhotoThumbs();
@@ -6256,6 +6283,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
   }
 
   async function analyzePhoto() {
+    if (isStack()) { if (stack.running) stopStack(); else runStack(); return; }
     if (!photoPages.length || photoBusy) return;
     const teacher = photoRole === 'teacher';
     const appName = getStudentName();
@@ -6483,7 +6511,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
       setPhotoMsg("This browser can't use a live camera here. Use Take Photo or Choose Photo instead.");
       return;
     }
-    if (photoPages.length >= PHOTO_MAX_PAGES) { setPhotoMsg(`Only ${PHOTO_MAX_PAGES} pages fit in one check.`); return; }
+    if (isStack() ? stackFull() : photoPages.length >= PHOTO_MAX_PAGES) { setPhotoMsg(isStack() ? `A stack holds ${STACK_MAX} tests.` : `Only ${PHOTO_MAX_PAGES} pages fit in one check.`); return; }
     panel.hidden = false;
     setPhotoMsg('');
     await startCamera(safeGet('local', CAM_DEVICE_STORAGE) || '');
@@ -6558,15 +6586,21 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
   function captureFromCamera() {
     const video = document.getElementById('camVideo');
     if (!camStream || !video.videoWidth) { setCamMsg('The camera is still starting. One moment…'); return; }
-    if (photoPages.length >= PHOTO_MAX_PAGES) { stopCamera(); return; }
-    photoPages.push(encodePhotoSource(video, video.videoWidth, video.videoHeight, document.getElementById('camEnhance').checked));
+    const inStack = isStack();
+    if (inStack ? stackFull() || photoBusy : photoPages.length >= PHOTO_MAX_PAGES) { stopCamera(); return; }
+    const shot = encodePhotoSource(video, video.videoWidth, video.videoHeight, document.getElementById('camEnhance').checked);
+    if (inStack) addStackPage(shot); else photoPages.push(shot);
     setPhotoMsg('');
     renderPhotoThumbs();
     const stage = document.getElementById('camStage');
     stage.classList.remove('flash');
     void stage.offsetWidth; // restart the flash animation
     stage.classList.add('flash');
-    if (photoPages.length >= PHOTO_MAX_PAGES) {
+    if (inStack) {
+      const last = stack.papers.find(p => p.pages.includes(shot)), n = stack.papers.indexOf(last) + 1;
+      if (stackFull()) { stopCamera(); setPhotoMsg(`That's ${STACK_MAX} tests, the most one stack can hold.`); }
+      else setCamMsg(`Test ${n}, page ${last.pages.length} of ${stack.per} captured ✓ ${last.pages.length < stack.per ? 'Now the next page of the same test.' : 'Now the next test.'}`);
+    } else if (photoPages.length >= PHOTO_MAX_PAGES) {
       stopCamera();
       setPhotoMsg(`That's ${PHOTO_MAX_PAGES} pages, the most one check can hold.`);
     } else {
@@ -6645,28 +6679,39 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
     btn.disabled = false;
   }
 
-  function lockTeacher() {
+  async function lockTeacher() {
+    if (stackUnsaved() && !(await askConfirm('This removes the stack of tests that you have not saved yet.', 'Lock and remove', 'Lock teacher mode?'))) return;
     stopCamera();
     safeRemove('session', TEACHER_UNLOCK_KEY);
     closeKeyEditor();
     photoLast = null;
+    stack = newStack(); // a run in progress sees this and stops
     setPhotoRole('student');
     setMode('photo'); // clears the results panel so no answers are left on screen
   }
 
   function photoButtonLabel() {
+    if (isStack()) return stackButtonLabel();
     return photoRole === 'teacher' && photoCheckType === 'test' ? '⚡ Grade the Test' : '⚡ Check the Work';
   }
 
   function setCheckType(type) {
-    photoCheckType = type === 'test' ? 'test' : 'writing';
-    const isTest = photoCheckType === 'test';
+    const wasStack = photoCheckType === 'stack';
+    photoCheckType = type === 'test' || type === 'stack' ? type : 'writing';
+    const isTest = photoCheckType !== 'writing', many = photoCheckType === 'stack';
     document.getElementById('checkWriting').classList.toggle('active', !isTest);
-    document.getElementById('checkTest').classList.toggle('active', isTest);
+    document.getElementById('checkTest').classList.toggle('active', isTest && !many);
+    document.getElementById('checkStack').classList.toggle('active', many);
+    ['stackFields', 'stackBox'].forEach(id => { document.getElementById(id).hidden = !many; });
+    document.getElementById('photoThumbs').hidden = many;
+    document.getElementById('photoWorkNameWrap').hidden = many || photoRole !== 'teacher';
+    if (many !== wasStack) document.getElementById('flPhotos').textContent = many ? `Photos of the tests, in the order of your stack (up to ${STACK_MAX} tests)` : 'Photos of the work (up to 4 pages)';
     document.getElementById('photoWritingFields').hidden = isTest;
     document.getElementById('photoTestFields').hidden = !isTest;
     if (!photoBusy) document.getElementById('photoAnalyzeBtn').textContent = photoButtonLabel();
     if (isTest) refreshKeySelect();
+    renderPhotoThumbs();
+    if (many !== wasStack && currentMode === 'photo') setMode('photo'); // results of the other kind are not left on screen
   }
 
   function setTestFormat(fmt) {
@@ -6906,6 +6951,15 @@ Return ONLY valid JSON (no markdown, no preamble):
     d.summary = typeof d.summary === 'string' ? d.summary : '';
   }
 
+  // One paper, one request: the same for a single test and for each test of a stack.
+  async function askTest(pages, key, grade, limitName) {
+    const d = extractJson(await callAPI(buildTestPrompt(),
+      `Test: ${key.name}\nGrade level: ${grade}\n\n${wrapAsData('answer_key', key.text)}\n\nThe student's paper is in the ${pages.length} attached photo${pages.length === 1 ? '' : 's'}, in page order.`,
+      { images: pages.map(p => ({ mime: p.mime, data: p.data })), limitName, timeoutMs: PHOTO_TIMEOUT_MS }));
+    validateTestResponse(d);
+    return d;
+  }
+
   async function analyzeTest(workName) {
     const key = getSelectedKey();
     if (!key) { showFormHint('photoAnalyzeBtn', 'Choose an answer key first, or make one with "New answer key".', 'keySelect'); return; }
@@ -6918,11 +6972,7 @@ Return ONLY valid JSON (no markdown, no preamble):
     btn.textContent = 'Grading…';
     showLoading('Reading the answers and marking them against the key…', 'gr');
     try {
-      const res = await callAPI(buildTestPrompt(),
-        `Test: ${key.name}\nGrade level: ${grade}\n\n${wrapAsData('answer_key', key.text)}\n\nThe student's paper is in the ${photoPages.length} attached photo${photoPages.length === 1 ? '' : 's'}, in page order.`,
-        { images: photoPages.map(p => ({ mime: p.mime, data: p.data })), limitName: workName, timeoutMs: PHOTO_TIMEOUT_MS });
-      const d = extractJson(res);
-      validateTestResponse(d);
+      const d = await askTest(photoPages, key, grade, workName);
       renderTestFeedback(d, { workName, keyName: key.name, grade });
     } catch (e) {
       showError(e);
@@ -6983,12 +7033,12 @@ Return ONLY valid JSON (no markdown, no preamble):
         <div class="test-total-sub" id="testTotalSub"></div>
       </div>
       <div class="test-list">${rows}</div>
-      <div class="photo-save">
+      ${ctx.paper ? stackPaperActionsHtml(ctx.paper) : `<div class="photo-save">
         <p>These marks are an AI draft for ${escHtml(ctx.workName)} on “${escHtml(ctx.keyName)}”. Change any points that don't match your judgment, then save the result to the class log. Only the percent is logged — not the answers.</p>
         <button class="btn-main photo-btn" id="photoSaveBtn" onclick="savePhotoResult()">💾 Save to Log</button>
-      </div>
+      </div>`}
       ${d.summary.trim() ? `<div class="sec-label">Summary for the teacher</div><div class="sec-txt">${escHtml(d.summary)}</div>` : ''}
-      ${rateRowHtml('test')}
+      ${ctx.paper ? '' : rateRowHtml('test')}
     `;
     updateTestTotal();
   }
@@ -7031,6 +7081,12 @@ Return ONLY valid JSON (no markdown, no preamble):
     row.dataset.reviewed = '1'; // the teacher has looked at this one
     row.classList.remove('flag', 'manual');
     row.querySelectorAll('.q-badge').forEach(b => b.remove());
+    if (photoLast && photoLast.ctx.paper) { // a test of a stack: keep the teacher's points when the paper is closed
+      const q = photoLast.d.questions[[...row.parentElement.children].indexOf(row)];
+      q.awarded = clampPoints(input);
+      q.unsure = false;
+      if (q.result === 'manual') q.result = 'partial';
+    }
     updateTestTotal();
   }
 
@@ -7038,6 +7094,273 @@ Return ONLY valid JSON (no markdown, no preamble):
     input.value = fmtPts(clampPoints(input));
     updateTestTotal();
   }
+
+  /* ── A STACK OF TESTS: photograph a class's tests in a row and mark them one after another against one key.
+     Photos, answers and marks live in page memory only. Only "Save all to Log" writes to the Sheet, and only the
+     name, percent and points. Names are typed by the teacher and are never sent to the AI. ── */
+  const STACK_MAX = 40;
+  const newStack = () => ({ per: 1, papers: [], running: false, stop: false, saving: false, key: null, grade: '', open: null, note: '' });
+  let stack = newStack();
+  const isStack = () => photoRole === 'teacher' && photoCheckType === 'stack';
+  const stackSlot = () => stack.papers.find(p => !p.d && !p.closed && p.pages.length < stack.per);
+  const stackFull = () => stack.papers.length >= STACK_MAX && !stackSlot();
+  const stackLeft = () => stack.papers.filter(p => !p.d && p.pages.length);
+  const stackUnsaved = () => stack.papers.some(p => !p.saved);
+  const paperLabel = p => `Test ${stack.papers.indexOf(p) + 1}`;
+
+  function newPaper(pages) { return { pages, name: '', closed: false, d: null, error: '', checked: false, saved: false, model: '', card: null }; }
+
+  function addStackPage(page) {
+    const slot = stackSlot();
+    if (slot) slot.pages.push(page); else stack.papers.push(newPaper([page]));
+  }
+
+  function setStackPer(n) {
+    if (stack.papers.some(p => p.d) || stack.running) { document.getElementById('stackPer').value = String(stack.per); return; }
+    const old = stack.papers, pages = old.flatMap(p => p.pages);
+    stack.per = n;
+    stack.papers = [];
+    pages.forEach(addStackPage);
+    stack.papers.forEach((p, i) => { if (old[i]) p.name = old[i].name; });
+    renderPhotoThumbs();
+  }
+
+  async function clearStack() {
+    if (stack.running || stack.saving) { setPhotoMsg('Stop the check first, then clear the photos.'); return; }
+    if (stackUnsaved() && !(await askConfirm('This removes the photos and any marks that you have not saved.', 'Clear', 'Clear this stack?'))) return;
+    const per = stack.per;
+    stack = newStack();
+    stack.per = per;
+    setPhotoMsg('');
+    clearFormHint('photoAnalyzeBtn');
+    renderPhotoThumbs();
+    setMode('photo');
+  }
+
+  function stackButtonLabel() {
+    if (stack.running) return stack.stop ? 'Stopping after this test…' : '■ Stop after this test';
+    const n = stackLeft().length;
+    return !n ? '⚡ Grade the tests' : `⚡ Grade ${stack.papers.some(p => p.d) ? 'the other ' : ''}${n} test${n === 1 ? '' : 's'}`;
+  }
+
+  function stackCard(p) {
+    if (!p.card) {
+      p.card = document.createElement('div');
+      p.card.className = 'st-card';
+      p.card.innerHTML = '<div class="st-pages"></div><div class="st-main"><label><span></span><input type="text" maxlength="60" autocomplete="off" list="stackNames" placeholder="Student name" /></label><div class="st-foot"></div></div>';
+      p.card.querySelector('input').addEventListener('input', e => { p.name = e.target.value; const cell = document.querySelector(`#output-body [data-name-of="${stack.papers.indexOf(p)}"]`); if (cell) cell.textContent = p.name.trim() || '(no name yet)'; });
+    }
+    const busy = photoBusy || stack.saving, input = p.card.querySelector('input'), foot = p.card.querySelector('.st-foot');
+    p.card.querySelector('label span').textContent = paperLabel(p);
+    if (input.value !== p.name) input.value = p.name;
+    input.disabled = p.saved || stack.saving;
+    p.card.querySelector('.st-pages').replaceChildren(...p.pages.map((pg, i) => {
+      if (!pg.img) { pg.img = new Image(); pg.img.src = `data:${pg.mime};base64,${pg.data}`; }
+      pg.img.alt = `${paperLabel(p)}, page ${i + 1}`;
+      const box = document.createElement('div');
+      box.className = 'st-page';
+      box.append(pg.img);
+      if (!p.d && !busy) box.append(stackBtn('✕', `Remove page ${i + 1} of ${paperLabel(p)}`, () => { p.pages.splice(i, 1); p.closed = false; if (!p.pages.length) stack.papers.splice(stack.papers.indexOf(p), 1); renderPhotoThumbs(); }));
+      return box;
+    }));
+    foot.replaceChildren();
+    const text = p.saved ? 'Saved ✓' : p.d ? 'Checked' : `${p.pages.length} of ${stack.per} page${stack.per === 1 ? '' : 's'}`;
+    foot.append(text);
+    if (!p.d && !busy && !p.closed && p.pages.length < stack.per) foot.append(stackBtn('This test has no more pages', '', () => { p.closed = true; renderPhotoThumbs(); }));
+    return p.card;
+  }
+
+  function stackBtn(text, label, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    if (label) b.setAttribute('aria-label', label);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderStackPapers() {
+    const box = document.getElementById('stackPapers');
+    const cards = stack.papers.map(stackCard);
+    cards.forEach((c, i) => { if (box.children[i] !== c) box.insertBefore(c, box.children[i] || null); });
+    while (box.children.length > cards.length) box.lastChild.remove();
+    const roster = [...loadRoster('').values()];
+    document.getElementById('stackNames').innerHTML = [...new Set(roster.concat(getRecentStudents()))].map(n => `<option value="${escHtml(n)}"></option>`).join('');
+    document.getElementById('stackFillBtn').hidden = !roster.length || !stack.papers.some(p => !p.name.trim());
+    const graded = stack.papers.some(p => p.d), locked = photoBusy || stack.saving;
+    document.getElementById('stackPer').value = String(stack.per);
+    document.getElementById('stackPer').disabled = graded || locked;
+    ['photoCameraBtn', 'photoGalleryBtn', 'photoCamBtn'].forEach(id => { document.getElementById(id).disabled = locked || stackFull(); });
+    ['checkWriting', 'checkTest', 'roleStudent'].forEach(id => { document.getElementById(id).disabled = stack.running || stack.saving; });
+    const btn = document.getElementById('photoAnalyzeBtn');
+    btn.textContent = stackButtonLabel();
+    btn.disabled = stack.running ? stack.stop : locked || !stackLeft().length;
+  }
+
+  function fillStackNames() {
+    const used = new Set(stack.papers.map(p => normName(p.name)).filter(Boolean));
+    const free = [...loadRoster('').entries()].filter(([k]) => !used.has(k)).map(([, n]) => n);
+    stack.papers.forEach(p => { if (!p.name.trim() && !p.saved && free.length) p.name = free.shift(); });
+    renderPhotoThumbs();
+    renderStackResults();
+  }
+
+  function stopStack() { stack.stop = true; renderPhotoThumbs(); }
+
+  async function runStack() {
+    if (photoBusy || stack.saving) return;
+    const key = getSelectedKey();
+    if (!key) { showFormHint('photoAnalyzeBtn', 'Choose an answer key first, or make one with "New answer key".', 'keySelect'); return; }
+    if (stack.key && stack.key.text !== key.text && stack.papers.some(p => p.d)) {
+      showFormHint('photoAnalyzeBtn', `Part of this stack was checked with “${stack.key.name}” as it was then. Save those tests and clear the stack before you use a different key.`); return;
+    }
+    clearFormHint('photoAnalyzeBtn');
+    stopReadAloud();
+    stopCamera();
+    const s = stack;
+    Object.assign(s, { key: { name: key.name, text: key.text }, grade: document.getElementById('photoGrade').value, running: true, stop: false, note: '', open: null });
+    photoBusy = true;
+    s.papers.forEach(p => { p.error = ''; });
+    let failed = 0;
+    for (const p of stackLeft()) {
+      if (s.stop || stack !== s) break;
+      p.busy = true;
+      renderPhotoThumbs(); renderStackResults();
+      try {
+        p.d = await askTest(p.pages, s.key, s.grade, `Test paper ${s.papers.indexOf(p) + 1}`);
+        p.model = lastModelUsed;
+        failed = 0;
+      } catch (e) {
+        p.error = e.message;
+        failed++;
+        if (e.code === 'STOP' || e.code === 'OWN_KEY') { s.note = e.message; s.stop = true; }
+        else if (failed === 3) { s.note = 'Three tests in a row could not be checked, so the check stopped. Look at your connection, then press the button again.'; s.stop = true; }
+      }
+      p.busy = false;
+    }
+    photoBusy = false;
+    s.running = s.stop = false;
+    renderPhotoThumbs(); renderStackResults();
+  }
+
+  function paperTotals(p) {
+    const sum = f => p.d.questions.reduce((a, q) => a + f(q), 0);
+    const earned = sum(q => q.awarded), possible = sum(q => q.possible);
+    const look = p.checked ? 0 : sum(q => (q.result === 'manual' || q.unsure ? 1 : 0));
+    return { earned, possible, percent: possible ? Math.round(earned / possible * 100) : 0, look, hard: !p.checked && p.d.legibility === 'poor' };
+  }
+
+  // Questions where points were lost, most-missed first. A question still waiting for the teacher is left out.
+  function missedQuestions() {
+    const by = new Map();
+    stack.papers.filter(p => p.d).forEach(p => p.d.questions.forEach(q => {
+      if (q.result === 'manual') return;
+      const m = by.get(q.number) || { number: q.number, answer: q.correctAnswer, missed: 0, total: 0 };
+      m.total++;
+      if (q.awarded < q.possible) m.missed++;
+      by.set(q.number, m);
+    }));
+    return [...by.values()].filter(m => m.missed).sort((a, b) => b.missed / b.total - a.missed / a.total || b.missed - a.missed);
+  }
+
+  function renderStackResults() {
+    if (currentMode !== 'photo' || !isStack() || stack.open) return;
+    const s = stack, done = s.papers.filter(p => p.d);
+    if (!done.length && !s.running && !s.papers.some(p => p.error)) return;
+    const out = document.getElementById('output-body');
+    const focusId = out.contains(document.activeElement) ? document.activeElement.id : '';
+    const missed = missedQuestions(), unsaved = done.filter(p => !p.saved).length;
+    const percents = done.map(p => paperTotals(p).percent);
+    out.innerHTML = `<div lang="en" data-ui-lang="en">
+      <div class="test-total"><div class="test-total-num" style="font-size:1.5rem;">${done.length} of ${s.papers.length} tests checked</div>
+        <div class="test-total-sub" role="status">${s.running ? 'Keep this tab open. You can open a finished test while the rest are checked.' : done.length ? `Class average ${Math.round(percents.reduce((a, b) => a + b, 0) / done.length)}%` : ''}</div></div>
+      ${s.note ? `<div class="photo-warn bad">${escHtml(s.note)}</div>` : ''}
+      <div style="overflow-x:auto;position:relative;"><table class="dash-table st-table"><thead><tr><th>Test</th><th>Student</th><th class="num">Score</th><th>Needs you</th><th><span class="sr-only">Open</span></th></tr></thead><tbody>${s.papers.map((p, i) => {
+        const t = p.d ? paperTotals(p) : null;
+        const look = !t ? '' : t.hard ? '<span class="st-look">Photo hard to read</span>' : t.look ? `<span class="st-look">${t.look} question${t.look === 1 ? '' : 's'}</span>` : p.saved ? 'Saved ✓' : 'No';
+        return `<tr><td>${i + 1}</td><td data-name-of="${i}">${escHtml(p.name.trim() || '(no name yet)')}</td>
+          <td class="num">${t ? `<b>${t.percent}</b> / 100<br><small>${fmtPts(t.earned)} of ${fmtPts(t.possible)} pts</small>` : p.busy ? 'Checking…' : p.error ? 'Not checked' : 'Waiting'}</td>
+          <td>${t ? look : p.error ? escHtml(p.error) : ''}</td>
+          <td>${t ? `<button type="button" class="apikey-btn" id="stOpen${i}" onclick="openStackPaper(${i})" aria-label="Open test ${i + 1}">Open</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
+      ${done.length ? `<p class="dash-note" style="margin-top:10px;">These marks are an AI draft. Open each test marked 👀, and a few of the others, before you save.</p>
+      <div class="sec-label">Questions the class missed most</div>
+      ${missed.length ? `<ul class="st-miss">${missed.slice(0, 5).map(m => `<li><b>Question ${escHtml(m.number)}: ${m.missed} of ${m.total}</b> lost points${m.answer ? `<br><span class="dash-note">Key: ${escHtml(m.answer)}</span>` : ''}</li>`).join('')}</ul>` : '<p>No one lost points so far.</p>'}` : ''}
+      ${done.length && !s.running ? `<div class="st-row" id="stackActions">
+        ${unsaved ? `<button type="button" class="btn-main photo-btn" id="stackSaveBtn" onclick="saveStack()"${s.saving ? ' disabled' : ''}>${s.saving ? 'Saving…' : `💾 Save ${unsaved} result${unsaved === 1 ? '' : 's'} to the Log`}</button>` : ''}
+        <button type="button" class="apikey-btn" id="stackCopyBtn" onclick="copyStack()">Copy table</button>
+        ${missed.length ? '<button type="button" class="apikey-btn" id="stackPlanBtn" onclick="planFromStack()">Plan a review lesson</button>' : ''}
+        ${unsaved ? '' : '<button type="button" class="apikey-btn" id="stackNewBtn" onclick="clearStack()">Start a new stack</button>'}
+      </div><p class="dash-note" id="stackDone" role="status">${unsaved ? 'Only names, percents and points are saved, never answers or photos. The page forgets this stack when you close it.' : 'All saved ✓'}</p>` : ''}
+    </div>`;
+    if (focusId) document.getElementById(focusId)?.focus();
+  }
+
+  function openStackPaper(i) {
+    const p = stack.papers[i];
+    stack.open = p;
+    renderTestFeedback(p.d, { workName: p.name.trim() || paperLabel(p), keyName: stack.key.name, grade: stack.grade, paper: p });
+    const out = document.getElementById('output-body');
+    out.insertAdjacentHTML('afterbegin', `<div class="st-row" style="margin-top:0;" data-ui-lang="en"><button type="button" class="apikey-btn" id="stackBackBtn" onclick="closeStackPaper()">← All tests</button><b style="align-self:center;overflow-wrap:anywhere;">${escHtml(`${paperLabel(p)}${p.name.trim() ? ` · ${p.name.trim()}` : ''}`)}</b></div>
+      ${p.pages.length ? `<details class="dash-list st-photos" data-ui-lang="en"><summary>See the photo${p.pages.length === 1 ? '' : 's'}</summary>${p.pages.map((pg, n) => `<img alt="Page ${n + 1} of this test" src="data:${pg.mime};base64,${pg.data}">`).join('')}</details>` : ''}`);
+    if (p.saved) out.querySelectorAll('.q-pts-in').forEach(el => { el.disabled = true; });
+    document.getElementById('stackBackBtn').focus();
+    document.getElementById('output-panel').scrollIntoView({ block: 'start' });
+  }
+
+  function stackPaperActionsHtml(p) {
+    if (p.saved) return '<p class="dash-note">This result is saved.</p>';
+    return `<div class="photo-save" data-ui-lang="en"><p>These marks are an AI draft. Change any points that don't match your judgment; they are kept when you go back.</p>
+      <button type="button" class="btn-main photo-btn" onclick="closeStackPaper(true)">✓ I checked this test</button></div>`;
+  }
+
+  function closeStackPaper(checked) {
+    const i = stack.papers.indexOf(stack.open);
+    if (checked && stack.open) stack.open.checked = true;
+    stack.open = null;
+    photoLast = null;
+    renderStackResults();
+    document.getElementById('stOpen' + i)?.focus();
+  }
+
+  async function saveStack() {
+    const s = stack, list = s.papers.filter(p => p.d && !p.saved);
+    if (s.running || s.saving || !list.length) return;
+    const noName = list.find(p => !p.name.trim());
+    if (noName) { showFormHint('stackActions', `${paperLabel(noName)} has no student name yet. Type it next to the photo.`); noName.card.querySelector('input').focus(); return; }
+    const look = list.filter(p => { const t = paperTotals(p); return t.look || t.hard; }).length;
+    const names = s.papers.map(p => normName(p.name)).filter(Boolean), twice = list.find(p => names.filter(n => n === normName(p.name)).length > 1);
+    const warn = [look ? `${look} test${look === 1 ? ' still needs' : 's still need'} your look.` : '', twice ? `More than one test is named “${twice.name.trim()}”.` : ''].filter(Boolean).join(' ');
+    if (warn && !(await askConfirm(`${warn} Save the results anyway?`, 'Save anyway', 'Save this stack?'))) return;
+    if (stack !== s || s.saving) return;
+    s.saving = true;
+    renderPhotoThumbs(); renderStackResults();
+    let bad = 0;
+    for (const p of list) { // one at a time, so the Sheet never gets a burst of writes
+      const t = paperTotals(p);
+      const ok = await logUsage({ name: p.name.trim(), tool: 'test', detail: `${s.key.name} – ${fmtPts(t.earned)}/${fmtPts(t.possible)}`.slice(0, 80), grade: s.grade, scores: [t.percent], ...(p.model ? { model: p.model } : {}) });
+      if (stack !== s) return;
+      if (!ok) { bad++; if (bad === 3) break; continue; }
+      p.saved = true;
+      p.pages = []; // the photos are no longer needed
+    }
+    s.saving = false;
+    renderPhotoThumbs(); renderStackResults();
+    if (bad) showFormHint('stackActions', LOG_ENDPOINT ? 'Some results could not be saved. Check your connection and press Save again; the saved ones are not sent twice.' : 'Logging is not set up on this site.');
+  }
+
+  async function copyStack() {
+    const text = ['Student\tScore\tPoints\tOut of'].concat(stack.papers.filter(p => p.d).map(p => { const t = paperTotals(p); return [(p.name.trim() || paperLabel(p)).replace(/^[=+@\-]+/, ''), t.percent, fmtPts(t.earned), fmtPts(t.possible)].join('\t'); })).join('\n');
+    const msg = document.getElementById('stackDone');
+    try { await navigator.clipboard.writeText(text); msg.textContent = 'Copied ✓ Paste it into your gradebook or a Sheet.'; }
+    catch (e) { msg.textContent = 'This browser did not allow copying.'; }
+  }
+
+  function planFromStack() {
+    plan.topic = `Review: ${missedQuestions().slice(0, 3).map(m => m.answer).filter(Boolean).join('; ') || stack.key.name}`.slice(0, 200);
+    openDashboard(); // after the PIN, "Plan from this" opens with this topic filled in
+  }
+
+  window.addEventListener('beforeunload', e => { if (stackUnsaved()) e.preventDefault(); });
 
   /* ── SHARED API CALL ──────────────────── */
   const API_TIMEOUT_MS = 75000; // the AI can think for a while on code, and the proxy may retry on top of that
@@ -7236,7 +7559,7 @@ Return ONLY valid JSON (no markdown, no preamble):
     }, opts.timeoutMs);
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-      if (data?.error?.status === 'DAILY_LIMIT' || data?.error?.status === 'NOT_CONFIGURED') throw new Error(data.error.message);
+      if (data?.error?.status === 'DAILY_LIMIT' || data?.error?.status === 'NOT_CONFIGURED') throw Object.assign(new Error(data.error.message), { code: 'STOP' }); // trying again today will not help
       throw geminiError(data);
     }
     lastModelUsed = modelNameForLog(data._stemModel); // the school script says which model answered
