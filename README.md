@@ -2,12 +2,12 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Active-brightgreen)](https://dastanramazan.github.io/STEM-Bridge-AI/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.39.0-cyan)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.40.0-cyan)](CHANGELOG.md)
 [![Open Source](https://img.shields.io/badge/Open%20Source-Free%20for%20Schools-orange)](LICENSE)
 
 > **A free, open-source AI tool designed to give K–12 students feedback on science writing, code, and handwritten work. Built for schools with limited resources: students need only a web browser, and a school needs only a Google account to run its own copy.**
 
-**Status (v0.39.0):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
+**Status (v0.40.0):** working and publicly deployed. It has been built and tested by its developer, but it has not yet had a classroom pilot, so there is no data yet on learning outcomes. See the [Roadmap](#️-roadmap) for what comes next and [PRIVACY.md](PRIVACY.md) for how student data is handled.
 
 ---
 
@@ -76,6 +76,8 @@ Photograph a student's handwritten page on a phone and the AI reads it, shows wh
 | **Safeguards** | Warns when handwriting is too hard to read; photos are never stored or logged |
 
 **Grade a paper test:** in Teacher mode (unlocked with your PIN), save an answer key — typed, or read from a photo — then photograph each student's paper. The AI marks every question against the key and shows what it read next to the correct answer, with editable points. Only the percent is logged.
+
+**Exit tickets (prototype):** from "Teachers, start here", with no PIN, a teacher types one question and photographs up to 32 short answers. The AI drafts the idea the class is missing, a 5-minute reteach and three groups the teacher can change. No scores and no names; nothing is logged or saved. Not yet checked on real student handwriting.
 
 Use a paid Gemini key before photographing real student work — see [TEACHER_SETUP.md](TEACHER_SETUP.md).
 
