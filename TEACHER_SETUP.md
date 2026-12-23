@@ -333,6 +333,12 @@ question is faster). It never records what the student wrote.
   matched to the list when only one student has it, and you can match the
   rest by hand. The scores come from the AI and have not been checked
   against teachers' scores: use them to decide whom to talk to, not as grades.
+- **Plan from this.** Under "My class", type a topic and choose a 5-minute
+  warm-up, a 45-minute lesson plan or a follow-up assignment. The AI writes
+  a draft for the skill the class needs most (you can change it); edit it,
+  then copy, print or save it as Word. Check the facts and materials before
+  class. Only the topic, grade and skill are sent to the AI, so do not type
+  student names. Each draft counts toward the daily limits.
 - **Telling people apart (device codes).** Anyone can type any name, so
   each logged result also carries a **device code**: a short random code
   (like `K7M2`) made by that browser. It appears in the Sheet's **Device**

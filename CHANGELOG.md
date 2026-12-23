@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.38.0] — 2026-12-23 — Plan From This
+
+- **Drafts for the next lesson, under "My class".** A teacher types a topic and asks for a 5-minute warm-up, a 45-minute lesson plan or a follow-up assignment. The skill the class needs most and its usual grade are filled in and can be changed.
+- The draft opens in a box to edit, then copy, print or save as Word. It is marked as written by AI, to be checked before class.
+- Only the topic, grade and skill go to the AI: no names, scores or student work. The site does not keep the draft. Each one counts toward the daily limits.
+- With the page set to Spanish, the draft is written in Spanish.
+- No change to the school script.
+
 ## [0.37.0] — 2026-12-23 — My Class
 
 - **The Teacher Dashboard opens with "My class":** who has checked their work, who checked again and, with a class list, who has not started. Choose the period, the work and the class code.

@@ -152,6 +152,10 @@ how student data is handled, `PRIVACY.md`.
   `skillsOf` names them only when the count fits, so never change that order. A reason to visit is never a grade; keep the
   note that AI scores are unchecked. The class list and name matches stay in `localStorage`.
 
+- **Plan from this** (`makePlan`, `plan`, in the same view): teacher-only AI drafts (warm-up, lesson plan, assignment). Send only
+  the typed topic, grade and skill, never names, scores or student work; keep the "Written by AI" note; the draft stays in page
+  memory and is never saved or logged. It is not student feedback, so the feedback contract does not apply to it.
+
 ## School registration (optional)
 
 - After a teacher connects a school the page may offer a small optional card; it posts
