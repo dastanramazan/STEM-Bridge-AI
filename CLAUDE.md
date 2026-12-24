@@ -56,6 +56,9 @@ how student data is handled, `PRIVACY.md`.
   for a student's own feedback. The font file and its licence are in `fonts/`: never link Google Fonts or another font host.
   `updateHero()` shows the headline only with no saved name and outside student mode.
 
+- **STEM Crew** (`/* ── STEM CREW */` in the script): student-side helper drawn as inline SVG, four characters or a built one,
+  choice in `stemBridgeBot` (`localStorage`, removed by "Not you?"). It is a program, not a friend: no feelings, no streaks,
+  cheers only for checking a changed text. Hidden in teacher mode. Its texts need `ES_PAGE` keys.
 - **Views by age:** `updateAgeView()` sets `view-k1` / `view-upper` on `<body>` from the grade in the form (not while a teacher
   grades photos); a result keeps `res-k1` / `res-upper`. Mark what K-1 should not see `not-k1`, and K-1-only parts `k1-only`.
   The K-1 result must keep "Check this yourself" and the AI note outside the folded part.

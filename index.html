@@ -747,6 +747,55 @@
       .name-row .btn-main{width:100%;}
     }
     @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+  
+    /* ── STEM CREW: the helper characters on the student's side ── */
+    .crew-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surf);border:2px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-top:12px;}
+    .crew-bar[hidden],.buddy[hidden]{display:none;}
+    .crew-title{flex:1 1 100%;font:700 1.05rem var(--head);margin:0;}
+    .crew-pick{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:56px;background:none;border:2px solid transparent;border-radius:12px;padding:4px 2px;color:var(--txt);font:600 .85rem var(--font);cursor:pointer;}
+    .crew-pick[aria-pressed="true"]{border-color:var(--txt);}
+    .crew-pick svg{width:54px;height:60px;overflow:visible;}
+    .crew-build{flex:1 1 100%;}
+    .buddy{display:flex;align-items:center;gap:12px;margin:0 0 12px;}
+    .buddy-btn{background:none;border:0;padding:0;cursor:pointer;flex:none;width:76px;}
+    .buddy svg,.loading .bot{width:76px;height:88px;overflow:visible;}
+    .loading .bot{display:block;margin:0 auto;width:110px;height:128px;}
+    .loading .has-bot~.ring,.loading.has-bot .ring{display:none;}
+    .buddy-say{flex:1;background:var(--tip-bg);border-radius:14px 14px 14px 3px;padding:8px 12px;font-weight:600;color:var(--txt);}
+    .view-k1 .buddy-btn,.view-k1 .buddy svg{width:110px;height:126px;}
+    .view-k1 .buddy-say{font-size:1.25rem;}
+    .view-upper .buddy-btn,.view-upper .buddy svg{width:48px;height:56px;}
+    .view-upper .buddy-say{font-weight:400;font-size:.95rem;}
+    .bot .b{transform-origin:60px 124px;animation:botBreathe 2.6s ease-in-out infinite;}
+    .bot .eyes{transform-origin:60px 68px;animation:botLook 5s infinite;transition:transform .15s;}
+    .bot .glad,.bot .work{display:none;}
+    .bot-think .b{animation:botRoll 1.2s ease-in-out infinite;}
+    .bot-think .eyes{animation:botDart .9s infinite;}
+    .bot-think .work{display:block;transform-origin:60px 68px;animation:botSpin 2s linear infinite;}
+    .bot-watch .eyes{animation:none;transform:translate(var(--look,0px),7px);}
+    .bot-happy .glad,.bot-win .glad{display:block;}
+    .bot-happy .eyes,.bot-win .eyes{display:none;}
+    .bot-happy .b{animation:botBoing .6s ease-in-out 3;}
+    .bot-win .b{animation:botFlip 1.2s ease-in-out 3;}
+    .bot-dialog{border:2px solid var(--border);border-radius:14px;background:var(--surf);color:var(--txt);padding:16px;width:min(440px,94vw);max-height:92vh;}
+    .bot-dialog::backdrop{background:rgba(10,20,40,.55);}
+    .bot-dialog h2{font:700 1.2rem var(--head);margin:0;}
+    .bot-dialog .preview{display:block;margin:12px auto;width:130px;height:150px;overflow:visible;}
+    .bot-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+    .bot-row button{min-height:44px;padding:6px 12px;border:2px solid var(--border);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;cursor:pointer;}
+    .bot-row button[aria-pressed="true"]{border-color:var(--txt);font-weight:700;box-shadow:inset 0 0 0 1px var(--txt);}
+    .bot-row button.swatch{width:44px;border-radius:50%;}
+    .bot-bit{position:fixed;top:-14px;width:9px;height:13px;pointer-events:none;z-index:50;animation:botFall 1.8s ease-in forwards;}
+    @keyframes botBreathe{50%{transform:scale(1.04,.96)}}
+    @keyframes botLook{0%,40%,100%{transform:none}45%,60%{transform:translateX(7px)}65%,80%{transform:translateX(-7px)}88%{transform:scaleY(.1)}}
+    @keyframes botDart{0%,100%{transform:translate(-7px,-5px)}50%{transform:translate(7px,-5px)}}
+    @keyframes botRoll{25%{transform:rotate(-10deg) translateX(-6px)}75%{transform:rotate(10deg) translateX(6px)}}
+    @keyframes botSpin{to{transform:rotate(360deg)}}
+    @keyframes botBoing{40%{transform:translateY(-14px) scale(.94,1.08)}80%{transform:scale(1.1,.9)}}
+    @keyframes botFlip{35%{transform:translateY(-22px)}65%{transform:translateY(-22px) rotate(360deg)}100%{transform:rotate(360deg)}}
+    @keyframes botFall{to{transform:translateY(105vh) rotate(560deg)}}
+    @media (prefers-reduced-motion:reduce){.bot .b,.bot .eyes,.bot .work{animation:none!important;}.bot-bit{display:none;}}
+    @media print{.buddy,.crew-bar{display:none !important;}}
   </style>
 </head>
 <body>
@@ -834,6 +883,7 @@
       <p class="hello-sub"><span id="helloMode"></span> · <a href="#" onclick="event.preventDefault(); resetStudentName();">Not you?</a><span id="joinClassWrap"> · <a href="#" onclick="event.preventDefault(); openJoinClass();">Have a class code?</a></span></p>
     </div>
   </div>
+  <div class="crew-bar" id="crewBar" role="group" aria-labelledby="crewTitle" hidden></div>
   <div class="tour-card" id="tourCard" hidden>
     <button type="button" class="tour-thumb" onclick="openTour()" aria-label="Play the 1-minute tour"><img src="media/quick-start-poster.jpg" alt="" width="144" height="81" loading="lazy"><span class="tour-play" aria-hidden="true">▶</span></button>
     <div class="tour-text"><b>New here? Watch the 1-minute tour</b>Type your name, pick a tool, add your work, and read the feedback.</div>
@@ -1146,6 +1196,7 @@
     <p>This tool is new. It was built and tested by its developer and has not had a classroom pilot, so there is no data on learning outcomes. The AI can make mistakes, and its scores have not been checked against teachers' scores. Do not use them as grades.</p>
   </div>
 </section>
+<dialog class="bot-dialog" id="botDialog" aria-labelledby="botDialogTitle"></dialog>
 </main>
 
 <!-- ═══════════════════════════════ FOOTER ══ -->
@@ -1704,6 +1755,9 @@
     ['wcc', 'ccc'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0'; });
     safeRemove('local', STUDENT_NAME_STORAGE);
     safeRemove('local', GRADE_STORAGE);
+    safeRemove('local', BOT_STORAGE);
+    myBot = loadBot();
+    refreshCrew();
     document.getElementById('studentNameInput').value = '';
     document.getElementById('studentNameInput').focus();
     setStudentNameStatus(false);
@@ -2544,7 +2598,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.41.1';
+  const APP_VERSION = '0.42.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3818,6 +3872,7 @@ Respond ONLY with JSON, no markdown:
     startDemoLoops();
     updateAgeView();
     if (m === 'photo') renderStackResults();
+    refreshCrew();
   }
 
   /* ── The page by age. K-1: picture cards, big buttons, almost nothing to read. Grades 9-12: denser, with the
@@ -4049,6 +4104,7 @@ Respond ONLY with JSON, no markdown:
         if (el) el.hidden = true;
       });
     }
+    refreshCrew();
   }
 
   function openTeacherUnlock() {
@@ -4550,6 +4606,173 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     cc('codingText','ccc');
   }
 
+  /* ── STEM CREW ──────────────────────────
+     Four helper characters, or one the student builds. Only shapes drawn here and a choice kept
+     on this device: nothing is sent or logged. The helper is a program, not a friend: it never
+     says it misses anyone, and it cheers for working on the text again, not for a score. */
+  const BOT_STORAGE = 'stemBridgeBot';
+  const BOT_SHAPES = {
+    drop: ['Drop', 'M60 16C74 40 106 62 106 90a46 40 0 0 1-92 0C14 62 46 40 60 16z'],
+    square: ['Square', 'M42 30h36c22 0 28 6 28 28v36c0 22-6 30-28 30H42c-22 0-28-8-28-30V58c0-22 6-28 28-28z'],
+    triangle: ['Triangle', 'M60 24c8 0 12 5 16 12l34 66c7 14 0 22-16 22H26c-16 0-23-8-16-22l34-66c4-7 8-12 16-12z'],
+    circle: ['Circle', 'M60 28a48 48 0 1 1-.1 0z'],
+    cloud: ['Cloud', 'M32 124c-30 0-32-40-8-46-6-28 28-42 42-22 20-16 46 4 36 24 24 6 20 44-8 44z']
+  };
+  const BOT_HATS = {
+    goggles: ['Glasses', '<g fill="none" stroke="#14305b" stroke-width="4"><circle cx="46" cy="68" r="16"/><circle cx="74" cy="68" r="16"/><path d="M62 68h-4M30 66L16 60M90 66l14-6"/></g>'],
+    phones: ['Headphones', '<path d="M14 72C14 6 106 6 106 72" fill="none" stroke="#14305b" stroke-width="7"/><rect x="4" y="60" width="18" height="30" rx="9" fill="#14305b"/><rect x="98" y="60" width="18" height="30" rx="9" fill="#14305b"/>'],
+    helmet: ['Hard hat', '<path d="M30 42c0-38 60-38 60 0z" fill="#ffcb2e"/><rect x="22" y="38" width="76" height="10" rx="5" fill="#e8ac00"/><path d="M60 14v24" stroke="#e8ac00" stroke-width="8"/>'],
+    cap: ['Graduation cap', '<path d="M28 36L60 22l32 14-32 13z" fill="#14305b"/><path d="M84 39v18" stroke="#f5b301" stroke-width="4"/><circle cx="84" cy="58" r="4" fill="#f5b301"/>'],
+    bow: ['Bow tie', '<g fill="#e5484d"><path d="M60 108L40 98v22zM60 108l20-10v22z"/><circle cx="60" cy="108" r="6"/></g>'],
+    none: ['Nothing', '']
+  };
+  const BOT_COLORS = { '#27b6a4': 'Teal', '#5b8cff': 'Blue', '#ff8a3d': 'Orange', '#a77bf3': 'Purple', '#ff6f9c': 'Pink', '#7ac943': 'Green' };
+  const CREW = {
+    sunny: { name: 'Sunny', shape: 'drop', color: '#27b6a4', hat: 'goggles' },
+    tek: { name: 'Tek', shape: 'square', color: '#5b8cff', hat: 'phones' },
+    eddie: { name: 'Eddie', shape: 'triangle', color: '#ff8a3d', hat: 'helmet' },
+    mimi: { name: 'Mimi', shape: 'circle', color: '#a77bf3', hat: 'cap' }
+  };
+  const BOT_SAY = {
+    hi: 'Show me your work. I am a computer helper and I can make mistakes.',
+    watch: 'I see you working. Keep going!',
+    think: 'Let me look closely…',
+    happy: 'Done! Pick one thing to try.',
+    win: 'You worked on it and checked again. That is how it gets better!'
+  };
+  let myBot = loadBot();
+  const botLastWork = {};
+
+  function loadBot() {
+    try {
+      const b = JSON.parse(safeGet('local', BOT_STORAGE) || 'null');
+      if (b && CREW[b.id]) return { id: b.id, ...CREW[b.id] };
+      if (b && b.id === 'mine' && BOT_SHAPES[b.shape] && BOT_COLORS[b.color] && BOT_HATS[b.hat])
+        return { id: 'mine', name: 'My bot', shape: b.shape, color: b.color, hat: b.hat };
+    } catch (e) { /* a broken saved choice: use the first helper */ }
+    return { id: 'sunny', ...CREW.sunny };
+  }
+  function botSvg(b, state, cls) {
+    const eye = x => `<rect x="${x - 6}" y="56" width="12" height="24" rx="6" fill="#14305b"/><circle cx="${x + 2}" cy="62" r="2.5" fill="#fff"/>`;
+    return `<svg class="bot ${cls || ''} bot-${state || 'hi'}" viewBox="-6 -14 132 150" aria-hidden="true" focusable="false"><g class="b"><path d="${BOT_SHAPES[b.shape][1]}" fill="${b.color}"/><g class="eyes">${eye(46)}${eye(74)}</g><path class="glad" d="M38 72q8-14 16 0M66 72q8-14 16 0" stroke="#14305b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50 90q10 10 20 0" stroke="#14305b" stroke-width="4.5" fill="none" stroke-linecap="round"/>${BOT_HATS[b.hat][1]}</g><g class="work" fill="#f5b301"><circle cx="60" cy="-6" r="6"/><circle cx="124" cy="96" r="4.5"/><circle cx="-4" cy="96" r="3"/></g></svg>`;
+  }
+  const botAllowed = () => !isTeacherUnlocked() && !(currentMode === 'photo' && photoRole === 'teacher');
+  function chooseBot(b) {
+    myBot = b;
+    safeSet('local', BOT_STORAGE, JSON.stringify({ id: b.id, shape: b.shape, color: b.color, hat: b.hat }));
+    renderCrew();
+    renderBuddies();
+  }
+  function renderCrew() {
+    const bar = document.getElementById('crewBar');
+    bar.hidden = !botAllowed();
+    const pick = (id, b) => `<button type="button" class="crew-pick" data-bot="${id}" aria-pressed="${myBot.id === id}">${botSvg(b)}<span>${escHtml(b.name)}</span></button>`;
+    bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your STEM Crew helper</p>`
+      + Object.entries(CREW).map(([id, b]) => pick(id, b)).join('')
+      + (myBot.id === 'mine' ? pick('mine', myBot) : '')
+      + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own bot</button>`;
+    bar.querySelectorAll('.crew-pick').forEach(el => { el.onclick = () => { if (el.dataset.bot !== 'mine') chooseBot({ id: el.dataset.bot, ...CREW[el.dataset.bot] }); }; });
+    bar.querySelector('.crew-build').onclick = openBotBuilder;
+  }
+  function openBotBuilder() {
+    const dlg = document.getElementById('botDialog');
+    const draft = { id: 'mine', name: 'My bot', shape: myBot.shape, color: myBot.color, hat: myBot.hat };
+    const rows = [['shape', 'Shape', BOT_SHAPES], ['color', 'Color', BOT_COLORS], ['hat', 'Extra', BOT_HATS]];
+    const draw = focus => {
+      dlg.innerHTML = `<h2 id="botDialogTitle">Build your own bot</h2>${botSvg(draft, 'happy', 'preview')}`
+        + rows.map(([key, title, options]) => `<div class="bot-row" role="group" aria-label="${title}">`
+          + Object.entries(options).map(([value, o]) => {
+            const label = Array.isArray(o) ? o[0] : o;
+            return `<button type="button" data-k="${key}" data-v="${value}" aria-pressed="${draft[key] === value}"`
+              + (key === 'color' ? ` class="swatch" style="background:${value}" aria-label="${label}"></button>` : `>${label}</button>`);
+          }).join('') + '</div>').join('')
+        + '<div class="bot-row"><button type="button" class="btn-main writing-btn" data-done="1">Use this bot</button><button type="button" data-close="1">Cancel</button></div>';
+      dlg.querySelectorAll('[data-k]').forEach(el => { el.onclick = () => { draft[el.dataset.k] = el.dataset.v; draw(`[data-k="${el.dataset.k}"][data-v="${el.dataset.v}"]`); }; });
+      dlg.querySelector('[data-done]').onclick = () => { dlg.close(); chooseBot(draft); };
+      dlg.querySelector('[data-close]').onclick = () => dlg.close();
+      if (focus) dlg.querySelector(focus).focus();
+    };
+    draw();
+    dlg.showModal();
+  }
+  function setBuddy(box, state) {
+    const bot = box.querySelector('.bot');
+    bot.setAttribute('class', 'bot bot-' + state);
+    const say = box.querySelector('.buddy-say');
+    if (say.dataset.state !== state) { say.dataset.state = state; say.textContent = BOT_SAY[state]; }
+  }
+  function makeBuddy(state) {
+    const box = document.createElement('div');
+    box.className = 'buddy';
+    box.innerHTML = `<button type="button" class="buddy-btn" aria-label="Change your helper">${botSvg(myBot)}</button><div class="buddy-say"></div>`;
+    box.querySelector('.buddy-btn').onclick = openBotBuilder;
+    setBuddy(box, state);
+    return box;
+  }
+  function renderBuddies() {
+    ['writing', 'photo', 'coding'].forEach(mode => {
+      const form = document.getElementById(mode + '-inputs');
+      const old = form.querySelector(':scope > .buddy');
+      if (old) old.remove();
+      if (botAllowed()) form.prepend(makeBuddy('hi'));
+    });
+    document.querySelectorAll('#output-body .buddy-btn').forEach(b => { b.innerHTML = botSvg(myBot, b.parentElement.querySelector('.buddy-say').dataset.state); });
+  }
+  function botConfetti() {
+    const colors = Object.keys(BOT_COLORS);
+    for (let i = 0; i < 50; i++) {
+      const c = document.createElement('i');
+      c.className = 'bot-bit';
+      c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-delay:${Math.random() * .5}s`;
+      document.body.append(c);
+      setTimeout(() => c.remove(), 2600);
+    }
+  }
+  // The helper follows the feedback panel: it thinks while the AI works and stands above a real result.
+  function botFollowResults() {
+    const out = document.getElementById('output-body');
+    if (!botAllowed()) return;
+    const loading = out.querySelector('.loading');
+    if (loading && !loading.querySelector('.bot')) {
+      loading.classList.add('has-bot');
+      loading.insertAdjacentHTML('afterbegin', botSvg(myBot, 'think'));
+    }
+    const result = out.querySelector('#resWrap, .score-grid');
+    if (!result || showingSample || out.querySelector('.buddy, .sample-note')) return;
+    const mode = currentMode;
+    let state = 'happy';
+    if (mode !== 'photo') {
+      const fp = workFingerprint(document.getElementById(mode === 'coding' ? 'codingText' : 'writingText').value);
+      const before = botLastWork[mode];
+      const sim = before ? fingerprintSimilarity(before, fp) : 0;
+      if (sim >= REVISION && sim < SAME_WORK) state = 'win';
+      botLastWork[mode] = fp;
+    }
+    out.prepend(makeBuddy(state));
+    if (state === 'win') botConfetti();
+  }
+  // Called when the tool, the role or the person changes; does nothing before the page is ready.
+  function refreshCrew() {
+    if (window.crewReady) { renderCrew(); renderBuddies(); }
+  }
+  function startCrew() {
+    renderCrew();
+    renderBuddies();
+    new MutationObserver(botFollowResults).observe(document.getElementById('output-body'), { childList: true });
+    ['writingText', 'codingText'].forEach(id => {
+      const field = document.getElementById(id);
+      let rest = 0;
+      field.addEventListener('input', () => {
+        const box = field.closest('[id$="-inputs"]').querySelector(':scope > .buddy');
+        if (!box) return;
+        setBuddy(box, 'watch');
+        box.querySelector('.bot').style.setProperty('--look', (field.value.length % 30) / 2 - 7 + 'px');
+        clearTimeout(rest);
+        rest = setTimeout(() => setBuddy(box, 'hi'), 1500);
+      });
+    });
+  }
+
   /* ── SHOW LOADING ─────────────────────── */
   let loadingHintTimer = null;
 
@@ -5015,6 +5238,41 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      When an English text on the page changes, change its key here too. Settings, the teacher area and the
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
+    'Pick your STEM Crew helper': 'Elige tu ayudante del STEM Crew',
+    '🛠️ Build your own bot': '🛠️ Crea tu propio robot',
+    'Build your own bot': 'Crea tu propio robot',
+    'My bot': 'Mi robot',
+    'Use this bot': 'Usar este robot',
+    'Change your helper': 'Cambiar de ayudante',
+    'Shape': 'Forma',
+    'Color': 'Color',
+    'Extra': 'Accesorio',
+    'Drop': 'Gota',
+    'Square': 'Cuadrado',
+    'Triangle': 'Triángulo',
+    'Circle': 'Círculo',
+    'Cloud': 'Nube',
+    'Glasses': 'Gafas',
+    'Headphones': 'Audífonos',
+    'Hard hat': 'Casco',
+    'Graduation cap': 'Birrete',
+    'Bow tie': 'Corbatín',
+    'Nothing': 'Nada',
+    'Teal': 'Turquesa',
+    'Blue': 'Azul',
+    'Orange': 'Naranja',
+    'Purple': 'Morado',
+    'Pink': 'Rosa',
+    'Green': 'Verde',
+    'Show me your work.': 'Muéstrame tu trabajo.',
+    'I am a computer helper and I can make mistakes.': 'Soy un ayudante de computadora y puedo equivocarme.',
+    'I see you working.': 'Veo que estás trabajando.',
+    'Keep going!': '¡Sigue así!',
+    'Let me look closely…': 'Déjame mirar bien…',
+    'Done!': '¡Listo!',
+    'Pick one thing to try.': 'Elige una cosa para probar.',
+    'You worked on it and checked again.': 'Lo mejoraste y lo revisaste otra vez.',
+    'That is how it gets better!': '¡Así es como mejora!',
     "I'm a teacher: show me how it helps": "Soy docente: muéstrame cómo ayuda (en inglés)",
     "One next step.": "Un próximo paso.",
     "Not the answer.": "No la respuesta.",
@@ -6264,6 +6522,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     document.getElementById('teacherLockBtn').hidden = !teacher;
     setCheckType(teacher ? photoCheckType : 'writing'); // students only ever check writing
     if (remember) safeSet('local', PHOTO_ROLE_STORAGE, photoRole);
+    refreshCrew();
   }
 
   /* ── Recent student names (teacher's quick-pick chips; names only) ── */
@@ -8048,6 +8307,8 @@ Return ONLY valid JSON:
   initClass();
   initFeedbackLang();
   initStudentMode();
+  startCrew();
+  window.crewReady = true;
   initTour();
   initNudge();
   handleSchoolLink();
