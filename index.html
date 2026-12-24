@@ -777,7 +777,7 @@
     .bot-happy .eyes,.bot-win .eyes{display:none;}
     .bot-happy .b{animation:botBoing .6s ease-in-out 3;}
     .bot-win .b{animation:botFlip 1.2s ease-in-out 3;}
-    .bot-dialog{border:2px solid var(--border);border-radius:14px;background:var(--surf);color:var(--txt);padding:16px;width:min(440px,94vw);max-height:92vh;}
+    .bot-dialog{margin:auto;border:2px solid var(--border);border-radius:14px;background:var(--surf);color:var(--txt);padding:16px;width:min(440px,94vw);max-height:92vh;}
     .bot-dialog::backdrop{background:rgba(10,20,40,.55);}
     .bot-dialog h2{font:700 1.2rem var(--head);margin:0;}
     .bot-dialog .preview{display:block;margin:12px auto;width:130px;height:150px;overflow:visible;}
@@ -786,6 +786,13 @@
     .bot-row button[aria-pressed="true"]{border-color:var(--txt);font-weight:700;box-shadow:inset 0 0 0 1px var(--txt);}
     .bot-row button.swatch{width:44px;border-radius:50%;}
     .bot-bit{position:fixed;top:-14px;width:9px;height:13px;pointer-events:none;z-index:50;animation:botFall 1.8s ease-in forwards;}
+    .bug-dots{font-size:1.2rem;letter-spacing:4px;margin:6px 0 0;}
+    .bug-who{display:flex;align-items:center;gap:10px;margin:8px 0;}
+    .bug-who svg{width:72px;height:84px;flex:none;overflow:visible;}
+    .bug-who p{flex:1;margin:0;font-weight:700;}
+    .bot-dialog .bug-line,.bot-dialog .bug-fix{display:block;width:100%;min-height:44px;margin:6px 0;padding:8px 12px;text-align:left;border:2px solid var(--border);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;white-space:pre-wrap;cursor:pointer;}
+    .bot-dialog .code{font-family:var(--mono);}
+    .bot-dialog .bug-line.found{border-color:var(--err);border-width:3px;}
     @keyframes botBreathe{50%{transform:scale(1.04,.96)}}
     @keyframes botLook{0%,40%,100%{transform:none}45%,60%{transform:translateX(7px)}65%,80%{transform:translateX(-7px)}88%{transform:scaleY(.1)}}
     @keyframes botDart{0%,100%{transform:translate(-7px,-5px)}50%{transform:translate(7px,-5px)}}
@@ -2599,7 +2606,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.42.1';
+  const APP_VERSION = '0.43.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4672,9 +4679,11 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your STEM Crew helper</p>`
       + Object.entries(CREW).map(([id, b]) => pick(id, b)).join('')
       + (myBot.id === 'mine' ? pick('mine', myBot) : '')
-      + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own bot</button>`;
+      + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own bot</button>`
+      + `<button type="button" class="apikey-btn crew-build not-k1 crew-bug">🐞 Play Find the bug</button>`;
     bar.querySelectorAll('.crew-pick').forEach(el => { el.onclick = () => { if (el.dataset.bot !== 'mine') chooseBot({ id: el.dataset.bot, ...CREW[el.dataset.bot] }); }; });
     bar.querySelector('.crew-build').onclick = openBotBuilder;
+    bar.querySelector('.crew-bug').onclick = openBugGame;
   }
   function openBotBuilder() {
     const dlg = document.getElementById('botDialog');
@@ -4697,6 +4706,80 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     draw();
     dlg.showModal();
   }
+  /* ── FIND THE BUG ───────────────────────
+     A short game with puzzles written here: no AI, nothing saved, sent or scored. A round is three
+     puzzles and then it ends. A wrong tap costs nothing. */
+  const BUG_ROUNDS = [
+    [
+      { code: true, ask: 'This code should print 1 to 5. Tap the broken line.', lines: ['for i in range(1, 5):', '    print(i)'], bad: 0,
+        fixes: ['for i in range(1, 6):', 'for i in range(0, 5):', 'for i in range(5):'], ok: 0, why: 'A range stops before its last number.' },
+      { ask: 'A science note has a bug. Tap it.', lines: ['I put one plant in the dark.', 'The plant wanted light.', 'I measured it every day.'], bad: 1,
+        fixes: ['The plant was sad.', 'The plant liked the sun.', 'The plant grew 3 cm toward the window.'], ok: 2, why: 'Plants do not want things. Say what you saw.' },
+      { code: true, ask: 'The robot must walk a square. Tap the broken line.', lines: ['repeat 3 times:', '    move forward', '    turn right'], bad: 0,
+        fixes: ['repeat 2 times:', 'repeat 4 times:', 'repeat 5 times:'], ok: 1, why: 'A square has 4 sides.' }
+    ],
+    [
+      { code: true, ask: 'This code should say hi to Sam. Tap the broken line.', lines: ['name = "Sam"', 'print("Hi " + nam)'], bad: 1,
+        fixes: ['print("Hi " + Name)', 'print("Hi " + name)', 'print("Hi nam")'], ok: 1, why: 'A name in code must be spelled the same every time.' },
+      { ask: 'A science note has a bug. Tap it.', lines: ['I took ice out of the freezer.', 'The ice melted because it was cold.', 'After 10 minutes there was water.'], bad: 1,
+        fixes: ['The ice melted because the room was warm.', 'The ice melted because it was tired.', 'The ice melted because it was very cold.'], ok: 0, why: 'Heat makes ice melt.' },
+      { ask: 'These steps plant a seed. Tap the step in the wrong place.', lines: ['Dig a small hole.', 'Cover the seed with soil.', 'Put the seed in the hole.'], bad: 1,
+        fixes: ['Take this step out.', 'Do this step first.', 'Do this step last.'], ok: 2, why: 'The order of steps matters.' }
+    ],
+    [
+      { code: true, ask: 'Each star should add one point. Tap the broken line.', lines: ['score = 0', 'score = score - 1', 'print(score)'], bad: 1,
+        fixes: ['score = score + 1', 'score = 1 - score', 'score = score * 1'], ok: 0, why: 'Plus adds and minus takes away.' },
+      { ask: 'A science note has a bug. Tap it.', lines: ['I picked up two rocks.', 'One rock was very, very heavy.', 'I wrote both down.'], bad: 1,
+        fixes: ['One rock was super heavy.', 'One rock weighed 200 grams.', 'One rock felt big to me.'], ok: 1, why: 'A number you measured says more.' },
+      { code: true, ask: 'Below zero, water freezes. Tap the broken line.', lines: ['if temperature < 0:', '    print("The water boils")'], bad: 1,
+        fixes: ['    print("The water melts")', '    print("The water is hot")', '    print("The water freezes")'], ok: 2, why: 'The message must match the test above it.' }
+    ]
+  ];
+  let bugRound = 0;
+  function openBugGame() {
+    const dlg = document.getElementById('botDialog');
+    const puzzles = BUG_ROUNDS[bugRound % BUG_ROUNDS.length];
+    let n = 0, found = false;
+    const who = (state, ...says) => `<div class="bug-who">${botSvg(myBot, state)}<p aria-live="polite">${says.map(t => `<span>${escHtml(t)}</span>`).join(' ')}</p></div>`;
+    const close = '<button type="button" data-close="1">Close</button>';
+    const show = (html, focus) => {
+      dlg.innerHTML = `<h2 id="botDialogTitle">Find the bug</h2>${html}`;
+      dlg.querySelector('[data-close]').onclick = () => dlg.close();
+      const target = focus && dlg.querySelector(focus);
+      if (target) target.focus();
+    };
+    const puzzle = (state, say, focus) => {
+      const p = puzzles[n];
+      const item = (cls, attr, t) => `<button type="button" class="${cls}${p.code ? ' code' : ''}" ${attr}>${escHtml(t)}</button>`;
+      show(`<p class="bug-dots" role="img" aria-label="Bug ${n + 1} of ${puzzles.length}">${puzzles.map((_, i) => i < n ? '●' : i === n ? '◉' : '○').join('')}</p>`
+        + who(state, say || p.ask)
+        + p.lines.map((t, i) => item('bug-line' + (found && i === p.bad ? ' found' : ''), `data-line="${i}"`, t)).join('')
+        + (found ? `<p>Pick the fix:</p>` + p.fixes.map((t, i) => item('bug-fix', `data-fix="${i}"`, t)).join('') : '')
+        + `<div class="bot-row">${close}</div>`, focus);
+      dlg.querySelectorAll('[data-line]').forEach(el => { el.onclick = () => {
+        if (found) return;
+        const i = Number(el.dataset.line);
+        if (i !== p.bad) return puzzle('think', 'Not that one. Read it again slowly.', `[data-line="${i}"]`);
+        found = true;
+        puzzle('happy', 'You found it! Now fix it.', '[data-fix="0"]');
+      }; });
+      dlg.querySelectorAll('[data-fix]').forEach(el => { el.onclick = () => {
+        const i = Number(el.dataset.fix);
+        if (i !== p.ok) return puzzle('think', 'Try it in your head. What happens?', `[data-fix="${i}"]`);
+        show(who('win', 'Fixed!', p.why) + `<div class="bot-row"><button type="button" class="btn-main writing-btn" data-next="1">Next</button>${close}</div>`, '[data-next]');
+        dlg.querySelector('[data-next]').onclick = () => { n++; found = false; if (n < puzzles.length) puzzle('', '', '[data-line="0"]'); else done(); };
+      }; });
+    };
+    const done = () => {
+      bugRound++;
+      show(who('win', 'You fixed all 3 bugs!', 'Now try your own work.') + `<div class="bot-row"><button type="button" class="btn-main writing-btn" data-again="1">Play 3 more</button>${close}</div>`, '[data-again]');
+      dlg.querySelector('[data-again]').onclick = () => { dlg.close(); openBugGame(); };
+      botConfetti();
+    };
+    puzzle();
+    dlg.showModal();
+  }
+
   function setBuddy(box, state) {
     const bot = box.querySelector('.bot');
     bot.setAttribute('class', 'bot bot-' + state);
@@ -5243,6 +5326,67 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      When an English text on the page changes, change its key here too. Settings, the teacher area and the
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
+    '🐞 Play Find the bug': '🐞 Jugar a Encuentra el error',
+    'Find the bug': 'Encuentra el error',
+    'Next': 'Siguiente',
+    'Play 3 more': 'Jugar 3 más',
+    'Pick the fix:': 'Elige el arreglo:',
+    'Bug 1 of 3': 'Error 1 de 3',
+    'Bug 2 of 3': 'Error 2 de 3',
+    'Bug 3 of 3': 'Error 3 de 3',
+    'This code should print 1 to 5.': 'Este código debe imprimir del 1 al 5.',
+    'Tap the broken line.': 'Toca la línea con el error.',
+    'A range stops before its last number.': 'Un range se detiene antes de su último número.',
+    'A science note has a bug.': 'Una nota de ciencias tiene un error.',
+    'Tap it.': 'Tócalo.',
+    'I put one plant in the dark.': 'Puse una planta en la oscuridad.',
+    'The plant wanted light.': 'La planta quería luz.',
+    'I measured it every day.': 'La medí todos los días.',
+    'The plant was sad.': 'La planta estaba triste.',
+    'The plant liked the sun.': 'A la planta le gustaba el sol.',
+    'The plant grew 3 cm toward the window.': 'La planta creció 3 cm hacia la ventana.',
+    'Plants do not want things.': 'Las plantas no quieren cosas.',
+    'Say what you saw.': 'Di lo que viste.',
+    'The robot must walk a square.': 'El robot debe caminar un cuadrado.',
+    'A square has 4 sides.': 'Un cuadrado tiene 4 lados.',
+    'This code should say hi to Sam.': 'Este código debe saludar a Sam.',
+    'A name in code must be spelled the same every time.': 'Un nombre en el código se escribe igual siempre.',
+    'I took ice out of the freezer.': 'Saqué hielo del congelador.',
+    'The ice melted because it was cold.': 'El hielo se derritió porque hacía frío.',
+    'After 10 minutes there was water.': 'Después de 10 minutos había agua.',
+    'The ice melted because the room was warm.': 'El hielo se derritió porque el cuarto estaba cálido.',
+    'The ice melted because it was tired.': 'El hielo se derritió porque estaba cansado.',
+    'The ice melted because it was very cold.': 'El hielo se derritió porque hacía mucho frío.',
+    'Heat makes ice melt.': 'El calor derrite el hielo.',
+    'These steps plant a seed.': 'Estos pasos siembran una semilla.',
+    'Tap the step in the wrong place.': 'Toca el paso que está en el lugar equivocado.',
+    'Dig a small hole.': 'Haz un hoyo pequeño.',
+    'Cover the seed with soil.': 'Cubre la semilla con tierra.',
+    'Put the seed in the hole.': 'Pon la semilla en el hoyo.',
+    'Take this step out.': 'Quita este paso.',
+    'Do this step first.': 'Haz este paso primero.',
+    'Do this step last.': 'Haz este paso al final.',
+    'The order of steps matters.': 'El orden de los pasos importa.',
+    'Each star should add one point.': 'Cada estrella debe sumar un punto.',
+    'Plus adds and minus takes away.': 'El más suma y el menos resta.',
+    'I picked up two rocks.': 'Recogí dos rocas.',
+    'One rock was very, very heavy.': 'Una roca pesaba muchísimo.',
+    'I wrote both down.': 'Anoté las dos.',
+    'One rock was super heavy.': 'Una roca era súper pesada.',
+    'One rock weighed 200 grams.': 'Una roca pesaba 200 gramos.',
+    'One rock felt big to me.': 'Una roca me pareció grande.',
+    'A number you measured says more.': 'Un número que mediste dice más.',
+    'Below zero, water freezes.': 'Bajo cero, el agua se congela.',
+    'The message must match the test above it.': 'El mensaje debe coincidir con la condición de arriba.',
+    'Not that one.': 'Esa no es.',
+    'Read it again slowly.': 'Léelo otra vez despacio.',
+    'You found it!': '¡Lo encontraste!',
+    'Now fix it.': 'Ahora arréglalo.',
+    'Try it in your head.': 'Pruébalo en tu cabeza.',
+    'What happens?': '¿Qué pasa?',
+    'Fixed!': '¡Arreglado!',
+    'You fixed all 3 bugs!': '¡Arreglaste los 3 errores!',
+    'Now try your own work.': 'Ahora prueba con tu trabajo.',
     'Pick your STEM Crew helper': 'Elige tu ayudante del STEM Crew',
     '🛠️ Build your own bot': '🛠️ Crea tu propio robot',
     'Build your own bot': 'Crea tu propio robot',
