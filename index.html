@@ -1757,6 +1757,7 @@
     safeRemove('local', GRADE_STORAGE);
     safeRemove('local', BOT_STORAGE);
     myBot = loadBot();
+    botLastWork = {};
     refreshCrew();
     document.getElementById('studentNameInput').value = '';
     document.getElementById('studentNameInput').focus();
@@ -2598,7 +2599,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.42.0';
+  const APP_VERSION = '0.42.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4641,7 +4642,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     win: 'You worked on it and checked again. That is how it gets better!'
   };
   let myBot = loadBot();
-  const botLastWork = {};
+  let botLastWork = {}; // in page memory only, emptied by "Not you?"
 
   function loadBot() {
     try {
@@ -4743,10 +4744,12 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     let state = 'happy';
     if (mode !== 'photo') {
       const fp = workFingerprint(document.getElementById(mode === 'coding' ? 'codingText' : 'writingText').value);
-      const before = botLastWork[mode];
+      // Only the same student on the same kind of task counts as checking the work again.
+      const task = [mode, getStudentName(), ...[...document.querySelectorAll(`#${mode}-inputs select`)].map(el => el.value)].join('::');
+      const before = botLastWork[task];
       const sim = before ? fingerprintSimilarity(before, fp) : 0;
       if (sim >= REVISION && sim < SAME_WORK) state = 'win';
-      botLastWork[mode] = fp;
+      botLastWork[task] = fp;
     }
     out.prepend(makeBuddy(state));
     if (state === 'win') botConfetti();

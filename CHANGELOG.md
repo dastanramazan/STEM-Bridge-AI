@@ -6,6 +6,11 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.42.1] — 2026-12-24 — Cheer Only for the Same Work
+
+- The helper could celebrate "checked again" for a different assignment, or for the next student on the same device. It now does so only for the same student and kind of task, and "Not you?" clears it.
+- No change to the school script.
+
 ## [0.42.0] — 2026-12-24 — STEM Crew
 
 - **A helper for students.** Four characters, Sunny, Tek, Eddie and Mimi, or one the student builds (shape, colour, extra). The helper sits above the work box, watches the typing, takes the place of the spinner while the AI works and stands above the feedback.
