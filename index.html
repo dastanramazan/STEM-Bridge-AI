@@ -4643,6 +4643,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
   };
   let myBot = loadBot();
   let botLastWork = {}; // in page memory only, emptied by "Not you?"
+  let botTask = '';
 
   function loadBot() {
     try {
@@ -4745,7 +4746,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     if (mode !== 'photo') {
       const fp = workFingerprint(document.getElementById(mode === 'coding' ? 'codingText' : 'writingText').value);
       // Only the same student on the same kind of task counts as checking the work again.
-      const task = [mode, getStudentName(), ...[...document.querySelectorAll(`#${mode}-inputs select`)].map(el => el.value)].join('::');
+      const task = `${getStudentName()}::${botTask}`;
       const before = botLastWork[task];
       const sim = before ? fingerprintSimilarity(before, fp) : 0;
       if (sim >= REVISION && sim < SAME_WORK) state = 'win';
@@ -4996,6 +4997,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
   // Returns the progress panel (or a short note) for this check and remembers it for next time.
   function progressFor(tool, matchDetail, text, currentScoreList) {
     if (showingSample) return '';
+    botTask = `${tool}::${matchDetail}`; // what the helper counts as the same task
     const fp = workFingerprint(text);
     const prev = getPrevAttempt(tool, matchDetail);
     const sim = prev && Array.isArray(prev.fp) ? fingerprintSimilarity(prev.fp, fp) : 0;
