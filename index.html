@@ -2544,7 +2544,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.41.0';
+  const APP_VERSION = '0.41.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3441,7 +3441,7 @@
       tip ? `Warm-up (5 min), ${focusText}: ${tip[0]} ${tip[1]}` : '',
       first.length ? `${goHead}.\n${first.map(x => `- ${x.p.name}: ${x.why.text}${askOf(x.p) ? ` Ask: “${askOf(x.p)}”` : ''}`).join('\n')}` : '',
       absent.length ? `Not started: ${listNames(absent.map(p => p.name))}.` : ''
-    ].filter(Boolean).join('\n\n');
+    ].filter(Boolean).join('\n\n') || `${headline}\n\n${goHead}.`; // nothing weak, no list: copy what the sheet says
     const step = (when, sub, body) => `<div class="cv-step"><p class="cv-when"><b>${when}</b> <span>${sub}</span></p><div>${body}</div></div>`;
     const tickets = `<button type="button" class="apikey-btn" id="${id}Tickets" onclick="openTickets(false)">Exit tickets</button>`;
     const sheet = !did.length ? `<div class="cv-none"><p><b>Nothing to plan from yet.</b> ${roster.size ? 'Ask students to check their work, or choose a longer period above.' : 'Once students check their work, the plan appears here. You can also choose a longer period above.'}</p>
