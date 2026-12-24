@@ -336,9 +336,13 @@ question is faster). It never records what the student wrote.
   "Check the Work", leave the tool, or switch tabs. On school-managed
   Chromebooks an administrator can block cameras; if the browser says the
   camera is blocked, ask your tech helper to allow it for this site.
-- **My class.** The Teacher Dashboard opens with this view. It counts
-  from the usage log who has checked their work, who checked again, whom to
-  visit first and why, and which skill is lowest for most students. Choose
+- **My class.** The Teacher Dashboard opens with this view. At the top is
+  a plan for tomorrow: a 5-minute warm-up for the skill to work on, up to
+  three students to sit with and a question to ask each, and who has not
+  started. The warm-ups and questions are written into the page, not by the
+  AI. Below it, the view counts from the usage log who has checked their
+  work and who checked again, which skill is lowest for most students, and
+  how that skill has gone over the last six weeks. Choose
   the period, the work and, if students joined with a class code, the class.
   Paste your class list there to see who has not started; a first name is
   matched to the list when only one student has it, and you can match the

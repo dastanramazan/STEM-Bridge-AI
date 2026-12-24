@@ -156,6 +156,9 @@ how student data is handled, `PRIVACY.md`.
   browser from the log, no AI. Scores have no names in the Sheet: `scoresToLog` keeps them in `writingSkills` order and
   `skillsOf` names them only when the count fits, so never change that order. A reason to visit is never a grade; keep the
   note that AI scores are unchecked. The class list and name matches stay in `localStorage`.
+  It opens with a "Tomorrow" sheet: the skill that is lowest and under 60 for most students, a warm-up and question
+  from `TOMORROW_TIPS` (hand-written, keyed by `progressLabelEn` names: add one with every new skill), and a
+  six-week chart (`skillWeeks`).
 
 - **Plan from this** (`makePlan`, `plan`, in the same view): teacher-only AI drafts (warm-up, lesson plan, assignment). Send only
   the typed topic, grade and skill, never names, scores or student work; keep the "Written by AI" note; the draft stays in page

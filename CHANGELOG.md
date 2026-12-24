@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.41.0] — 2026-12-24 — Tomorrow at a Glance
+
+- **"My class" opens with tomorrow.** A headline names the skill to work on, then three steps: a 5-minute warm-up with a sentence for the board, up to three students to sit with (why, and a question to ask), and who has not started.
+- The warm-ups and questions are written into the page, one for each skill. They are not from the AI, appear at once and send nothing. "Write a fuller warm-up" opens "Plan from this" with the skill filled in.
+- "Copy this plan" copies the steps as text, with the students' names, to the teacher's clipboard.
+- **Week by week.** A chart shows, for six weeks, how many of the students checked that week were at "Growing" or higher on that skill.
+- The warm-ups have not been tried with a class, and the scores behind them have not been checked against teachers' scores.
+- No change to the school script.
+
 ## [0.40.0] — 2026-12-23 — Teachers, Start Here
 
 - **A way in for a new teacher, with no PIN.** "I'm a teacher: show me how it helps" on the first screen, and the Teacher button when no school is connected, open a short "Start here" window. Before, the Teacher button asked for a PIN that a new teacher does not have. The dashboard is one click away under "I have a PIN".

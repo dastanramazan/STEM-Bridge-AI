@@ -506,9 +506,25 @@
     .cv-tiles li{min-width:0;padding:7px 10px;border:2px solid var(--a1-ink);border-radius:var(--r);line-height:1.25;overflow-wrap:anywhere;} .cv-tiles b{display:block;} .cv-tiles span{font-size:.82rem;}
     .cv-tiles .again{background:var(--btn);border-color:var(--btn);color:var(--btn-txt);} .cv-tiles .once{background:var(--a1-bg);} .cv-tiles .none{border:2px dashed var(--border2);color:var(--mut);}
     .cv-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;} .cv-two > div{min-width:0;padding:14px 16px;border:1px solid var(--border2);border-radius:var(--r);}
-    .cv-go{list-style:none;margin-top:8px;} .cv-go li{padding:9px 0;border-top:1px solid var(--border);line-height:1.45;overflow-wrap:anywhere;}
+    .cv-head{font-size:clamp(1.45rem,4.2vw,2.1rem) !important;line-height:1.16;letter-spacing:-.015em;margin:6px 0 4px !important;max-width:24ch;}
+    .cv-head mark{color:inherit;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--photo) 40%,transparent) 62%);box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+    .cv-sub{color:var(--mut);margin-bottom:14px;}
+    .cv-sheet{background:var(--surf);border:2px solid var(--txt);border-radius:var(--r);box-shadow:var(--shadow);margin:0 0 22px;}
+    .cv-step{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;padding:16px 18px;overflow-wrap:anywhere;} .cv-step + .cv-step{border-top:1px solid var(--border);}
+    .cv-when{font-family:var(--head);line-height:1.25;} .cv-when span{display:block;font-size:.85rem;color:var(--mut);}
+    .cv-step h4{font-family:var(--head);font-size:1.18rem;line-height:1.25;margin-bottom:6px;}
+    .cv-say{margin:8px 0;padding:4px 0 4px 12px;border-left:4px solid var(--photo);font-weight:700;font-size:1.08rem;}
+    .cv-go{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px;} .cv-go li{padding:10px 12px;background:var(--soft);border-radius:var(--r);line-height:1.4;} .cv-go b,.cv-go span{display:block;} .cv-go b{font-family:var(--head);font-size:1.08rem;} .cv-go span{margin-top:4px;font-size:.9rem;color:var(--mut);}
+    .cv-more{margin-top:10px;} .cv-more summary{cursor:pointer;font-weight:700;} .cv-more p{margin-top:6px;}
+    .cv-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 18px;background:var(--soft);border-top:2px solid var(--txt);} .cv-actions .main{background:var(--btn);border-color:var(--btn);color:var(--btn-txt);}
+    .cv-none{margin-bottom:18px;padding:22px 18px;text-align:center;border:2px dashed var(--border2);border-radius:var(--r);} .cv-none p{margin-bottom:10px;}
+    .cv-tiles .go{border-color:var(--photo);border-width:3px;}
+    .cv-weeks{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center;line-height:1.25;} .cv-weeks li{display:flex;flex-direction:column;} .cv-weeks i{display:flex;align-items:flex-end;height:110px;margin:4px 0;background:var(--soft);} .cv-weeks u{display:block;width:100%;background:var(--border2);transform-origin:bottom;} .cv-weeks .now u{background:var(--photo);} .cv-weeks span{font-size:.75rem;} .cv-weeks small{font-size:.72rem;color:var(--mut);}
+    .cv-empty{margin-top:12px;color:var(--mut);}
+    @media(prefers-reduced-motion:no-preference){.cv-weeks u{animation:cvgrow .6s ease-out both;} @keyframes cvgrow{from{transform:scaleY(0);}}}
+    @media(max-width:560px){.cv-step{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px;} .cv-when span{display:inline;margin-left:6px;}}
     .cv-bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 1.6em;gap:10px;align-items:center;padding:5px 0;line-height:1.25;} .cv-bar i{height:13px;background:var(--soft);} .cv-bar u{display:block;height:100%;background:var(--border2);} .cv-bar.top{font-weight:700;} .cv-bar.top u{background:var(--a1-ink);}
-    .cv-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0;} .cv-link label{flex:1 1 160px;overflow-wrap:anywhere;} .cv-link select{flex:1 1 200px;width:auto;} .cv-tickets{margin:16px 0;} .cv-tickets span{flex:1 1 220px;}
+    .cv-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0;} .cv-link label{flex:1 1 160px;overflow-wrap:anywhere;} .cv-link select{flex:1 1 200px;width:auto;}
     @media(max-width:700px){.cv-two{grid-template-columns:1fr;}}
     .plan{margin:0 0 16px;padding:14px 16px 16px;border:1px solid var(--border2);border-radius:var(--r);}
     .plan input{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px 12px;background:var(--faint);border:2px solid var(--border);border-radius:var(--r);font-weight:400;}
@@ -2528,7 +2544,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.40.0';
+  const APP_VERSION = '0.41.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -3323,6 +3339,66 @@
     return { text, rank: veryLow * 100 + (stuck ? 150 : 0) + (100 - low.score) };
   }
 
+  /* ── TOMORROW: a five-minute warm-up and one question to ask for each skill. Written by hand, not by the
+     AI, so it appears at once, costs nothing and sends nothing. Keys are the progressLabelEn names. ── */
+  const TOMORROW_TIPS = {
+    'Scientific accuracy': ['“I checked ___ in ___.”', 'Write one claim from the lesson on the board. Pairs find where to check it in the book or notes and say whether it holds.', 'Where could you check that fact?'],
+    'Using evidence': ['“I think ___ because I saw ___.”', 'Put two answers on the board, one with “because I saw” and one without. The class picks the stronger one and says why.', 'What did you see that shows that?'],
+    'Clear writing': ['“I mean that ___.”', 'Show one fuzzy sentence that you made up. Pairs say it again so a younger student would understand.', 'What do you want your reader to know?'],
+    'Organization': ['“First ___. Then ___. Last ___.”', 'Give the steps of something familiar out of order. Pairs put them in order and say how they know.', 'What happened first, and what happened next?'],
+    'Explaining why': ['“This happened because ___.”', 'Show or describe one result. Pairs finish the sentence out loud, then two pairs share.', 'Why do you think that happened?'],
+    'Telling what happened': ['“First I saw ___. Then I saw ___.”', 'Do something small in front of the class. Children tell a partner what they saw, in order.', 'What did you see happen?'],
+    'Using a science word': ['“The science word is ___. I saw it when ___.”', 'Pick two words from the lesson. Children act each one out, then use it in a sentence with a partner.', 'What is the science word for that?'],
+    'Saying the goal': ['“Our goal is to ___.”', 'Each team says its goal in one sentence. Another team says it back in their own words.', 'What is your team trying to do?'],
+    'Comparing ideas': ['“We could ___ or we could ___.”', 'Give one simple problem. Pairs name two different ways to solve it before choosing.', 'What else did you think of trying?'],
+    'Explaining your choice': ['“We chose ___ because ___.”', 'Show two designs for one job. Pairs pick one and give one reason.', 'Why did you pick this one?'],
+    'Testing and results': ['“We tested ___ and ___ happened.”', 'Show one test result, such as how far a paper car rolled. Pairs say what was tested and what happened.', 'How did you test it, and what happened?'],
+    'Planning what to change': ['“Next we will change ___ so that ___.”', 'Show something that almost works. Pairs name one change and what it should fix.', 'What will you change next, and why?'],
+    'Code quality': ['“A clearer name is ___ because ___.”', 'Show a short program with unclear names. Pairs suggest better ones and say why.', 'Which part would be hard for a friend to read?'],
+    'Working correctly': ['“I expected ___, but it did ___.”', 'Show a short program with one mistake. Pairs predict what it does, then find the step where it goes wrong.', 'What did you expect, and what did it do?']
+  };
+
+  // Six rolling weeks, oldest first: of the students with a check that week, how many were at “Growing” or higher.
+  function skillWeeks(entries, label, roster, links) {
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+    return [5, 4, 3, 2, 1, 0].map(ago => {
+      const from = new Date(midnight), to = new Date(midnight);
+      from.setDate(from.getDate() - 7 * ago - 6); to.setDate(to.getDate() - 7 * ago + 1);
+      let of = 0, ok = 0;
+      classPeople(entries.filter(e => { const t = new Date(e.timestamp); return t >= from && t < to; }), roster, links)
+        .filter(p => !roster.size || p.onList).forEach(p => {
+          const found = p.rows.map(e => skillsOf(e).find(s => s.label === label)).filter(Boolean).pop();
+          if (found) { of++; if (found.score >= 60) ok++; }
+        });
+      return { name: ago ? `${ago} wk ago` : 'This week', of, ok };
+    });
+  }
+
+  function weekChartHtml(weeks) {
+    if (weeks.filter(w => w.of).length < 2) return '<p class="cv-empty">The chart appears after checks in two different weeks.</p>';
+    return `<ol class="cv-weeks">${weeks.map((w, i) => {
+      const pct = w.of ? Math.round(w.ok / w.of * 100) : 0;
+      return `<li${i === 5 ? ' class="now"' : ''}><b>${w.of ? pct + '%' : '–'}</b><i><u style="height:${pct}%;animation-delay:${i * 60}ms"></u></i><span>${w.name}</span><small>${w.of ? `${w.ok} of ${w.of}` : 'no checks'}</small></li>`;
+    }).join('')}</ol>`;
+  }
+
+  const listNames = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+  // The warm-up button: the planner below gets this skill, and the teacher adds a topic.
+  function planWarmup() {
+    plan.skill = classView.focus; plan.skillPicked = true;
+    renderPlanner();
+    const id = classView.hostId + 'P';
+    document.getElementById(id + 'Topic').focus({ preventScroll: true });
+    document.getElementById(classView.hostId + 'Plan').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  async function copyTomorrow() {
+    const note = document.getElementById(classView.hostId + 'Copied');
+    try { await navigator.clipboard.writeText(classView.summary); note.textContent = 'Copied ✓'; }
+    catch (e) { note.textContent = 'Could not copy in this browser.'; }
+  }
+
   function renderClassView() {
     const v = classView, host = v && document.getElementById(v.hostId);
     if (!host) return;
@@ -3349,6 +3425,37 @@
     const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     const lead = !did.length ? (roster.size ? `No one on your list has checked their work ${v.days === 1 ? 'today' : 'in this period'}.` : `No checks ${v.days === 1 ? 'today' : 'in this period'}.`)
       : `${roster.size ? `${did.length} of ${pl(people.length, 'student')}` : pl(did.length, 'student')} checked their work. ${again ? `${again} checked again.` : 'No one has checked again yet.'}`;
+    // Tomorrow's skill: the one that is lowest, and below “Growing”, for the most students.
+    const weak = new Map();
+    scored.forEach(p => { const l = lowestSkill(p.skills); if (l.score < 60) weak.set(l.label, (weak.get(l.label) || 0) + 1); });
+    const top = [...weak].sort((a, b) => b[1] - a[1])[0];
+    const focus = top ? top[0] : '', tip = TOMORROW_TIPS[focus];
+    const focusText = focus.charAt(0).toLowerCase() + focus.slice(1);
+    const first = visits.slice(0, 3), more = visits.slice(3, 8);
+    const askOf = p => (TOMORROW_TIPS[lowestSkill(p.skills).label] || [])[2];
+    const goHead = first.length ? `Sit with ${listNames(first.map(x => x.p.name))}` : scored.length ? 'No one stands out in these checks' : 'These checks have no skill scores';
+    const headline = tip ? `Tomorrow, open with 5 minutes on <mark>${escHtml(focusText)}</mark>.`
+      : scored.length ? 'Tomorrow, no skill stands out as weak.' : 'Tomorrow’s plan needs checks with skill scores.';
+    v.focus = focus;
+    v.summary = [
+      tip ? `Warm-up (5 min), ${focusText}: ${tip[0]} ${tip[1]}` : '',
+      first.length ? `${goHead}.\n${first.map(x => `- ${x.p.name}: ${x.why.text}${askOf(x.p) ? ` Ask: “${askOf(x.p)}”` : ''}`).join('\n')}` : '',
+      absent.length ? `Not started: ${listNames(absent.map(p => p.name))}.` : ''
+    ].filter(Boolean).join('\n\n');
+    const step = (when, sub, body) => `<div class="cv-step"><p class="cv-when"><b>${when}</b> <span>${sub}</span></p><div>${body}</div></div>`;
+    const tickets = `<button type="button" class="apikey-btn" id="${id}Tickets" onclick="openTickets(false)">Exit tickets</button>`;
+    const sheet = !did.length ? `<div class="cv-none"><p><b>Nothing to plan from yet.</b> ${roster.size ? 'Ask students to check their work, or choose a longer period above.' : 'Once students check their work, the plan appears here. You can also choose a longer period above.'}</p>
+          <p>Short answers on paper? Exit tickets can give you a plan today.</p>${tickets}</div>` : `
+        <h3 class="cv-head">${headline}</h3>
+        ${tip ? `<p class="cv-sub">For ${top[1]} of ${pl(scored.length, 'student')} with skill scores, it is the lowest skill and below “Growing”.</p>` : ''}
+        <div class="cv-sheet">
+          ${tip ? step('First', '5 minutes', `<h4>Warm up: ${escHtml(focusText)}</h4><p class="cv-say">${escHtml(tip[0])}</p><p>${escHtml(tip[1])}</p>`) : ''}
+          ${step(tip ? 'Then' : 'First', 'while they work', `<h4>${escHtml(goHead)}</h4>${first.length ? `<ul class="cv-go">${first.map(x => `<li><b>${escHtml(x.p.name)}</b>${escHtml(x.why.text)}${askOf(x.p) ? `<span>Ask: “${escHtml(askOf(x.p))}”</span>` : ''}</li>`).join('')}</ul>` : ''}
+            ${more.length ? `<details class="cv-more"><summary>${more.length} more to visit if there is time</summary>${more.map(x => `<p><b>${escHtml(x.p.name)}</b>: ${escHtml(x.why.text)}</p>`).join('')}</details>` : ''}`)}
+          ${absent.length ? step('Also', 'before they leave', `<h4>Get ${escHtml(listNames(absent.map(p => p.name)))} started</h4><p>No check from ${absent.length === 1 ? 'this student' : 'them'} in this period.</p>`)
+            : !roster.size ? step('Also', 'once', '<p>Paste your class list below to see who has not started.</p>') : ''}
+          <div class="cv-actions">${tip ? `<button type="button" class="apikey-btn main" id="${id}Warm" onclick="planWarmup()">Write a fuller warm-up</button>` : ''}<button type="button" class="apikey-btn" id="${id}Copy" onclick="copyTomorrow()">Copy this plan</button>${tickets}<span id="${id}Copied" role="status"></span></div>
+        </div>`;
     host.innerHTML = `
       <section class="cv" aria-labelledby="${id}T">
         <h2 id="${id}T">My class</h2>
@@ -3357,22 +3464,21 @@
           <label>Work<select id="${id}Work" onchange="setClassView('work', this.value)">${opt('', 'All work', v.work)}${[...works].map(([k, l]) => opt(k, l, v.work)).join('')}</select></label>
           ${!v.fixedCode && codes.length ? `<label>Class<select id="${id}Code" onchange="setClassView('code', this.value)">${opt('', 'Everyone', v.code)}${codes.map(c => opt(c, 'Class code ' + c, v.code)).join('')}</select></label>` : ''}
         </div>
+        ${sheet}
         <p class="cv-lead" role="status">${escHtml(lead)}</p>
         ${people.length ? `<ul class="cv-tiles">${people.map(p => {
           const st = !p.rows.length ? ['none', 'not started'] : p.again ? ['again', 'checked again'] : ['once', 'checked'];
-          return `<li class="${st[0]}"><b>${escHtml(p.name)}</b><span>${st[1]}</span></li>`; }).join('')}</ul>` : ''}
+          const go = first.some(x => x.p === p);
+          return `<li class="${st[0]}${go ? ' go' : ''}"><b>${escHtml(p.name)}</b><span>${go ? 'sit with, ' : ''}${st[1]}</span></li>`; }).join('')}</ul>` : ''}
         ${strangers.length ? `<details class="dash-list" id="${id}Links" open><summary>${pl(strangers.length, 'name')} not matched to your list</summary>
           <p class="dash-note">If this is a student on your list, choose who. These students are not counted here until you do.</p>
           ${strangers.map((p, i) => `<div class="cv-link"><label for="${id}L${i}">“${escHtml(p.name)}” is</label><select id="${id}L${i}" data-typed="${escHtml(p.key)}" onchange="linkStudentName(this)">${opt('', 'Not on my list', '')}${[...roster].map(([k, n]) => opt(k, n, '')).join('')}</select></div>`).join('')}</details>` : ''}
         ${did.length ? `<div class="cv-two">
-          <div><h3>Go to first</h3><p class="dash-note" style="margin:0;">A reason to stop by, not a grade.</p>
-            <ul class="cv-go">${visits.slice(0, 5).map(x => `<li><b>${escHtml(x.p.name)}</b><br>${escHtml(x.why.text)}</li>`).join('')
-              || `<li>${scored.length ? 'No one stands out in these checks.' : 'These checks have no skill scores.'}</li>`}${absent.length ? `<li><b>Not started</b><br>${escHtml(absent.map(p => p.name).join(', '))}</li>` : ''}</ul></div>
+          <div><h3>${focus ? `${escHtml(focus)}, week by week` : 'Week by week'}</h3><p class="dash-note" style="margin:0;">Share of students checked that week who were at “Growing” or higher. Uses all weeks, whatever “When” says.</p>${focus ? weekChartHtml(skillWeeks(inClass.filter(e => !v.work || workOf(e).key === v.work), focus, roster, links)) : '<p class="cv-empty">No weak skill to follow right now.</p>'}</div>
           <div><h3>What the class needs</h3><p class="dash-note" style="margin:0 0 8px;">Each student's lowest skill in the latest check (${pl(scored.length, 'student')}).</p>
-            ${needRows.map(([l, n], i) => `<div class="cv-bar${i === 0 && (needRows.length === 1 || n > needRows[1][1]) ? ' top' : ''}"><span>${escHtml(l)}</span><i><u style="width:${Math.round(n / scored.length * 100)}%"></u></i><b>${n}</b></div>`).join('') || '<p>Nothing to show yet.</p>'}</div>
+            ${needRows.map(([l, n]) => `<div class="cv-bar${l === focus ? ' top' : ''}"><span>${escHtml(l)}</span><i><u style="width:${Math.round(n / scored.length * 100)}%"></u></i><b>${n}</b></div>`).join('') || '<p>Nothing to show yet.</p>'}</div>
         </div>
         <p class="dash-note" style="margin-top:12px;">These come from AI scores, which have not been checked against teachers' scores. Use them to decide whom to talk to, not as grades. “Checked again” does not always mean the work was changed.</p>` : ''}
-        <div class="cv-link cv-tickets"><span><b>Short answers on paper?</b> Photograph them and get a plan for tomorrow. Nothing is added to these results.</span><button type="button" class="apikey-btn" id="${id}Tickets" onclick="openTickets(false)">Exit tickets</button></div>
         <div class="plan" id="${id}Plan"></div>
         <details class="dash-list"${roster.size ? '' : ' open'}><summary>Class list${roster.size ? ` · ${pl(roster.size, 'name')}` : ''}${v.code ? ` · class ${escHtml(v.code)}` : ''}</summary>
           <p class="dash-note">One name per line. With a list you also see who has not started. It is saved only in this browser.</p>
@@ -3380,7 +3486,7 @@
           <button class="apikey-btn" type="button" onclick="saveClassList()">Save list</button>
         </details>
       </section>`;
-    if (!plan.skillPicked) plan.skill = needRows.length ? needRows[0][0] : 'Using evidence';
+    if (!plan.skillPicked) plan.skill = focus || (needRows.length ? needRows[0][0] : 'Using evidence');
     if (!plan.gradePicked) {
       const counts = new Map();
       rows.forEach(e => { const g = String(e.grade || ''); if (PLAN_GRADES.has(g)) counts.set(g, (counts.get(g) || 0) + 1); });
