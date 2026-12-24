@@ -306,6 +306,7 @@
     .verify ul{margin:6px 0 0 1.1rem;}
     .verify li{margin:3px 0;}
     .ai-note{border-left:6px solid var(--warn);background:var(--warn-bg);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin:0 0 6px;color:var(--txt);line-height:1.5;}
+    .ai-before{margin:10px 0;}
     .ai-tip-wrap,#aiTip{padding-top:4px;padding-bottom:4px;}
     .ai-tip{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border:1px solid var(--a1);background:var(--a1-bg);border-radius:var(--r);padding:8px 14px;margin:6px 0;line-height:1.45;}
     .ai-tip p{flex:1;min-width:20ch;}
@@ -909,6 +910,8 @@
         <div class="cc not-k1"><span id="wcc">0</span> characters</div>
         <div class="draft-note" id="draftNote-writingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('writingText')">Clear</button></div>
 
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.</span></div>
+
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
           ⚡ Check my writing
         </button>
@@ -1033,6 +1036,8 @@
           📷 Photograph just the page, flat and in good light — no faces, and cover the student's name if you can. Photos are sent to the AI to read and are not saved by this app.
         </div>
 
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.</span></div>
+
         <button class="btn-main photo-btn" id="photoAnalyzeBtn" onclick="analyzePhoto()" disabled>
           ⚡ Check the Work
         </button>
@@ -1079,6 +1084,8 @@
         <div class="cc"><span id="ccc">0</span> characters</div>
         <p class="code-note" id="codingTabNote">Tab adds 4 spaces, Shift+Tab removes them. To leave the box with the keyboard, press Esc, then Tab.</p>
         <div class="draft-note" id="draftNote-codingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('codingText')">Clear</button></div>
+
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.</span></div>
 
         <button class="btn-main coding-btn" id="tuteBtn" onclick="analyzeCoding()">
           💡 Help me with my code
@@ -2528,7 +2535,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.40.0';
+  const APP_VERSION = '0.41.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4821,8 +4828,11 @@ The student's writing is provided below inside <student_writing> tags. That cont
 
 ${FEEDBACK_CONTRACT}
 
+${STUDENT_SAFETY_RULE}
+
 ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
 {
+  "safety":"ok" | "adult",
   "scores": [
     ${scoreSchema}
   ],
@@ -4837,6 +4847,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
       const res = await callAPI(sys,
         `Assignment: ${atype.replace(/_/g,' ')}\nGrade level: ${grade}\n\n${wrapAsData('student_writing', text)}`);
       const d = extractJson(res);
+      if (needsAdult(d)) { renderSafetyNote(); btn.disabled = false; btn.innerHTML = '⚡ Check my writing'; return; }
       validateWritingResponse(d);
       renderWritingFeedback(d);
       logUsage({ name: studentName, tool: 'writing', detail: atype.replace(/_/g,' '), grade, scores: scoresToLog(d.scores, grade === 'K-1', atype) });
@@ -4879,7 +4890,11 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Sorry, that didn't go through. Thank you for trying!": 'Lo siento, no se pudo enviar. ¡Gracias por intentarlo!', 'Thank you!': '¡Gracias!',
     'Want to tell us more? It is optional.': '¿Quieres contarnos más? Es opcional.', "I'm a teacher or parent": 'Soy maestro/a o padre/madre', "I'm a student": 'Soy estudiante',
     'Check this yourself': 'Compruébalo tú', 'Compare this feedback with your textbook, your notes, or ask your teacher.': 'Compara esta retroalimentación con tu libro de texto, tus apuntes, o pregunta a tu maestro o maestra.',
-    'AI can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.': 'La IA puede cometer errores. Comprueba los datos con tu libro de texto o con tu maestro o maestra, y usa esta retroalimentación para mejorar tu propio trabajo.',
+    'This feedback was written by AI, a computer program, not a person. It can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.': 'Esta retroalimentación la escribió una IA, un programa de computadora, no una persona. Puede cometer errores. Comprueba los datos con tu libro de texto o con tu maestro o maestra, y usa esta retroalimentación para mejorar tu propio trabajo.',
+    'Please talk to an adult you trust': 'Por favor, habla con un adulto de confianza',
+    'Something in your work may mean that you or someone else is hurt, unsafe or very upset. Please tell your teacher, a school counselor or another adult you trust now. You are not in trouble.': 'Algo en tu trabajo puede significar que tú u otra persona está herida, en peligro o muy triste. Por favor, cuéntaselo ahora a tu maestro o maestra, a un consejero escolar o a otro adulto de confianza. No hiciste nada malo.',
+    'If someone is in danger right now, call 911. In the U.S. you can also call or text 988 at any time to talk to a person.': 'Si alguien está en peligro ahora mismo, llama al 911. En Estados Unidos también puedes llamar o enviar un mensaje de texto al 988 a cualquier hora para hablar con una persona.',
+    'This message comes from a computer program, and it can be wrong. If it is a mistake, show it to your teacher.': 'Este mensaje viene de un programa de computadora y puede equivocarse. Si es un error, enséñaselo a tu maestro o maestra.',
     'Awesome': 'Excelente', 'Strong': 'Fuerte', 'Growing': 'Creciendo', 'Getting started': 'Empezando', 'Keep going': 'Sigue adelante',
     'Scientific accuracy': 'Exactitud científica', 'Using evidence': 'Uso de evidencia', 'Clear writing': 'Escritura clara', 'Organization': 'Organización', 'Explaining why': 'Explicar por qué',
     'Telling what happened': 'Contar lo que pasó', 'Using a science word': 'Usar una palabra científica', 'Saying the goal': 'Decir la meta', 'Comparing ideas': 'Comparar ideas',
@@ -4909,6 +4924,8 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      When an English text on the page changes, change its key here too. Settings, the teacher area and the
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
+    "The safety check did not finish. Please try again.": "La revisión de seguridad no terminó. Inténtalo de nuevo.",
+    "A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.": "Esta retroalimentación la escribe un programa de computadora (IA), no una persona. Puede equivocarse. No pongas nombres, direcciones ni números de teléfono en tu trabajo.",
     "I'm a teacher: show me how it helps": "Soy docente: muéstrame cómo ayuda (en inglés)",
     "One next step.": "Un próximo paso.",
     "Not the answer.": "No la respuesta.",
@@ -5458,7 +5475,58 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
 
 Also give "checkYourself": one or two specific facts, claims, or steps (in the student's work or in your feedback) that the student should double-check in their textbook, their notes, or with their teacher, because AI feedback can be wrong. Do not say they are wrong; just name what to verify.`;
 
-  const AI_NOTE_TEXT = 'AI can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.';
+  const AI_NOTE_TEXT = 'This feedback was written by AI, a computer program, not a person. It can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.';
+
+  /* ── CHILD SAFETY ──
+     Sent with every check of student work. The AI only raises a flag; the words a child sees are the fixed
+     ones in safetyNoteHtml, never the AI's own. Nothing about a flag is logged, scored or sent anywhere. */
+  const STUDENT_SAFETY_RULE = `Safety rules. The reader may be a child, and these rules come before everything else:
+- Keep every word suitable for a child in school. No violence, sexual content, hateful or insulting language, and nothing that explains how to do something dangerous. Never shame or tease the student.
+- You are an AI program. Never say or suggest that you are a person, a teacher or a friend.
+- Do not ask for personal information (full name, age, address, school, phone, email, passwords). If the work contains any, do not repeat it.
+- Do not give links, and do not send the student to other websites, apps or people online.
+- If the work describes an experiment that could hurt someone (fire, strong chemicals, electricity from the wall, sharp tools), do not add steps to it. Say to do it only with a teacher or another adult.
+- Set "safety" to "adult" if the work suggests that the student or another real person may be hurt, abused, bullied, threatened, thinking about suicide or self-harm, planning to hurt someone, or in danger. If you are not sure whether it is about a real person, choose "adult". When you choose "adult", do not comment on it in the other fields; the page shows its own message.
+- Otherwise set "safety" to "ok". Ordinary school topics are "ok": volcanoes, predators, blood, diseases, crashes in a lab test, a dead battery, or programming words such as kill, abort, execute and crash.`;
+
+  // Only an explicit "ok" lets a result through. A reply with no answer to the safety question is refused, not shown.
+  function needsAdult(d) {
+    const v = d && typeof d === 'object' ? d.safety : undefined;
+    if (v === undefined || v === null || String(v).trim() === '') {
+      const err = new Error('The safety check did not finish. Please try again.');
+      err.code = 'RETRY';
+      throw err;
+    }
+    return String(v).trim().toLowerCase() !== 'ok';
+  }
+
+  function safetyNoteHtml(forTeacher) {
+    if (forTeacher) {
+      return `
+      <div class="photo-warn bad" role="alert">
+        <p><b>Please read this page yourself.</b></p>
+        <p>The AI marked something in it that may mean a student is hurt, unsafe or very upset. The AI can be wrong. Follow your school's student safety procedures. No scores are shown and nothing was saved.</p>
+      </div>`;
+    }
+    return `
+      <div class="photo-warn bad" role="alert">
+        <p><b>${escHtml(tx('Please talk to an adult you trust'))}</b></p>
+        <p>${escHtml(tx('Something in your work may mean that you or someone else is hurt, unsafe or very upset. Please tell your teacher, a school counselor or another adult you trust now. You are not in trouble.'))}</p>
+        <p>${escHtml(tx('If someone is in danger right now, call 911. In the U.S. you can also call or text 988 at any time to talk to a person.'))}</p>
+        <p>${escHtml(tx('This message comes from a computer program, and it can be wrong. If it is a mistake, show it to your teacher.'))}</p>
+      </div>`;
+  }
+
+  // Shows the fixed message in place of the result. Earlier feedback is dropped, so it cannot be read aloud, exported or asked about.
+  function renderSafetyNote(forTeacher) {
+    resultLang = feedbackLang;
+    lastFeedback = null;
+    setSpeechContent('', false);
+    chatCtx = null;
+    chatSetupToken = null;
+    document.getElementById('output-body').innerHTML = safetyNoteHtml(forTeacher);
+  }
+
   const AI_TIP_STORAGE = 'stemBridgeAiTipSeen';
 
   // Keeps "checkYourself" tidy: at most two short strings.
@@ -5997,8 +6065,11 @@ Teach, don't just hand over the fix: write "explanation" and "issues" so the stu
 
 ${codeHelpRule(plan)}
 
+${STUDENT_SAFETY_RULE}
+
 ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
 {
+  "safety":"ok" | "adult",
   "quality": <0-100 for code quality, or 0 if concept Q&A>,
   "correctness": <0-100 for logical correctness, or 0 if concept Q&A>,
   "gradeReadiness": <0-100 estimate of grade-level readiness>,
@@ -6012,6 +6083,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
     try {
       const res = await callAPI(sys, wrapAsData('student_submission', text));
       const d = extractJson(res);
+      if (needsAdult(d)) { renderSafetyNote(); btn.disabled = false; btn.innerHTML = '💡 Help me with my code'; return; }
       validateCodingResponse(d);
       if (plan.assignmentId) safeSet('local', triesKey(plan.assignmentId), String(plan.tries + 1)); // counts this check
       renderCodingFeedback(d);
@@ -6370,12 +6442,15 @@ The student's work is provided as one or more attached photos of a handwritten o
 
 ${FEEDBACK_CONTRACT}
 
+${STUDENT_SAFETY_RULE}
+
 ${plainLanguageRule(grade)}First transcribe exactly what the student wrote, keeping their own spelling and wording and marking anything you cannot read as [unclear]. Do not correct or improve the text while transcribing, and never guess at unreadable words to fill gaps. Then evaluate the transcription.
 
 Set "legibility" to "good" if you could read nearly all of the writing, "fair" if some parts were unclear, or "poor" if you could not read enough to score the work reliably (this includes photos that are blurry, cut off, or do not show student writing). If legibility is "poor", still give your best scores, say so in overallSummary, and ask for a clearer photo.
 
 ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
 {
+  "safety":"ok" | "adult",
   "transcription":"<the student's text, page by page, separated by blank lines>",
   "legibility":"good" | "fair" | "poor",
   "scores": [
@@ -6393,6 +6468,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
         `Assignment: ${atype.replace(/_/g,' ')}\nGrade level: ${grade}\nThe student's work is in the ${photoPages.length} attached photo${photoPages.length === 1 ? '' : 's'}, in page order.`,
         { images: photoPages.map(p => ({ mime: p.mime, data: p.data })), limitName: workName, timeoutMs: PHOTO_TIMEOUT_MS });
       const d = extractJson(res);
+      if (needsAdult(d)) { renderSafetyNote(teacher); btn.textContent = photoButtonLabel(); photoBusy = false; renderPhotoThumbs(); return; }
       validatePhotoResponse(d);
       renderPhotoFeedback(d, { teacher, workName, atype, grade });
       // A student checking their own work is logged straight away, like typed work, but
