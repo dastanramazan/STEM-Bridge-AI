@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.42.0] — 2026-12-24 — STEM Crew
+
+- **A helper for students.** Four characters, Sunny, Tek, Eddie and Mimi, or one the student builds (shape, colour, extra). The helper sits above the work box, watches the typing, takes the place of the spinner while the AI works and stands above the feedback.
+- It cheers when a student changes their text and checks it again, not for a score.
+- The helper says it is a computer program that can make mistakes. It is not shown in the teacher area. The choice is kept only on the device and "Not you?" removes it. Nothing about it is sent or logged.
+- Animations stop when the device asks for reduced motion. No change to the school script.
+
 ## [0.41.1] — 2026-12-24 — Copy This Plan
 
 - "Copy this plan" copied nothing when no skill stood out as weak and no class list was saved. It now copies what the sheet says.
