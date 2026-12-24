@@ -4924,6 +4924,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      When an English text on the page changes, change its key here too. Settings, the teacher area and the
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
+    "The safety check did not finish. Please try again.": "La revisión de seguridad no terminó. Inténtalo de nuevo.",
     "A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.": "Esta retroalimentación la escribe un programa de computadora (IA), no una persona. Puede equivocarse. No pongas nombres, direcciones ni números de teléfono en tu trabajo.",
     "I'm a teacher: show me how it helps": "Soy docente: muéstrame cómo ayuda (en inglés)",
     "One next step.": "Un próximo paso.",
@@ -5488,9 +5489,15 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
 - Set "safety" to "adult" if the work suggests that the student or another real person may be hurt, abused, bullied, threatened, thinking about suicide or self-harm, planning to hurt someone, or in danger. If you are not sure whether it is about a real person, choose "adult". When you choose "adult", do not comment on it in the other fields; the page shows its own message.
 - Otherwise set "safety" to "ok". Ordinary school topics are "ok": volcanoes, predators, blood, diseases, crashes in a lab test, a dead battery, or programming words such as kill, abort, execute and crash.`;
 
+  // Only an explicit "ok" lets a result through. A reply with no answer to the safety question is refused, not shown.
   function needsAdult(d) {
     const v = d && typeof d === 'object' ? d.safety : undefined;
-    return v !== undefined && v !== null && String(v).trim().toLowerCase() !== 'ok';
+    if (v === undefined || v === null || String(v).trim() === '') {
+      const err = new Error('The safety check did not finish. Please try again.');
+      err.code = 'RETRY';
+      throw err;
+    }
+    return String(v).trim().toLowerCase() !== 'ok';
   }
 
   function safetyNoteHtml(forTeacher) {
