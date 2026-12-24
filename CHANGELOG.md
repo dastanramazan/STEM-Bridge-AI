@@ -6,6 +6,11 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.41.1] — 2026-12-24 — Copy This Plan
+
+- "Copy this plan" copied nothing when no skill stood out as weak and no class list was saved. It now copies what the sheet says.
+- No change to the school script.
+
 ## [0.41.0] — 2026-12-24 — Tomorrow at a Glance
 
 - **"My class" opens with tomorrow.** A headline names the skill to work on, then three steps: a 5-minute warm-up with a sentence for the board, up to three students to sit with (why, and a question to ask), and who has not started.
