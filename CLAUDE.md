@@ -182,6 +182,9 @@ how student data is handled, `PRIVACY.md`.
   supply a finished answer, and to return `checkYourself` (one or two things
   to verify in a textbook, notes, or with the teacher). Every student result
   shows the "Check this yourself" box and the "AI can make mistakes" note.
+- Student-facing checks also carry `STUDENT_SAFETY_RULE` and return `safety` (`ok` or `adult`). On `adult`
+  (`needsAdult`) show only the fixed `safetyNoteHtml` text, never the AI's words, and log nothing. Keep both in any new
+  check of student work, and keep the `.ai-before` notice above each check button.
 - Student-facing prompts also carry `plainLanguageRule(grade)` (short sentences, a new term explained in
   about five words; full for grades 2-8, lighter for 9-12, none for K-1); keep it in every new prompt.
 - "Ask about your work" (`setupChat`/`sendChat`, on Science Writing, Coding Helper and Photo Check results, never on the sample): up to 5
