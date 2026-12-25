@@ -6609,7 +6609,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
   function renderCodingFeedback(d, check) {
     resultLang = feedbackLang;
     keepMission(check, d.nextStep);
-    const mission = currentFeed === 'concept_qa' ? null : missionFor(check, d, d.nextStep[0]);
+    const mission = missionFor(check, d, d.nextStep[0]); // no check for "Explain an idea", as chosen when it was sent
     const verdict = missionVerdict(mission);
     const quality = safeScore(d.quality);
     const correctness = safeScore(d.correctness);
