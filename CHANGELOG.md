@@ -6,6 +6,19 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.43.0] — 2026-12-24 — Find the Bug
+
+- **A short game.** "Play Find the bug" under the STEM Crew: three puzzles (code, a science note or a list of steps). The student taps the broken line, then picks the fix.
+- The puzzles are written into the page: no AI, no scores, nothing saved or sent. A wrong tap costs nothing and a round ends after three. It is not shown in the K–1 view or the teacher area.
+- The puzzles have not been tried with children.
+- Fixed: the "Build your own bot" window opened in the top-left corner; it is now in the middle of the screen.
+- No change to the school script.
+
+## [0.42.1] — 2026-12-24 — Cheer Only for the Same Work
+
+- The helper could celebrate "checked again" for a different assignment, or for the next student on the same device. It now does so only for the same student and kind of task, and "Not you?" clears it.
+- No change to the school script.
+
 ## [0.42.0] — 2026-12-24 — STEM Crew
 
 - **A helper for students.** Four characters, Sunny, Tek, Eddie and Mimi, or one the student builds (shape, colour, extra). The helper sits above the work box, watches the typing, takes the place of the spinner while the AI works and stands above the feedback.
