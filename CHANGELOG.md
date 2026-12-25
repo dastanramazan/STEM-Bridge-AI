@@ -6,6 +6,12 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.45.0] — 2026-12-25 — Teach the Bot
+
+- **A second short game.** "Teach the bot" under the STEM Crew: the student puts steps in order and Tek follows them exactly, so a missing step goes wrong in a funny way. Two levels (a sandwich, a seed).
+- An optional voice (the device's own, off until tapped) reads what Tek says. It is also shown in the K–1 view.
+- Written into the page: no AI, nothing saved or sent. Not shown in the teacher area. Not yet tried with children.
+
 ## [0.44.0] — 2026-12-25 — Fix One Thing
 
 - **The next step is now a mission.** In Science Writing and Coding Helper (not "Explain an idea") the card reads "Your mission: fix one thing".

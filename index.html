@@ -796,6 +796,20 @@
     .bot-dialog .bug-line,.bot-dialog .bug-fix{display:block;width:100%;min-height:44px;margin:6px 0;padding:8px 12px;text-align:left;border:2px solid var(--border);border-radius:12px;background:var(--surf);color:var(--txt);font:inherit;white-space:pre-wrap;cursor:pointer;}
     .bot-dialog .code{font-family:var(--mono);}
     .bot-dialog .bug-line.found{border-color:var(--err);border-width:3px;}
+    .teach-stage{position:sticky;top:-16px;z-index:1;background:var(--surf);border:2px solid var(--border);border-radius:14px;padding:4px 10px;margin:6px 0;}
+    .teach-prop{font-size:2.2rem;text-align:center;min-height:3rem;}
+    .teach-prop.shake{animation:teachShake .45s 3;}
+    .teach-plan{list-style:none;margin:0;padding:0;}
+    .teach-plan li{display:flex;align-items:center;gap:6px;border:2px solid var(--border);border-radius:12px;padding:2px 6px;margin:5px 0;}
+    .teach-plan li .t{flex:1;}
+    .teach-plan li.now{border-color:var(--txt);}
+    .teach-plan li.good{border-color:var(--a3);}
+    .teach-plan li.wrong{border-color:var(--err);border-width:3px;}
+    .bot-dialog .teach-plan button{min-width:42px;min-height:42px;border:2px solid var(--border);border-radius:10px;background:var(--surf);color:var(--txt);font:inherit;cursor:pointer;}
+    .bot-dialog .teach-cards button{display:flex;gap:10px;width:100%;text-align:left;}
+    .bot-dialog .teach-cards button:disabled{opacity:.4;}
+    @keyframes teachShake{25%{transform:translateX(-9px) rotate(-6deg)}75%{transform:translateX(9px) rotate(6deg)}}
+    @media (prefers-reduced-motion:reduce){.teach-prop.shake{animation:none;}}
     @keyframes botBreathe{50%{transform:scale(1.04,.96)}}
     @keyframes botLook{0%,40%,100%{transform:none}45%,60%{transform:translateX(7px)}65%,80%{transform:translateX(-7px)}88%{transform:scaleY(.1)}}
     @keyframes botDart{0%,100%{transform:translate(-7px,-5px)}50%{transform:translate(7px,-5px)}}
@@ -2610,7 +2624,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.44.0';
+  const APP_VERSION = '0.45.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4684,10 +4698,12 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
       + Object.entries(CREW).map(([id, b]) => pick(id, b)).join('')
       + (myBot.id === 'mine' ? pick('mine', myBot) : '')
       + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own bot</button>`
-      + `<button type="button" class="apikey-btn crew-build not-k1 crew-bug">🐞 Play Find the bug</button>`;
+      + `<button type="button" class="apikey-btn crew-build not-k1 crew-bug">🐞 Play Find the bug</button>`
+      + `<button type="button" class="apikey-btn crew-build crew-teach">🤖 Teach the bot</button>`;
     bar.querySelectorAll('.crew-pick').forEach(el => { el.onclick = () => { if (el.dataset.bot !== 'mine') chooseBot({ id: el.dataset.bot, ...CREW[el.dataset.bot] }); }; });
     bar.querySelector('.crew-build').onclick = openBotBuilder;
     bar.querySelector('.crew-bug').onclick = openBugGame;
+    bar.querySelector('.crew-teach').onclick = openTeachGame;
   }
   function openBotBuilder() {
     const dlg = document.getElementById('botDialog');
@@ -4784,6 +4800,128 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     dlg.showModal();
   }
 
+  /* ── TEACH THE BOT ──────────────────────
+     The student orders steps and the helper follows them exactly, so a missing step goes funnily wrong.
+     Written here: no AI, nothing saved, sent or scored. The voice is the device's own and starts off. */
+  // need: [what must already be done, what Tek says without it, what it looks like]
+  const TEACH_LEVELS = [
+    { name: 'Sandwich', icon: '🥪', goal: 'closed', start: 'Teach me to make a peanut butter sandwich!', table: '🍞🫙🔪',
+      win: 'The sandwich is ready! You are a great teacher.', winProp: '🥪🎉',
+      steps: {
+        make: { e: '✨', t: 'Make a sandwich', need: [['never', '“Make”? I do not know how to make! Tell me small steps.', '❓🤷']] },
+        slices: { e: '🍞', t: 'Take out two slices of bread', gives: 'slices', shows: '🍞🍞', need: [['bag', 'I pull and pull… The bag is closed! POP, bread on the ceiling!', '💥🍞 🍞']] },
+        spread: { e: '🥜', t: 'Spread peanut butter on one slice', gives: 'spread', shows: '🍞🥜', need: [['slices', 'Spread on what? I am spreading the table!', '🥜🟫🟫'], ['jar', 'The jar is closed. I am spreading the lid!', '🫙🖌️'], ['knife', 'No knife. I use my finger. Eww!', '🖐️🥜😝']] },
+        bag: { e: '🛍️', t: 'Open the bread bag', gives: 'bag', shows: '🛍️✅', need: [] },
+        close: { e: '🥪', t: 'Put the slices together', gives: 'closed', shows: '🥪', need: [['slices', 'I put nothing on nothing. Clap!', '👏💨'], ['spread', 'Done! Dry bread on dry bread. Crunch.', '🍞🍞🏜️']] },
+        jar: { e: '🫙', t: 'Open the jar', gives: 'jar', shows: '🫙✅', need: [] },
+        knife: { e: '🔪', t: 'Pick up the butter knife', gives: 'knife', shows: '🔪✅', need: [] }
+      } },
+    { name: 'Plant', icon: '🌱', goal: 'water', start: 'Teach me to plant a seed!', table: '🪴🟤🫘💧',
+      win: 'The seed is planted and watered. It will grow!', winProp: '🌱☀️🎉',
+      steps: {
+        water: { e: '💧', t: 'Water it', gives: 'water', shows: '💧🪴', need: [['pot', 'No pot. I water the floor. Splash!', '💦💦💦'], ['cover', 'I pour… and the seed floats away! Bye, seed!', '🌊🫘👋']] },
+        seed: { e: '🫘', t: 'Put the seed in the hole', gives: 'seed', shows: '🕳️🫘', need: [['hole', 'No hole. The seed bounces and rolls away!', '🫘💨']] },
+        grow: { e: '✨', t: 'Grow a flower', need: [['never', 'I push very hard… Nothing grows. I can only do small steps.', '😤🌷❓']] },
+        soil: { e: '🟤', t: 'Put soil in the pot', gives: 'soil', shows: '🪴🟤', need: [['pot', 'No pot. I pour soil on the floor!', '🟤🟤🟤']] },
+        cover: { e: '🤲', t: 'Cover the seed with soil', gives: 'cover', shows: '🪴🤎', need: [['seed', 'I cover an empty hole. Very carefully!', '🕳️🤲']] },
+        pot: { e: '🪴', t: 'Get a pot', gives: 'pot', shows: '🪴', need: [] },
+        hole: { e: '🕳️', t: 'Dig a small hole in the soil', gives: 'hole', shows: '🪴🕳️', need: [['soil', 'I dig in an empty pot. Clank! Clank!', '🔨🪴💥']] }
+      } }
+  ];
+  const TEACH_MORE = 'I did everything you said. But we are not finished. What comes next?';
+  function openTeachGame() {
+    const dlg = document.getElementById('botDialog');
+    const tek = { id: 'tek', ...CREW.tek };
+    let level = 0, plan = [], marks = {}, running = false, voice = false, turn = 0;
+    dlg.addEventListener('close', () => { turn++; if (voice) speechSynthesis.cancel(); }, { once: true });
+    const $ = sel => dlg.querySelector(sel);
+    const sayAloud = () => {
+      if (!voice) return;
+      // The page translator runs first, so the voice reads what is on screen.
+      setTimeout(() => {
+        const el = $('.teach-say');
+        if (!el || !voice) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(el.textContent);
+        u.lang = feedbackLang === 'es' ? 'es-US' : 'en-US';
+        u.rate = 0.9;
+        u.pitch = 1.3;
+        speechSynthesis.speak(u);
+      }, 0);
+    };
+    const tell = (state, say, prop, shake) => {
+      $('.teach-bot').innerHTML = botSvg(tek, state);
+      $('.teach-say').textContent = say;
+      const p = $('.teach-prop');
+      p.textContent = prop;
+      p.classList.remove('shake');
+      void p.offsetWidth; // restarts the shake
+      if (shake) p.classList.add('shake');
+      sayAloud();
+    };
+    const draw = focus => {
+      const L = TEACH_LEVELS[level];
+      const off = running ? ' disabled' : '';
+      $('.teach-tabs').innerHTML = TEACH_LEVELS.map((l, i) => `<button type="button" data-level="${i}" aria-pressed="${i === level}"${off}><span aria-hidden="true">${l.icon}</span> <span>${l.name}</span></button>`).join('');
+      $('.teach-plan').innerHTML = plan.length
+        ? plan.map((k, i) => `<li class="${marks[i] || ''}"><span>${i + 1}.</span><span aria-hidden="true">${L.steps[k].e}</span><span class="t">${L.steps[k].t}</span><button type="button" data-up="${i}" aria-label="Move up"${running || !i ? ' disabled' : ''}>⬆</button><button type="button" data-del="${i}" aria-label="Remove"${off}>✕</button></li>`).join('')
+        : '<li><span class="t">No steps yet. Tap a step below.</span></li>';
+      $('.teach-cards').innerHTML = Object.entries(L.steps).map(([k, st]) => `<button type="button" data-step="${k}"${running || plan.includes(k) ? ' disabled' : ''}><span aria-hidden="true">${st.e}</span><span>${st.t}</span></button>`).join('');
+      $('[data-run]').disabled = running || !plan.length;
+      $('[data-clear]').disabled = running;
+      const change = fn => { fn(); marks = {}; };
+      dlg.querySelectorAll('[data-level]').forEach(el => { el.onclick = () => { open(Number(el.dataset.level)); $(`[data-level="${level}"]`).focus(); }; });
+      dlg.querySelectorAll('[data-up]').forEach(el => { el.onclick = () => { const i = Number(el.dataset.up); change(() => { [plan[i - 1], plan[i]] = [plan[i], plan[i - 1]]; }); draw(`[data-del="${i - 1}"]`); }; });
+      dlg.querySelectorAll('[data-del]').forEach(el => { el.onclick = () => { change(() => plan.splice(Number(el.dataset.del), 1)); draw('[data-step]:not([disabled])'); }; });
+      dlg.querySelectorAll('[data-step]').forEach(el => { el.onclick = () => { change(() => plan.push(el.dataset.step)); draw('[data-step]:not([disabled])'); if (!$('[data-step]:not([disabled])')) $('[data-run]').focus(); }; });
+      const target = focus && $(focus);
+      if (target) target.focus();
+    };
+    const open = i => {
+      level = i; plan = []; marks = {};
+      draw();
+      tell('hi', TEACH_LEVELS[i].start, TEACH_LEVELS[i].table);
+    };
+    const run = async () => {
+      const L = TEACH_LEVELS[level], done = {}, mine = ++turn;
+      running = true; marks = {};
+      $('.teach-stage').scrollIntoView({ block: 'nearest' });
+      for (let i = 0; i < plan.length; i++) {
+        const st = L.steps[plan[i]], miss = st.need.find(n => !done[n[0]]);
+        if (miss) {
+          marks[i] = 'wrong'; running = false; draw('[data-run]');
+          tell('think', miss[1], miss[2], true);
+          return;
+        }
+        done[st.gives] = true; marks[i] = 'now'; draw();
+        tell('watch', st.t, st.shows);
+        await new Promise(r => setTimeout(r, 1600));
+        if (mine !== turn) return; // the window was closed
+        marks[i] = 'good';
+      }
+      running = false; draw('[data-run]');
+      if (done[L.goal]) { tell('win', L.win, L.winProp); botConfetti(); }
+      else tell('think', TEACH_MORE, $('.teach-prop').textContent, true);
+    };
+    dlg.innerHTML = `<h2 id="botDialogTitle">Teach the bot</h2><p>Tek does exactly what you say.</p>`
+      + `<div class="bot-row teach-tabs"></div>`
+      + `<div class="teach-stage"><div class="bug-who"><span class="teach-bot"></span><p class="teach-say" aria-live="polite"></p></div><div class="teach-prop" aria-hidden="true"></div></div>`
+      + ('speechSynthesis' in window ? `<div class="bot-row"><button type="button" data-voice="1" aria-pressed="false">🔊 Voice</button></div>` : '')
+      + `<p>Your program:</p><ol class="teach-plan"></ol>`
+      + `<div class="bot-row"><button type="button" class="btn-main writing-btn" data-run="1">▶ Run</button><button type="button" data-clear="1">Start over</button><button type="button" data-close="1">Close</button></div>`
+      + `<p>Steps to choose:</p><div class="bot-row teach-cards"></div>`;
+    $('[data-run]').onclick = run;
+    $('[data-clear]').onclick = () => open(level);
+    $('[data-close]').onclick = () => dlg.close();
+    if ($('[data-voice]')) $('[data-voice]').onclick = () => {
+      voice = !voice;
+      $('[data-voice]').setAttribute('aria-pressed', voice);
+      if (voice) sayAloud(); else speechSynthesis.cancel();
+    };
+    open(0);
+    dlg.showModal();
+  }
+
   function setBuddy(box, state) {
     const bot = box.querySelector('.bot');
     bot.setAttribute('class', 'bot bot-' + state);
@@ -4813,7 +4951,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
       const c = document.createElement('i');
       c.className = 'bot-bit';
       c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-delay:${Math.random() * .5}s`;
-      document.body.append(c);
+      (document.querySelector('dialog[open]') || document.body).append(c); // an open window covers the page
       setTimeout(() => c.remove(), 2600);
     }
   }
@@ -5333,6 +5471,52 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
     '🐞 Play Find the bug': '🐞 Jugar a Encuentra el error',
+    "🤖 Teach the bot": "🤖 Enseña al robot",
+    "Teach the bot": "Enseña al robot",
+    "Tek does exactly what you say.": "Tek hace exactamente lo que dices.",
+    "Sandwich": "Sándwich",
+    "Plant": "Planta",
+    "🔊 Voice": "🔊 Voz",
+    "Your program:": "Tu programa:",
+    "No steps yet. Tap a step below.": "Todavía no hay pasos. Toca un paso abajo.",
+    "▶ Run": "▶ Ejecutar",
+    "Start over": "Empezar de nuevo",
+    "Steps to choose:": "Pasos para elegir:",
+    "Move up": "Subir",
+    "Remove": "Quitar",
+    "Teach me to make a peanut butter sandwich!": "¡Enséñame a hacer un sándwich de crema de cacahuate!",
+    "The sandwich is ready! You are a great teacher.": "¡El sándwich está listo! Enseñas muy bien.",
+    "Make a sandwich": "Haz un sándwich",
+    "“Make”? I do not know how to make! Tell me small steps.": "¿«Haz»? ¡No sé hacerlo así! Dime pasos pequeños.",
+    "Take out two slices of bread": "Saca dos rebanadas de pan",
+    "I pull and pull… The bag is closed! POP, bread on the ceiling!": "Jalo y jalo… ¡La bolsa está cerrada! ¡PUM, pan en el techo!",
+    "Spread peanut butter on one slice": "Unta crema de cacahuate en una rebanada",
+    "Spread on what? I am spreading the table!": "¿Untar en qué? ¡Estoy untando la mesa!",
+    "The jar is closed. I am spreading the lid!": "El frasco está cerrado. ¡Estoy untando la tapa!",
+    "No knife. I use my finger. Eww!": "No hay cuchillo. Uso el dedo. ¡Guácala!",
+    "Open the bread bag": "Abre la bolsa de pan",
+    "Put the slices together": "Junta las rebanadas",
+    "I put nothing on nothing. Clap!": "Junto nada con nada. ¡Plas!",
+    "Done! Dry bread on dry bread. Crunch.": "¡Listo! Pan seco con pan seco. Cruch.",
+    "Open the jar": "Abre el frasco",
+    "Pick up the butter knife": "Toma el cuchillo para untar",
+    "Teach me to plant a seed!": "¡Enséñame a sembrar una semilla!",
+    "The seed is planted and watered. It will grow!": "La semilla está sembrada y regada. ¡Va a crecer!",
+    "Water it": "Riégala",
+    "No pot. I water the floor. Splash!": "No hay maceta. Riego el piso. ¡Splash!",
+    "I pour… and the seed floats away! Bye, seed!": "Echo agua… ¡y la semilla se va flotando! ¡Adiós, semilla!",
+    "Put the seed in the hole": "Pon la semilla en el hoyo",
+    "No hole. The seed bounces and rolls away!": "No hay hoyo. ¡La semilla rebota y se va rodando!",
+    "Grow a flower": "Haz crecer una flor",
+    "I push very hard… Nothing grows. I can only do small steps.": "Empujo muy fuerte… No crece nada. Solo sé hacer pasos pequeños.",
+    "Put soil in the pot": "Pon tierra en la maceta",
+    "No pot. I pour soil on the floor!": "No hay maceta. ¡Echo la tierra al piso!",
+    "Cover the seed with soil": "Cubre la semilla con tierra",
+    "I cover an empty hole. Very carefully!": "Tapo un hoyo vacío. ¡Con mucho cuidado!",
+    "Get a pot": "Toma una maceta",
+    "Dig a small hole in the soil": "Haz un hoyo pequeño en la tierra",
+    "I dig in an empty pot. Clank! Clank!": "Cavo en una maceta vacía. ¡Clanc! ¡Clanc!",
+    "I did everything you said. But we are not finished. What comes next?": "Hice todo lo que dijiste. Pero no hemos terminado. ¿Qué sigue?",
     'Find the bug': 'Encuentra el error',
     'Next': 'Siguiente',
     'Play 3 more': 'Jugar 3 más',
