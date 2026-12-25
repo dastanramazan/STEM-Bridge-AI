@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## 2026-12-25 — Documentation matches the app (no version change)
+
+- `research.md` now says Coding Helper covers 8 languages, not 6, and a repeated word in a study title is gone.
+- The README file list includes `lesson.html`, `media/` and `fonts/`, no longer calls the school script a Gemini-only proxy, and no longer calls Coding Helper's languages text-based only.
+
+---
+
 ## [0.45.0] — 2026-12-25 — Teach the Bot
 
 - **A second short game.** "Teach the bot" under the STEM Crew: the student puts steps in order and Tek follows them exactly, so a missing step goes wrong in a funny way. Two levels (a sandwich, a seed).

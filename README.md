@@ -52,7 +52,7 @@ Gives feedback on student scientific writing calibrated to grade level and assig
 | **Standards** | Rubric informed by the Next Generation Science Standards (NGSS) practices; not yet validated |
 
 ### 💻 Coding Helper — CS Coding Tutor
-Provides grade-calibrated coding assistance for text-based programming languages, with three interaction modes.
+Provides grade-calibrated coding assistance for text and block programming languages, with three interaction modes.
 
 | Feature | Detail |
 |---|---|
@@ -188,11 +188,14 @@ No evaluation has been run yet. The plan is to work with a university computing-
 ```
 STEM-Bridge-AI/
 ├── index.html              # Unified application (single file, no build step)
+├── lesson.html             # Teacher page: a lesson plan and two diagrams
+├── media/                  # Demo videos and their preview images, served by the site
+├── fonts/                  # Headline font and its license
 ├── README.md               # This file
 ├── TEACHER_SETUP.md        # Optional: default AI connection + usage-tracking dashboard setup
 ├── PRIVACY.md              # What student data the app handles, where it goes, and what is never stored
 ├── google-apps-script/
-│   └── Code.gs             # Gemini proxy (hides the default API key) + usage-tracking backend
+│   └── Code.gs             # AI proxy (keeps the school's API key private) + usage-tracking backend
 ├── LICENSE                 # MIT License
 ├── CHANGELOG.md            # Version history and development milestones
 └── research.md             # Research background and citations
