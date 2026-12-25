@@ -60,7 +60,7 @@ how student data is handled, `PRIVACY.md`.
   choice in `stemBridgeBot` (`localStorage`, removed by "Not you?"). It is a program, not a friend: no feelings, no streaks,
   cheers only for checking a changed text. Hidden in teacher mode. Its texts need `ES_PAGE` keys.
 - **Fix one thing** (`missionRule`, `missionFor`): the next step of a typed result is the student's mission. A checked revision of
-  the same work (same student and task, fingerprint between `REVISION` and `SAME_WORK`) adds the old mission to the prompt as data
+  the same work (same student and task, fingerprint at least `REVISION`, text not identical) adds the old mission to the prompt as data
   and asks for `missionDone`; anything but true/false shows a plain new mission. No confetti while it is still open. Page
   memory only. Not for samples, photos or "Explain an idea".
 - **Teach the bot** (`TEACH_LEVELS`, `openTeachGame`): the student orders steps and Tek follows them literally. No AI, no
