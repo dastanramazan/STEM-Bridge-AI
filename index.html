@@ -6565,9 +6565,9 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
      also asked whether that one thing was done. Kept in page memory only; emptied by "Not you?". */
   let missions = {};
 
-  // Under three words there is no fingerprint (K-1 answers), so short texts are compared word by word.
+  // Short texts (K-1 answers) have too few three-word runs to compare, so they are compared word by word.
   function missionSimilarity(a, b) {
-    if (a.fp.length && b.fp.length) return fingerprintSimilarity(a.fp, b.fp);
+    if (a.words.length >= 8 && b.words.length >= 8) return fingerprintSimilarity(a.fp, b.fp);
     if (a.words.join(' ') === b.words.join(' ')) return 1;
     const union = new Set([...a.words, ...b.words]);
     const before = new Set(a.words);
