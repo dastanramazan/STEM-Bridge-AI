@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## 2026-12-25 — Documentation matches the app (no version change)
+
+- `research.md` now says Coding Helper covers 8 languages, not 6, and a repeated word in a study title is gone.
+- The README file list includes `lesson.html`, `media/` and `fonts/`, no longer calls the school script a Gemini-only proxy, and no longer calls Coding Helper's languages text-based only.
+
+---
+
 ## [0.43.0] — 2026-12-24 — Find the Bug
 
 - **A short game.** "Play Find the bug" under the STEM Crew: three puzzles (code, a science note or a list of steps). The student taps the broken line, then picks the fix.
