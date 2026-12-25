@@ -59,6 +59,10 @@ how student data is handled, `PRIVACY.md`.
 - **STEM Crew** (`/* ── STEM CREW */` in the script): student-side helper drawn as inline SVG, four characters or a built one,
   choice in `stemBridgeBot` (`localStorage`, removed by "Not you?"). It is a program, not a friend: no feelings, no streaks,
   cheers only for checking a changed text. Hidden in teacher mode. Its texts need `ES_PAGE` keys.
+- **Fix one thing** (`missionRule`, `missionFor`): the next step of a typed result is the student's mission. A checked revision of
+  the same work (same student and task, fingerprint between `REVISION` and `SAME_WORK`) adds the old mission to the prompt as data
+  and asks for `missionDone`; anything but true/false shows a plain new mission. No confetti while it is still open. Page
+  memory only. Not for samples, photos or "Explain an idea".
 - **Find the bug** (`BUG_ROUNDS`, `openBugGame`): hand-written puzzles opened from the crew bar. No AI, no storage, no logging,
   no points or streaks, and a round ends after three. Every puzzle text needs `ES_PAGE` keys.
 - **Views by age:** `updateAgeView()` sets `view-k1` / `view-upper` on `<body>` from the grade in the form (not while a teacher

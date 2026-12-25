@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.44.0] — 2026-12-25 — Fix One Thing
+
+- **The next step is now a mission.** In Science Writing and Coding Helper (not "Explain an idea") the card reads "Your mission: fix one thing".
+- When a changed version of the same work is checked, the AI is also asked whether the mission was done. If it was, the card says "Mission done!" and the helper celebrates; if not, the mission stays open with a simpler hint, and there is no confetti.
+- The mission is kept in page memory only and "Not you?" clears it. Nothing new is saved or logged.
+- Tested with invented AI replies. How well the real AI judges a mission has not been checked.
+
 ## [0.43.0] — 2026-12-24 — Find the Bug
 
 - **A short game.** "Play Find the bug" under the STEM Crew: three puzzles (code, a science note or a list of steps). The student taps the broken line, then picks the fix.
