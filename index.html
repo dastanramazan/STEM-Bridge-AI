@@ -6602,10 +6602,12 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
   function missionFor(check, d, step) {
     if (showingSample || !check || !step) return null;
     const { key, fp, words, exact, prev, same, lang, store } = check;
+    // The old mission's words are shown only in the language they were written in.
+    const shown = store[key] && store[key].lang === lang ? prev : '';
     store[key] = { step, fp, words, exact, lang }; // after "Not you?" this is the old, dropped object
     if (same) return { prev: '', state: 'open' };
     const said = String(d.missionDone);
-    return { prev, state: !prev ? 'new' : said === 'true' ? 'done' : said === 'false' ? 'open' : 'new' };
+    return { prev: shown, state: !prev ? 'new' : said === 'true' ? 'done' : said === 'false' ? 'open' : 'new' };
   }
 
   const MISSION_LABELS = { new: 'Your mission: fix one thing', done: 'Your next mission', open: 'Your mission is still open' };
@@ -6613,7 +6615,7 @@ Also give "checkYourself": one or two specific facts, claims, or steps (in the s
   // The verdict in words, for Read aloud and the Word file.
   function missionVerdict(mission) {
     if (!mission || mission.state === 'new') return '';
-    return mission.state === 'done' ? `${tx('Mission done!')} ${mission.prev}` : `${tx('Your mission is still open')}.`;
+    return mission.state === 'done' ? `${tx('Mission done!')} ${mission.prev}`.trim() : `${tx('Your mission is still open')}.`;
   }
 
   function nextStepHtml(text, cls, mission) {
