@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.47.0] — 2026-12-28 — Feedback next to the name
+
+- Beside the greeting on the first screen, the Stemmy Crew now asks visitors what they think, with one button for students (the anonymous three-face form) and one for teachers and parents (the adult form, which has a box for ideas). The adult button is hidden in student mode, and the invitation is hidden in teacher mode.
+- Spanish for the new texts has not been checked by a native speaker.
+- No change to the school script.
+
+---
+
 ## [0.46.1] — 2026-12-28 — Stemmy Crew
 
 - The helpers are now called Stemmies, and the group is the Stemmy Crew. Sunny, Tek, Eddie and Mimi keep their names.

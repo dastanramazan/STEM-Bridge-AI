@@ -91,6 +91,17 @@
       background:var(--a1-bg);
     }
     .hello-main{min-width:0;flex:1;}
+    .hello-ask,.hello-known{flex-wrap:wrap;}
+    .hello-ask .hello-main,.hello-known .hello-main{flex:1 1 360px;}
+    .hello-known .hello-main{flex-basis:300px;}
+    /* The Stemmy Crew's invitation to send feedback, beside the greeting. */
+    .hello-fb{display:flex;gap:10px;align-items:center;flex:0 1 450px;min-width:0;padding:10px 12px;background:var(--a1-bg);border-radius:var(--r);}
+    .hello-fb[hidden]{display:none;}
+    .hello-fb-bot{flex:none;width:52px;}
+    .hello-fb-bot svg{width:52px;height:60px;overflow:visible;display:block;}
+    .hello-fb-text{min-width:0;display:grid;gap:4px;line-height:1.35;}
+    .hello-fb-text > span{font-size:.92rem;color:var(--mut);}
+    .hello-fb-btns{display:flex;gap:6px;flex-wrap:wrap;}
     .hello h1{font-size:1.6rem;letter-spacing:-.01em;line-height:1.25;}
     .hello-sub{color:var(--mut);margin-top:3px;font-size:.98rem;}
     /* First visit: what this is, with one example sheet. Hidden once a name is saved and in student mode. */
@@ -900,12 +911,34 @@
       </div>
       <p class="hello-sub">Your teacher sees your name and scores, not your writing or code.</p>
     </div>
+    <div class="hello-fb" role="group" aria-label="Send us feedback">
+      <span class="hello-fb-bot" aria-hidden="true"></span>
+      <div class="hello-fb-text">
+        <b>Stemmy Crew: tell us what you think!</b>
+        <span>Your ideas help make STEM Bridge AI better.</span>
+        <div class="hello-fb-btns">
+          <button type="button" class="apikey-btn" onclick="openStudentFeedback()">I'm a student</button>
+          <button type="button" class="apikey-btn adult-only" onclick="openFeedback()">I'm a teacher or parent</button>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="hello-known" id="helloKnown" hidden>
     <div class="avatar" aria-hidden="true">🙂</div>
     <div class="hello-main">
       <h1>Hi, <span id="helloName"></span>! 👋 What would you like help with?</h1>
       <p class="hello-sub"><span id="helloMode"></span> · <a href="#" onclick="event.preventDefault(); resetStudentName();">Not you?</a><span id="joinClassWrap"> · <a href="#" onclick="event.preventDefault(); openJoinClass();">Have a class code?</a></span></p>
+    </div>
+    <div class="hello-fb" role="group" aria-label="Send us feedback">
+      <span class="hello-fb-bot" aria-hidden="true"></span>
+      <div class="hello-fb-text">
+        <b>Stemmy Crew: tell us what you think!</b>
+        <span>Your ideas help make STEM Bridge AI better.</span>
+        <div class="hello-fb-btns">
+          <button type="button" class="apikey-btn" onclick="openStudentFeedback()">I'm a student</button>
+          <button type="button" class="apikey-btn adult-only" onclick="openFeedback()">I'm a teacher or parent</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="crew-bar" id="crewBar" role="group" aria-labelledby="crewTitle" hidden></div>
@@ -2631,7 +2664,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.46.1';
+  const APP_VERSION = '0.47.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4700,6 +4733,10 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
   function renderCrew() {
     const bar = document.getElementById('crewBar');
     bar.hidden = !botAllowed();
+    document.querySelectorAll('.hello-fb').forEach(el => {
+      el.hidden = !botAllowed();
+      el.querySelector('.hello-fb-bot').innerHTML = botSvg(myBot);
+    });
     const pick = (id, b) => `<button type="button" class="crew-pick" data-bot="${id}" aria-pressed="${myBot.id === id}">${botSvg(b)}<span>${escHtml(b.name)}</span></button>`;
     bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your Stemmy</p>`
       + Object.entries(CREW).map(([id, b]) => pick(id, b)).join('')
@@ -5679,6 +5716,9 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Watch (1 min)": "Ver (1 min)",
     "Hide the tour": "Ocultar el recorrido",
     "Hi there! 👋 What's your name?": "¡Hola! 👋 ¿Cómo te llamas?",
+    "Send us feedback": "Envíanos tu opinión",
+    "Stemmy Crew: tell us what you think!": "Stemmy Crew: ¡cuéntanos qué te parece!",
+    "Your ideas help make STEM Bridge AI better.": "Tus ideas ayudan a mejorar STEM Bridge AI.",
     "Type your name": "Escribe tu nombre",
     "Your name": "Tu nombre",
     "Let's go!": "¡Vamos!",
