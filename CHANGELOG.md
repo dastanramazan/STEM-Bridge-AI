@@ -11,8 +11,8 @@ All notable changes are documented here. Dates are the dates of the commits in t
 - Beside the greeting on the first screen, the Stemmy Crew now asks visitors what they think, with one button for students (the anonymous three-face form) and one for teachers and parents (the adult form, which has a box for ideas). The adult button is hidden in student mode, and the invitation is hidden in teacher mode.
 - Fixed: in the student form each face was drawn inside a second box.
 - Spanish for the new texts has not been checked by a native speaker.
-- The student form can also take a grade band and ready-made answers to tap (such as "It was fun" or "I want more games"). There is still no name, email or free text. They appear only once the project's script is updated to 0.26.0.
-- School script 0.26.0: saves the two new answers in the StudentFeedback tab. Only the listed values are stored.
+- The student form can also take a grade band and ready-made answers to tap (such as "It was fun" or "I want more games"). There is still no name, email or free text. They appear only once the project's script is updated to 0.27.0.
+- School script 0.27.0: saves the two new answers in the StudentFeedback tab; only the listed values are stored. The same script carries the setup-form changes prepared for Claude (Claude listed first with `claude-haiku-5-5`, Gemini last and marked for adults only), so it needs pasting only once.
 
 ---
 

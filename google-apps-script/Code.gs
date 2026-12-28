@@ -348,13 +348,13 @@ function pruneOldCounters_(props, today) {
    answer is turned into the same shape the page already reads from Gemini. A school set up before the list keeps
    working: a saved address counts as "custom", a saved Gemini key alone as "gemini". */
 const AI_PROVIDERS = {
-  gemini: { label: 'Google Gemini', keyUrl: 'https://aistudio.google.com/apikey', note: 'free key, no card needed' },
-  anthropic: { label: 'Anthropic Claude', api: 'anthropic', url: 'https://api.anthropic.com/v1/messages', model: 'claude-opus-5-5', keyUrl: 'https://console.anthropic.com/settings/keys' },
+  anthropic: { label: 'Anthropic Claude', api: 'anthropic', url: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-5-5', keyUrl: 'https://console.anthropic.com/settings/keys' },
   openai: { label: 'OpenAI', api: 'openai', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', keyUrl: 'https://platform.openai.com/api-keys' },
   openrouter: { label: 'OpenRouter', api: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', model: 'openrouter/auto', keyUrl: 'https://openrouter.ai/keys' },
   groq: { label: 'Groq', api: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', keyUrl: 'https://console.groq.com/keys' },
   mistral: { label: 'Mistral', api: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', model: 'mistral-small-latest', keyUrl: 'https://console.mistral.ai/api-keys' },
-  custom: { label: 'Other (any OpenAI-style service)', api: 'openai' }
+  custom: { label: 'Other (any OpenAI-style service)', api: 'openai' },
+  gemini: { label: 'Google Gemini', keyUrl: 'https://aistudio.google.com/apikey', note: 'adults only: Google does not allow it for anyone under 18' }
 };
 const ANTHROPIC_VERSION = '2026-10-21';
 const PROVIDER_RETRYABLE = [429, 500, 502, 503, 504, 529]; // 529: Anthropic overloaded
@@ -1005,7 +1005,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.26.0';
+const SCRIPT_VERSION = '0.27.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -1300,7 +1300,7 @@ function setupDialogHtml_() {
     + 'initModel=v===cur.provider&&cur.model?cur.model:p.model;document.getElementById("provModel").value=initModel;'
     + 'document.getElementById("aiKeyLabel").textContent=(v==="custom"?"Key":p.label+" key");'
     + 'document.getElementById("aiKey").placeholder=v===cur.provider?"Leave empty to keep the current key":"Paste the key";'
-    + 'var kh=document.getElementById("keyHelp");kh.textContent="";if(p.keyUrl){kh.appendChild(document.createTextNode("Get one at "));var a=document.createElement("a");a.href=p.keyUrl;a.target="_blank";a.textContent=p.keyUrl.replace(/^https:\\/\\//,"");kh.appendChild(a);kh.appendChild(document.createTextNode(v==="gemini"?" (sign in, click Create API key; no card needed).":"."));}else kh.textContent="From your provider.";}'
+    + 'var kh=document.getElementById("keyHelp");kh.textContent="";if(p.keyUrl){kh.appendChild(document.createTextNode("Get one at "));var a=document.createElement("a");a.href=p.keyUrl;a.target="_blank";a.textContent=p.keyUrl.replace(/^https:\\/\\//,"");kh.appendChild(a);kh.appendChild(document.createTextNode(v==="gemini"?" (sign in, click Create API key). Google does not allow the Gemini API in services that people under 18 are likely to use.":"."));}else kh.textContent="From your provider.";}'
     + 'sel.onchange=pickAi;'
     + 'function show(s,keep){cur={provider:(s.ai&&s.ai.provider)||"",model:(s.ai&&s.ai.model)||""};if(!keep){sel.value=cur.provider;pickAi();}var h="<b>Your setup</b>"+line(s.setup.pin,s.setup.pin?"Teacher PIN is set":"Teacher PIN is not set yet")+line(s.setup.aiKey,s.setup.aiKey?"AI provider: "+esc((preset(cur.provider)||{label:"set"}).label)+(cur.model?" ("+esc(cur.model)+")":""):"AI provider is not set yet")+line(s.setup.teacherSignIn,s.setup.teacherSignIn?"Teacher sign-in is available":"Teacher sign-in is off (optional)");'
     + 'h+=s.webAppUrl?"<div>Your school address:<br><code>"+esc(s.webAppUrl)+"</code></div>":"<div>Not published yet. See the last step below.</div>";document.getElementById("status").innerHTML=h;'
