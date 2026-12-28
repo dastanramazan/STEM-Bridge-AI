@@ -96,7 +96,7 @@
 
 <main id="main" tabindex="-1" style="display:flex;flex-direction:column;gap:2.2rem;outline:none">
 
-<div class="note"><b>Draft.</b> The part about which AI services may be used with children is not finished. Do not treat this page as final.</div>
+<div class="note"><b>Draft.</b> The move to Anthropic Claude, described below, is not finished. Do not treat this page as final.</div>
 
 <section aria-labelledby="short">
   <h2 id="short">In short</h2>
@@ -163,8 +163,16 @@
 <section aria-labelledby="which">
   <h2 id="which">Which AI, and use with children</h2>
   <p>A school connects its own key and chooses the provider: Google Gemini, Anthropic Claude, OpenAI, OpenRouter, Groq, Mistral or another compatible service. The project's shared demo connection currently uses Google Gemini.</p>
-  <p>Providers set their own rules about users under 18. The <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API terms</a> (effective March 23, 2026) do not allow its use in a website or app that people under 18 are likely to use, on free or paid keys.</p>
-  <div class="note"><b>To be completed.</b> Which provider this project recommends for children, what that provider requires, and what the shared demo uses will be written here once decided. Until then, only adults should try the shared demo.</div>
+  <p><b>This project has chosen Anthropic Claude for use with children.</b> A school should choose Anthropic Claude in its setup and use its own Anthropic key. The other services in the list have different rules about children, and some do not allow them.</p>
+  <div class="note"><b>Not switched yet.</b> The shared demo still uses Google Gemini, whose <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">terms</a> do not allow it in a website or app that people under 18 are likely to use. Until the demo has moved to Claude, only adults should try it.</div>
+  <h3 style="margin-top:1rem">What Anthropic asks of products that children use</h3>
+  <p>From Anthropic's <a href="https://support.claude.com/en/articles/9307344" target="_blank" rel="noopener noreferrer">guidelines for organizations serving minors</a> (read December 2026):</p>
+  <ul>
+    <li><b>Extra safety measures</b> suited to the product, such as age checks, content filtering and monitoring. This tool has limits on daily use, the instructions listed above and the warning that AI can make mistakes. It does not check ages, has no content filter of its own and does not monitor what students write.</li>
+    <li><b>Following child safety and privacy laws</b>, such as COPPA in the United States, and saying so publicly. This project has not had a legal review and does not claim compliance. Each school must decide and get any consent it needs.</li>
+    <li><b>Telling users they are talking to AI</b>, not a person. The tool is named as AI and student results carry a note that AI can make mistakes.</li>
+  </ul>
+  <p>By default, Anthropic <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training" target="_blank" rel="noopener noreferrer">does not train its models</a> on what is sent through its API, and it <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" target="_blank" rel="noopener noreferrer">normally deletes it within 30 days</a>, with some exceptions. These terms can change.</p>
 </section>
 
 <section aria-labelledby="limits">
