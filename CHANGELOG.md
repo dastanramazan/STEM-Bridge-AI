@@ -6,6 +6,13 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.47.1] — 2026-12-28 — Two overlaps
+
+- Fixed: in Coding Helper the note about K-5 and block coding lay over the bottom of the grade list. The same spacing is fixed for the note under the grade list in Science Writing.
+- Fixed: the focus ring of the language list in the top bar crossed the border of the box around it. The ring now goes round the whole box.
+
+---
+
 ## [0.47.0] — 2026-12-28 — Feedback next to the name
 
 - Beside the greeting on the first screen, the Stemmy Crew now asks visitors what they think, with one button for students (the anonymous three-face form) and one for teachers and parents (the adult form, which has a box for ideas). The adult button is hidden in student mode, and the invitation is hidden in teacher mode.
