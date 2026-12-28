@@ -6,12 +6,23 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
-## [0.47.0] — 2026-12-28 — Claude for students
+## [0.48.0] — 2026-12-28 — Claude for students
 
-- **The AI for students is now Anthropic Claude** (`claude-haiku-5-5`): Google's Gemini API terms do not allow services that people under 18 are likely to use. The school script (0.26.0) lists Claude first; Gemini stays for older setups, marked adults only.
+- **The AI for students is now Anthropic Claude** (`claude-haiku-5-5`): Google's Gemini API terms do not allow services that people under 18 are likely to use. The school script (0.28.0) lists Claude first; Gemini stays for older setups, marked adults only.
 - The "Use our own AI key" option no longer offers Gemini. An own Claude key now works with Photo Check.
 - "Ask about your work" questions now carry the same child safety rules as the checks.
 - Not yet tested with a real key or with children.
+
+---
+
+## [0.47.0] — 2026-12-28 — Feedback next to the name
+
+- Beside the greeting on the first screen, the Stemmy Crew now asks visitors what they think, with one button for students (the anonymous three-face form) and one for teachers and parents (the adult form, which has a box for ideas). The adult button is hidden in student mode, and the invitation is hidden in teacher mode.
+- Sunny, Tek, Eddie and Mimi go round in a circle beside the invitation, and the one in front waves. With the device's "reduce motion" setting, they stand still.
+- Fixed: in the student form each face was drawn inside a second box.
+- Spanish for the new texts has not been checked by a native speaker.
+- The student form can also take a grade band, ready-made answers to tap (such as "It was fun") and a short wish in the student's own words ("What would you like to see here?", up to 200 characters). No name or email is asked for. The script removes emails, links and phone numbers from the wish; it cannot recognize names or addresses. These appear only once the project's script is updated to 0.28.0.
+- School script 0.28.0: saves the new answers in the StudentFeedback tab. The same script carries the setup-form changes prepared for Claude (Claude listed first with `claude-haiku-5-5`, Gemini last and marked for adults only), so it needs pasting only once.
 
 ---
 

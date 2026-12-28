@@ -91,6 +91,26 @@
       background:var(--a1-bg);
     }
     .hello-main{min-width:0;flex:1;}
+    .hello-ask,.hello-known{flex-wrap:wrap;}
+    .hello-ask .hello-main,.hello-known .hello-main{flex:1 1 360px;}
+    .hello-known .hello-main{flex-basis:300px;}
+    /* The Stemmy Crew's invitation to send feedback, beside the greeting. */
+    .hello-fb{display:flex;gap:10px;align-items:center;flex:0 1 510px;min-width:0;padding:10px 12px;background:var(--a1-bg);border-radius:var(--r);}
+    .hello-fb[hidden]{display:none;}
+    .hello-fb-bot{flex:none;position:relative;width:118px;height:86px;}
+    .hello-fb-bot .waver{position:absolute;left:33px;top:18px;width:52px;height:60px;transition:transform .9s ease-in-out,opacity .9s ease-in-out;}
+    .hello-fb-bot svg{width:52px;height:60px;overflow:visible;display:block;}
+    .waver[data-place="0"]{transform:translate(0,9px) scale(1);z-index:3;}
+    .waver[data-place="1"]{transform:translate(38px,-6px) scale(.58);opacity:.8;z-index:2;}
+    .waver[data-place="2"]{transform:translate(0,-24px) scale(.44);opacity:.6;z-index:1;}
+    .waver[data-place="3"]{transform:translate(-38px,-6px) scale(.58);opacity:.8;z-index:2;}
+    .waver .wave-arm{transform-box:view-box;transform-origin:98px 92px;}
+    .waver[data-place="0"] .wave-arm{animation:stemmy-wave .8s ease-in-out infinite alternate;}
+    @media(max-width:480px){.hello-fb{flex-direction:column;text-align:center;}.hello-fb-btns{justify-content:center;}}
+    @keyframes stemmy-wave{from{transform:rotate(-14deg);}to{transform:rotate(22deg);}}
+    .hello-fb-text{min-width:0;display:grid;gap:4px;line-height:1.35;}
+    .hello-fb-text > span{font-size:.92rem;color:var(--mut);}
+    .hello-fb-btns{display:flex;gap:6px;flex-wrap:wrap;}
     .hello h1{font-size:1.6rem;letter-spacing:-.01em;line-height:1.25;}
     .hello-sub{color:var(--mut);margin-top:3px;font-size:.98rem;}
     /* First visit: what this is, with one example sheet. Hidden once a name is saved and in student mode. */
@@ -580,8 +600,8 @@
     .fb-choices{display:flex;flex-wrap:wrap;gap:8px;}
     .fb-pill{position:relative;cursor:pointer;}
     .fb-pill input{position:absolute;opacity:0;width:1px;height:1px;}
-    .fb-pill span{display:inline-block;min-height:44px;padding:10px 16px;border-radius:var(--r);border:2px solid var(--border2);font-weight:700;}
-    .fb-pill:hover span{border-color:var(--a1);}
+    .fb-pill > span{display:inline-block;min-height:44px;padding:10px 16px;border-radius:var(--r);border:2px solid var(--border2);font-weight:700;}
+    .fb-pill:hover > span{border-color:var(--a1);}
     .fb-pill input:checked + span{background:var(--a1-bg);border-color:var(--a1);color:var(--a1-ink);}
     .fb-pill input:focus-visible + span{outline:3px solid var(--a1);outline-offset:2px;}
     .fb-stars{display:flex;gap:2px;}
@@ -900,12 +920,34 @@
       </div>
       <p class="hello-sub">Your teacher sees your name and scores, not your writing or code.</p>
     </div>
+    <div class="hello-fb" role="group" aria-label="Send us feedback">
+      <span class="hello-fb-bot" aria-hidden="true"></span>
+      <div class="hello-fb-text">
+        <b>Stemmy Crew: please leave us feedback!</b>
+        <span>It is very important for making our tool better.</span>
+        <div class="hello-fb-btns">
+          <button type="button" class="apikey-btn" onclick="openStudentFeedback()">I'm a student</button>
+          <button type="button" class="apikey-btn adult-only" onclick="openFeedback()">I'm a teacher or parent</button>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="hello-known" id="helloKnown" hidden>
     <div class="avatar" aria-hidden="true">🙂</div>
     <div class="hello-main">
       <h1>Hi, <span id="helloName"></span>! 👋 What would you like help with?</h1>
       <p class="hello-sub"><span id="helloMode"></span> · <a href="#" onclick="event.preventDefault(); resetStudentName();">Not you?</a><span id="joinClassWrap"> · <a href="#" onclick="event.preventDefault(); openJoinClass();">Have a class code?</a></span></p>
+    </div>
+    <div class="hello-fb" role="group" aria-label="Send us feedback">
+      <span class="hello-fb-bot" aria-hidden="true"></span>
+      <div class="hello-fb-text">
+        <b>Stemmy Crew: please leave us feedback!</b>
+        <span>It is very important for making our tool better.</span>
+        <div class="hello-fb-btns">
+          <button type="button" class="apikey-btn" onclick="openStudentFeedback()">I'm a student</button>
+          <button type="button" class="apikey-btn adult-only" onclick="openFeedback()">I'm a teacher or parent</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="crew-bar" id="crewBar" role="group" aria-labelledby="crewTitle" hidden></div>
@@ -1269,7 +1311,7 @@
     <div class="dash-body privacy-sheet">
       <p class="dash-note"><b>For teachers and school administrators.</b> This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.</p>
       <h3>What students enter</h3>
-      <p>A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.</p>
+      <p>A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, a grade, ready-made answers, a short wish in their own words and the name of their school; it asks for no name or email. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.</p>
       <h3>Where it goes</h3>
       <p id="privWhere">Through your school's own Google Apps Script to the AI service that script is set up with, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic or the provider they typed in.</p>
       <h3>What your school's Google Sheet records</h3>
@@ -2622,7 +2664,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.47.0';
+  const APP_VERSION = '0.48.0';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2630,6 +2672,7 @@
   let feedbackAvail = null; // null = not checked yet
   let feedbackV2 = false;   // the project's script understands the identifying questions
   let studentFeedbackAvail = false; // ...and the students' anonymous form
+  let studentFeedbackMore = false;  // ...which can also save a grade band, ready-made answers and a short wish
   let quickRatingAvail = false;     // ...and the one-click "Was this helpful?" under a result
 
   function feedbackLinkHtml() {
@@ -2655,6 +2698,7 @@
     // A script that lists feedback_v2 can take the identifying questions; an older one gets the short form.
     feedbackV2 = feedbackAvail && info.features.includes('feedback_v2');
     studentFeedbackAvail = feedbackAvail && info.features.includes('student_feedback');
+    studentFeedbackMore = studentFeedbackAvail && info.features.includes('student_feedback_text');
     quickRatingAvail = !!(info && info.ok === true && Array.isArray(info.features) && info.features.includes('quick_rating'));
     return feedbackAvail;
   }
@@ -4371,7 +4415,11 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
       ${studentFeedbackAvail ? `<button type="button" class="apikey-btn" onclick="openStudentFeedback()">${escHtml(tx("I'm a student"))}</button>` : ''}`;
   }
 
-  /* ── Students' anonymous feedback: three faces and, if they like, the name of their school. No name, email or free text. ── */
+  /* ── Students' anonymous feedback: three faces and, if they like, a grade band, ready-made answers to tap, a short wish
+        in their own words and the name of their school. No name or email is asked for. ── */
+  const STUDENT_GRADES = [['k2', 'K–2'], ['g35', '3–5'], ['g68', '6–8'], ['g912', '9–12']];
+  const STUDENT_ANSWERS = [['fun', 'It was fun'], ['fixed', 'It helped me fix my work'], ['hard', 'It was hard to understand'],
+    ['long', 'Too much to read'], ['crew', 'I like the Stemmy Crew'], ['broke', 'Something did not work']];
   const STUDENT_SENT_STORAGE = 'stemBridgeStudentFeedbackAt';
 
   function closeStudentFeedback() { document.getElementById('studentFeedbackOverlay').hidden = true; }
@@ -4405,6 +4453,12 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         ${faceQuestionHtml('sfLiked', '1. Did you like using STEM Bridge AI?', [[1, '😕', 'Not really'], [2, '🙂', 'A little'], [3, '😀', 'Yes!']])}
         ${faceQuestionHtml('sfClear', '2. Was the feedback easy to understand?', [[1, '😕', 'Hard'], [2, '🙂', 'OK'], [3, '😀', 'Easy']])}
         ${faceQuestionHtml('sfHelped', '3. Did it help you with your work?', [[1, '😕', 'No'], [2, '🙂', 'A bit'], [3, '😀', 'Yes!']])}
+        ${studentFeedbackMore ? `<fieldset class="fb-q"><legend>Tap what is true for you (optional)</legend><div class="fb-choices">${STUDENT_ANSWERS.map(([v, t]) =>
+          `<label class="fb-pill"><input type="checkbox" name="sfAnswer" value="${v}"><span>${escHtml(t)}</span></label>`).join('')}</div></fieldset>
+        <label class="fl" for="sfWish">What would you like to see here? (optional)</label>
+        <textarea id="sfWish" class="t-input" maxlength="200" rows="3" autocomplete="off"></textarea>
+        <p class="dash-note" style="margin-top:4px;">Do not write your name, phone number or address. No one answers this box: if you are worried or unsafe, tell an adult you trust.</p>
+        ${pillQuestionHtml('sfGrade', 'Your grade (optional)', STUDENT_GRADES)}` : ''}
         <label class="fl" for="sfSchool">Your school (optional)</label>
         <input type="text" id="sfSchool" class="t-input" maxlength="80" autocomplete="off" placeholder="For example: Lincoln Middle School" />
         <p class="dash-note" style="margin-top:4px;">Type only the name of your school, not your own name. This helps us see where answers come from.</p>
@@ -4438,7 +4492,8 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight Apps Script can't answer
         body: JSON.stringify({ action: 'student_feedback', device: getDeviceCode(), liked: val('sfLiked'), clear: val('sfClear'), helped: val('sfHelped'),
-          school, website: document.getElementById('sfWebsite').value, page: APP_VERSION })
+          school, website: document.getElementById('sfWebsite').value, page: APP_VERSION,
+          ...(studentFeedbackMore ? { grade: val('sfGrade'), answers: [...document.querySelectorAll('#studentFbForm input[name="sfAnswer"]:checked')].map(el => el.value), wish: document.getElementById('sfWish').value.trim() } : {}) })
       });
       if (data && data.student_feedback === true) {
         safeSet('local', STUDENT_SENT_STORAGE, String(Date.now()));
@@ -4692,6 +4747,8 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
   function renderCrew() {
     const bar = document.getElementById('crewBar');
     bar.hidden = !botAllowed();
+    document.querySelectorAll('.hello-fb').forEach(el => { el.hidden = !botAllowed(); });
+    drawWaver();
     const pick = (id, b) => `<button type="button" class="crew-pick" data-bot="${id}" aria-pressed="${myBot.id === id}">${botSvg(b)}<span>${escHtml(b.name)}</span></button>`;
     bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your Stemmy</p>`
       + Object.entries(CREW).map(([id, b]) => pick(id, b)).join('')
@@ -4704,6 +4761,22 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     bar.querySelector('.crew-bug').onclick = openBugGame;
     bar.querySelector('.crew-teach').onclick = openTeachGame;
   }
+  // Beside the call for feedback the four go round in a circle and the one in front waves. With "reduce motion" they stand still.
+  let waverTurn = 0;
+  const waverPlace = i => (((i - waverTurn) % 4) + 4) % 4; // 0 front, 1 right, 2 back, 3 left
+  function drawWaver() {
+    const crew = Object.values(CREW).map((b, i) => {
+      const hand = `<g class="wave-arm"><path d="M98 92Q116 86 115 62" stroke="${b.color}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="115" cy="54" r="11" fill="${b.color}"/></g>`;
+      return `<span class="waver" data-place="${waverPlace(i)}">${botSvg(b).replace('</svg>', hand + '</svg>')}</span>`;
+    }).join('');
+    document.querySelectorAll('.hello-fb-bot').forEach(el => { el.innerHTML = crew; });
+  }
+  setInterval(() => {
+    if (document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    waverTurn++;
+    // Move the drawings that are already there, so each one glides to its next place.
+    document.querySelectorAll('.hello-fb-bot').forEach(el => el.querySelectorAll('.waver').forEach((w, i) => { w.dataset.place = waverPlace(i); }));
+  }, 2600);
   function openBotBuilder() {
     const dlg = document.getElementById('botDialog');
     const draft = { id: 'mine', name: 'My Stemmy', shape: myBot.shape, color: myBot.color, hat: myBot.hat };
@@ -5671,6 +5744,19 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Watch (1 min)": "Ver (1 min)",
     "Hide the tour": "Ocultar el recorrido",
     "Hi there! 👋 What's your name?": "¡Hola! 👋 ¿Cómo te llamas?",
+    "Send us feedback": "Envíanos tu opinión",
+    "Tap what is true for you (optional)": "Toca lo que sea verdad para ti (opcional)",
+    "Your grade (optional)": "Tu grado (opcional)",
+    "It was fun": "Fue divertido",
+    "It helped me fix my work": "Me ayudó a corregir mi trabajo",
+    "It was hard to understand": "Fue difícil de entender",
+    "Too much to read": "Demasiado para leer",
+    "What would you like to see here? (optional)": "¿Qué te gustaría ver aquí? (opcional)",
+    "Do not write your name, phone number or address. No one answers this box: if you are worried or unsafe, tell an adult you trust.": "No escribas tu nombre, teléfono ni dirección. Nadie contesta aquí: si algo te preocupa o no estás a salvo, díselo a un adulto de confianza.",
+    "I like the Stemmy Crew": "Me gusta la Stemmy Crew",
+    "Something did not work": "Algo no funcionó",
+    "Stemmy Crew: please leave us feedback!": "Stemmy Crew: ¡por favor, déjanos tu opinión!",
+    "It is very important for making our tool better.": "Es muy importante para mejorar nuestra herramienta.",
     "Type your name": "Escribe tu nombre",
     "Your name": "Tu nombre",
     "Let's go!": "¡Vamos!",
@@ -5964,7 +6050,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "For teachers and school administrators.": "Para maestros y administradores escolares.",
     "This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.": "Esto no es asesoría legal ni una certificación de FERPA o COPPA. Cada escuela decide si esta herramienta cumple sus reglas. Esta es una traducción; la versión principal es la de inglés.",
     "What students enter": "Lo que escriben los estudiantes",
-    "A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.": "Un nombre (se guarda en su navegador y se registra con los puntajes en la hoja de tu escuela) y su texto, su código o una foto de un trabajo en papel. Un formulario corto para estudiantes hace tres preguntas con caritas y pide, si quieren, el nombre de su escuela; no pide nombre, correo ni texto libre. Debajo de un resultado, un clic en «¿Te ayudó esta retroalimentación?» 👍/👎 guarda solo la herramienta, la respuesta y la versión de la aplicación; el código del dispositivo se envía solo para limitar repeticiones y no se guarda. Las preguntas que un estudiante hace sobre su retroalimentación van a la misma IA y no se guardan.",
+    "A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, a grade, ready-made answers, a short wish in their own words and the name of their school; it asks for no name or email. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.": "Un nombre (se guarda en su navegador y se registra con los puntajes en la hoja de tu escuela) y su texto, su código o una foto de un trabajo en papel. Un formulario corto para estudiantes hace tres preguntas con caritas y permite, si quieren, indicar el grado, tocar respuestas, escribir un deseo corto y el nombre de su escuela; no pide nombre ni correo. Debajo de un resultado, un clic en «¿Te ayudó esta retroalimentación?» 👍/👎 guarda solo la herramienta, la respuesta y la versión de la aplicación; el código del dispositivo se envía solo para limitar repeticiones y no se guarda. Las preguntas que un estudiante hace sobre su retroalimentación van a la misma IA y no se guardan.",
     "Where it goes": "A dónde va",
     "What your school's Google Sheet records": "Lo que registra la hoja de Google de tu escuela",
     "Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.": "Nombre, fecha y hora, herramienta, grado, puntajes, el código de clase y la tarea (si el estudiante se unió a una clase), un código aleatorio del dispositivo y el nombre del modelo de IA. Nunca el texto, el código, las fotos ni las claves de respuestas.",
