@@ -95,11 +95,18 @@
     .hello-ask .hello-main,.hello-known .hello-main{flex:1 1 360px;}
     .hello-known .hello-main{flex-basis:300px;}
     /* The Stemmy Crew's invitation to send feedback, beside the greeting. */
-    .hello-fb{display:flex;gap:10px;align-items:center;flex:0 1 450px;min-width:0;padding:10px 12px;background:var(--a1-bg);border-radius:var(--r);}
+    .hello-fb{display:flex;gap:10px;align-items:center;flex:0 1 510px;min-width:0;padding:10px 12px;background:var(--a1-bg);border-radius:var(--r);}
     .hello-fb[hidden]{display:none;}
-    .hello-fb-bot{flex:none;width:52px;}
+    .hello-fb-bot{flex:none;position:relative;width:118px;height:86px;}
+    .hello-fb-bot .waver{position:absolute;left:33px;top:18px;width:52px;height:60px;transition:transform .9s ease-in-out,opacity .9s ease-in-out;}
     .hello-fb-bot svg{width:52px;height:60px;overflow:visible;display:block;}
-    .hello-fb-bot .wave-arm{transform-box:view-box;transform-origin:98px 92px;animation:stemmy-wave .8s ease-in-out infinite alternate;}
+    .waver[data-place="0"]{transform:translate(0,9px) scale(1);z-index:3;}
+    .waver[data-place="1"]{transform:translate(38px,-6px) scale(.58);opacity:.8;z-index:2;}
+    .waver[data-place="2"]{transform:translate(0,-24px) scale(.44);opacity:.6;z-index:1;}
+    .waver[data-place="3"]{transform:translate(-38px,-6px) scale(.58);opacity:.8;z-index:2;}
+    .waver .wave-arm{transform-box:view-box;transform-origin:98px 92px;}
+    .waver[data-place="0"] .wave-arm{animation:stemmy-wave .8s ease-in-out infinite alternate;}
+    @media(max-width:480px){.hello-fb{flex-direction:column;text-align:center;}.hello-fb-btns{justify-content:center;}}
     @keyframes stemmy-wave{from{transform:rotate(-14deg);}to{transform:rotate(22deg);}}
     .hello-fb-text{min-width:0;display:grid;gap:4px;line-height:1.35;}
     .hello-fb-text > span{font-size:.92rem;color:var(--mut);}
@@ -4762,19 +4769,22 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     bar.querySelector('.crew-bug').onclick = openBugGame;
     bar.querySelector('.crew-teach').onclick = openTeachGame;
   }
-  // Beside the call for feedback the four take turns waving. With "reduce motion" the first one just stands there.
+  // Beside the call for feedback the four go round in a circle and the one in front waves. With "reduce motion" they stand still.
   let waverTurn = 0;
+  const waverPlace = i => (((i - waverTurn) % 4) + 4) % 4; // 0 front, 1 right, 2 back, 3 left
   function drawWaver() {
-    const b = Object.values(CREW)[waverTurn % Object.keys(CREW).length];
-    const hand = `<g class="wave-arm"><path d="M98 92Q116 86 115 62" stroke="${b.color}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="115" cy="54" r="11" fill="${b.color}"/></g>`;
-    const svg = botSvg(b).replace('</svg>', hand + '</svg>');
-    document.querySelectorAll('.hello-fb-bot').forEach(el => { el.innerHTML = svg; });
+    const crew = Object.values(CREW).map((b, i) => {
+      const hand = `<g class="wave-arm"><path d="M98 92Q116 86 115 62" stroke="${b.color}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="115" cy="54" r="11" fill="${b.color}"/></g>`;
+      return `<span class="waver" data-place="${waverPlace(i)}">${botSvg(b).replace('</svg>', hand + '</svg>')}</span>`;
+    }).join('');
+    document.querySelectorAll('.hello-fb-bot').forEach(el => { el.innerHTML = crew; });
   }
   setInterval(() => {
     if (document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     waverTurn++;
-    drawWaver();
-  }, 2400);
+    // Move the drawings that are already there, so each one glides to its next place.
+    document.querySelectorAll('.hello-fb-bot').forEach(el => el.querySelectorAll('.waver').forEach((w, i) => { w.dataset.place = waverPlace(i); }));
+  }, 2600);
   function openBotBuilder() {
     const dlg = document.getElementById('botDialog');
     const draft = { id: 'mine', name: 'My Stemmy', shape: myBot.shape, color: myBot.color, hat: myBot.hat };
