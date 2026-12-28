@@ -56,6 +56,17 @@ how student data is handled, `PRIVACY.md`.
   for a student's own feedback. The font file and its licence are in `fonts/`: never link Google Fonts or another font host.
   `updateHero()` shows the headline only with no saved name and outside student mode.
 
+- **STEM Crew** (`/* ── STEM CREW */` in the script): student-side helper drawn as inline SVG, four characters or a built one,
+  choice in `stemBridgeBot` (`localStorage`, removed by "Not you?"). It is a program, not a friend: no feelings, no streaks,
+  cheers only for checking a changed text. Hidden in teacher mode. Its texts need `ES_PAGE` keys.
+- **Fix one thing** (`missionRule`, `missionFor`): the next step of a typed result is the student's mission. A checked revision of
+  the same work (same student and task, fingerprint at least `REVISION`, text not identical) adds the old mission to the prompt as data
+  and asks for `missionDone`; anything but true/false shows a plain new mission. No confetti while it is still open. Page
+  memory only. Not for samples, photos or "Explain an idea".
+- **Teach the bot** (`TEACH_LEVELS`, `openTeachGame`): the student orders steps and Tek follows them literally. No AI, no
+  storage, no logging, no points; the voice starts off. Every level text needs `ES_PAGE` keys. Shown in the K–1 view too.
+- **Find the bug** (`BUG_ROUNDS`, `openBugGame`): hand-written puzzles opened from the crew bar. No AI, no storage, no logging,
+  no points or streaks, and a round ends after three. Every puzzle text needs `ES_PAGE` keys.
 - **Views by age:** `updateAgeView()` sets `view-k1` / `view-upper` on `<body>` from the grade in the form (not while a teacher
   grades photos); a result keeps `res-k1` / `res-upper`. Mark what K-1 should not see `not-k1`, and K-1-only parts `k1-only`.
   The K-1 result must keep "Check this yourself" and the AI note outside the folded part.
@@ -156,6 +167,9 @@ how student data is handled, `PRIVACY.md`.
   browser from the log, no AI. Scores have no names in the Sheet: `scoresToLog` keeps them in `writingSkills` order and
   `skillsOf` names them only when the count fits, so never change that order. A reason to visit is never a grade; keep the
   note that AI scores are unchecked. The class list and name matches stay in `localStorage`.
+  It opens with a "Tomorrow" sheet: the skill that is lowest and under 60 for most students, a warm-up and question
+  from `TOMORROW_TIPS` (hand-written, keyed by `progressLabelEn` names: add one with every new skill), and a
+  six-week chart (`skillWeeks`).
 
 - **Plan from this** (`makePlan`, `plan`, in the same view): teacher-only AI drafts (warm-up, lesson plan, assignment). Send only
   the typed topic, grade and skill, never names, scores or student work; keep the "Written by AI" note; the draft stays in page

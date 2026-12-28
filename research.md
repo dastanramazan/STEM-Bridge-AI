@@ -17,7 +17,7 @@ Many U.S. students have little access to computer science teaching or to individ
 
 STEM Bridge AI uses a large language model (LLM) to give grade-calibrated:
 1. **STEM writing feedback** across 5 dimensions (Science Writing)
-2. **CS coding tutoring** across 6 languages and 3 interaction modes (Coding Helper)
+2. **CS coding tutoring** across 8 languages and 3 interaction modes (Coding Helper)
 3. **Handwritten work and paper tests** read from a phone photo, scored with the writing rubric or marked against a teacher's answer key, with the teacher reviewing the marks (Photo Check)
 
 The software is free and runs in a web browser with nothing to install. AI usage runs on Google Gemini's free tier by default, which has daily limits and is sometimes busy.
@@ -41,7 +41,7 @@ Grade-level calibration is informed by the grade bands of the CSTA K-12 Computer
 
 ## Planned Research Outputs (proposed; none started)
 
-### Study 1: Science Writing Writing Improvement
+### Study 1: Science Writing Improvement
 - **Design:** Pre/post study comparing STEM writing scores before and after AI feedback
 - **Population:** Title I middle school students in partner districts
 - **Measures:** 5-dimension rubric scores, teacher holistic ratings

@@ -6,13 +6,70 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
-## [0.41.0] — 2026-12-24 — Safety for Young Students
+## [0.46.0] — 2026-12-28 — Safety for Young Students
 
 - **An AI notice before every check.** Above the buttons in Science Writing, Coding Helper and Photo Check, the page says that a computer program writes the feedback, not a person, and asks students not to put names, addresses or phone numbers in their work.
 - **Safety rules sent to the AI** with each check of student work: keep it suitable for children, never pose as a person, do not ask for or repeat personal information, give no links, and add no steps to a risky experiment.
 - **A message to talk to an adult.** If the AI marks a student's work as a sign that someone may be hurt, unsafe or very upset, the page shows a fixed message instead of the result. No scores are shown and nothing is logged. A reply that does not answer the safety question is not shown; the student is asked to try again. A teacher checking a photo is asked to read the page.
 - The AI can miss such signs or mark ordinary work by mistake, and no one is notified. This has been tested only with simulated AI replies.
+- The teacher lesson page explains what to do when a student sees this message.
 - Spanish for the new student texts has not been checked by a native speaker.
+- No change to the school script.
+
+---
+
+## 2026-12-25 — Documentation matches the app (no version change)
+
+- `research.md` now says Coding Helper covers 8 languages, not 6, and a repeated word in a study title is gone.
+- The README file list includes `lesson.html`, `media/` and `fonts/`, no longer calls the school script a Gemini-only proxy, and no longer calls Coding Helper's languages text-based only.
+
+---
+
+## [0.45.0] — 2026-12-25 — Teach the Bot
+
+- **A second short game.** "Teach the bot" under the STEM Crew: the student puts steps in order and Tek follows them exactly, so a missing step goes wrong in a funny way. Two levels (a sandwich, a seed).
+- An optional voice (the device's own, off until tapped) reads what Tek says. It is also shown in the K–1 view.
+- Written into the page: no AI, nothing saved or sent. Not shown in the teacher area. Not yet tried with children.
+
+## [0.44.0] — 2026-12-25 — Fix One Thing
+
+- **The next step is now a mission.** In Science Writing and Coding Helper (not "Explain an idea") the card reads "Your mission: fix one thing".
+- When a changed version of the same work is checked, the AI is also asked whether the mission was done. If it was, the card says "Mission done!" and the helper celebrates; if not, the mission stays open with a simpler hint, and there is no confetti.
+- The mission is kept in page memory only and "Not you?" clears it. Nothing new is saved or logged.
+- Tested with invented AI replies. How well the real AI judges a mission has not been checked.
+
+## [0.43.0] — 2026-12-24 — Find the Bug
+
+- **A short game.** "Play Find the bug" under the STEM Crew: three puzzles (code, a science note or a list of steps). The student taps the broken line, then picks the fix.
+- The puzzles are written into the page: no AI, no scores, nothing saved or sent. A wrong tap costs nothing and a round ends after three. It is not shown in the K–1 view or the teacher area.
+- The puzzles have not been tried with children.
+- Fixed: the "Build your own bot" window opened in the top-left corner; it is now in the middle of the screen.
+- No change to the school script.
+
+## [0.42.1] — 2026-12-24 — Cheer Only for the Same Work
+
+- The helper could celebrate "checked again" for a different assignment, or for the next student on the same device. It now does so only for the same student and kind of task, and "Not you?" clears it.
+- No change to the school script.
+
+## [0.42.0] — 2026-12-24 — STEM Crew
+
+- **A helper for students.** Four characters, Sunny, Tek, Eddie and Mimi, or one the student builds (shape, colour, extra). The helper sits above the work box, watches the typing, takes the place of the spinner while the AI works and stands above the feedback.
+- It cheers when a student changes their text and checks it again, not for a score.
+- The helper says it is a computer program that can make mistakes. It is not shown in the teacher area. The choice is kept only on the device and "Not you?" removes it. Nothing about it is sent or logged.
+- Animations stop when the device asks for reduced motion. No change to the school script.
+
+## [0.41.1] — 2026-12-24 — Copy This Plan
+
+- "Copy this plan" copied nothing when no skill stood out as weak and no class list was saved. It now copies what the sheet says.
+- No change to the school script.
+
+## [0.41.0] — 2026-12-24 — Tomorrow at a Glance
+
+- **"My class" opens with tomorrow.** A headline names the skill to work on, then three steps: a 5-minute warm-up with a sentence for the board, up to three students to sit with (why, and a question to ask), and who has not started.
+- The warm-ups and questions are written into the page, one for each skill. They are not from the AI, appear at once and send nothing. "Write a fuller warm-up" opens "Plan from this" with the skill filled in.
+- "Copy this plan" copies the steps as text, with the students' names, to the teacher's clipboard.
+- **Week by week.** A chart shows, for six weeks, how many of the students checked that week were at "Growing" or higher on that skill.
+- The warm-ups have not been tried with a class, and the scores behind them have not been checked against teachers' scores.
 - No change to the school script.
 
 ## [0.40.0] — 2026-12-23 — Teachers, Start Here
