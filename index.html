@@ -180,6 +180,9 @@
     .lang-pick{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r);padding:0 8px 0 13px;min-height:42px;border:2px solid var(--border);background:var(--surf);}
     .lang-pick:hover,.lang-pick:focus-within{border-color:var(--a1);}
     .lang-pick select{width:auto;min-height:38px;margin:0;padding:4px 6px;border:none;background-color:transparent;font-weight:700;font-size:.92rem;cursor:pointer;}
+    /* The focus ring goes round the whole picker: round the select alone it lies across the picker's own border. */
+    .lang-pick select:focus-visible{outline:none;}
+    .lang-pick:has(select:focus-visible){outline:3px solid var(--a1);outline-offset:2px;}
     .lang-pick option{background:var(--surf);color:var(--txt);}
     .ph-sub{font-size:.9rem;color:var(--mut);}
     .panel-body{padding:18px 20px 22px;}
@@ -1033,7 +1036,7 @@
         <div id="voiceInputWrap" hidden>
           <button type="button" class="voice-input-btn" id="voiceInputBtn" onclick="toggleVoiceInput(this,'writingText')">🎤 Speak Instead of Type</button>
         </div>
-        <div id="k1FallbackNote" class="fl" style="margin-top:-8px;margin-bottom:14px;font-size:.875rem;" hidden>
+        <div id="k1FallbackNote" class="fl" style="margin-top:6px;margin-bottom:14px;font-size:.875rem;" hidden>
           Voice input isn't available in this browser. For this age, it works best if a teacher or parent types what the child says out loud.
         </div>
         <textarea id="writingText"
@@ -1185,7 +1188,7 @@
           <option value="9-10" selected>High School 9–10</option>
           <option value="11-12">High School 11–12</option>
         </select>
-        <div class="fl" style="margin-top:-8px;margin-bottom:14px;font-size:.875rem;">
+        <div class="fl" style="margin-top:6px;margin-bottom:14px;font-size:.875rem;">
           K-5 students learn coding with block-based tools like Scratch or CodeMonkey — try Science Writing for that age range instead.
         </div>
 
@@ -2673,7 +2676,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.47.0';
+  const APP_VERSION = '0.47.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
