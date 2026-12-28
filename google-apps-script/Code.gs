@@ -1005,7 +1005,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.25.0';
+const SCRIPT_VERSION = '0.26.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -1053,7 +1053,7 @@ function schoolInfo_() {
     app: 'stem-bridge-ai',
     version: SCRIPT_VERSION,
     school: getSchoolName_(),
-    features: ['feedback', 'feedback_v2', 'student_feedback', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
+    features: ['feedback', 'feedback_v2', 'student_feedback', 'student_feedback_more', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
     setup: { pin: !!getPin_(), aiKey: aiConfigured_(), teacherSignIn: !!getClientId_() },
     ai: aiPublicInfo_()
   };
@@ -1410,10 +1410,16 @@ function handleFeedback_(data) {
 
 
 /* ── Students' anonymous feedback ──
-   Three questions answered with a face (1 = not really, 2 = a little, 3 = yes) and an optional school name, so the
-   project can see where an answer came from. No name, no email and no free text. The page's random device code is
+   Three questions answered with a face (1 = not really, 2 = a little, 3 = yes), and optionally a grade band, ready-made
+   answers to tap and a school name, so the project can see where an answer came from. No name, no email and no free text. The page's random device code is
    used only to limit how often one device can send (it is not stored). Rows go into the "StudentFeedback" tab. */
-const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion'];
+const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion', 'Grade', 'Answers'];
+// The only grade bands and ready-made answers that are ever stored; anything else sent is dropped.
+const STUDENT_GRADES = { k2: 'Grades K-2', g35: 'Grades 3-5', g68: 'Grades 6-8', g912: 'Grades 9-12' };
+const STUDENT_ANSWERS = {
+  fun: 'It was fun', fixed: 'It helped me fix my work', hard: 'It was hard to understand', long: 'Too much to read',
+  games: 'I want more games', crew: 'I like the Stemmy Crew', examples: 'I want more examples', broke: 'Something did not work'
+};
 const MAX_STUDENT_FEEDBACK_PER_DEVICE = 2;   // per 6 hours (the longest a script cache entry can last)
 const MAX_STUDENT_FEEDBACK_PER_HOUR = 200;   // across everyone, so a flood can't fill the Sheet
 
@@ -1423,7 +1429,11 @@ function getStudentFeedbackTab_() {
   if (!sheet) {
     sheet = ss.insertSheet('StudentFeedback');
     sheet.appendRow(STUDENT_FEEDBACK_HEADERS);
-    sheet.getRange('E:F').setNumberFormat('@'); // school and version stay plain text; the three answers stay numbers
+    sheet.getRange('E:H').setNumberFormat('@'); // text columns stay plain text; the three face answers stay numbers
+  }
+  if (sheet.getRange(1, 7).getValue() === '') { // a tab made by an older script: add the two new columns
+    sheet.getRange('G:H').setNumberFormat('@');
+    sheet.getRange(1, 7, 1, 2).setValues([['Grade', 'Answers']]);
   }
   return sheet;
 }
@@ -1449,7 +1459,10 @@ function handleStudentFeedback_(data) {
     clear: studentFaceValue_(data.clear),
     helped: studentFaceValue_(data.helped),
     school: cleanSchoolName_(data.school),
-    version: cleanLine_(data.page, 12)
+    version: cleanLine_(data.page, 12),
+    grade: Object.prototype.hasOwnProperty.call(STUDENT_GRADES, data.grade) ? STUDENT_GRADES[data.grade] : '',
+    answers: Object.keys(STUDENT_ANSWERS).filter(k => Array.isArray(data.answers) && data.answers.indexOf(k) !== -1)
+      .map(k => STUDENT_ANSWERS[k]).join('; ')
   };
   if (entry.liked === '' && entry.clear === '' && entry.helped === '') {
     return jsonOutput_({ error: 'Please pick a face for at least one question.', code: 'empty' });
@@ -1464,7 +1477,7 @@ function handleStudentFeedback_(data) {
     return jsonOutput_({ error: 'You already sent your answers. Thank you!', code: 'rate' });
   }
   withScriptLock_(() => {
-    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version]);
+    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version, entry.grade, entry.answers]);
   });
   cache.put(hourKey, String(Number(cache.get(hourKey) || 0) + 1), 3600);
   cache.put(deviceKey, String(Number(cache.get(deviceKey) || 0) + 1), 21600);

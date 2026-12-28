@@ -2672,6 +2672,7 @@
   let feedbackAvail = null; // null = not checked yet
   let feedbackV2 = false;   // the project's script understands the identifying questions
   let studentFeedbackAvail = false; // ...and the students' anonymous form
+  let studentFeedbackMore = false;  // ...which can also save a grade band and ready-made answers
   let quickRatingAvail = false;     // ...and the one-click "Was this helpful?" under a result
 
   function feedbackLinkHtml() {
@@ -2697,6 +2698,7 @@
     // A script that lists feedback_v2 can take the identifying questions; an older one gets the short form.
     feedbackV2 = feedbackAvail && info.features.includes('feedback_v2');
     studentFeedbackAvail = feedbackAvail && info.features.includes('student_feedback');
+    studentFeedbackMore = studentFeedbackAvail && info.features.includes('student_feedback_more');
     quickRatingAvail = !!(info && info.ok === true && Array.isArray(info.features) && info.features.includes('quick_rating'));
     return feedbackAvail;
   }
@@ -4412,7 +4414,12 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
       ${studentFeedbackAvail ? `<button type="button" class="apikey-btn" onclick="openStudentFeedback()">${escHtml(tx("I'm a student"))}</button>` : ''}`;
   }
 
-  /* ── Students' anonymous feedback: three faces and, if they like, the name of their school. No name, email or free text. ── */
+  /* ── Students' anonymous feedback: three faces and, if they like, a grade band, ready-made answers to tap and the name
+        of their school. No name, email or free text. ── */
+  const STUDENT_GRADES = [['k2', 'K–2'], ['g35', '3–5'], ['g68', '6–8'], ['g912', '9–12']];
+  const STUDENT_ANSWERS = [['fun', 'It was fun'], ['fixed', 'It helped me fix my work'], ['hard', 'It was hard to understand'],
+    ['long', 'Too much to read'], ['games', 'I want more games'], ['crew', 'I like the Stemmy Crew'],
+    ['examples', 'I want more examples'], ['broke', 'Something did not work']];
   const STUDENT_SENT_STORAGE = 'stemBridgeStudentFeedbackAt';
 
   function closeStudentFeedback() { document.getElementById('studentFeedbackOverlay').hidden = true; }
@@ -4446,6 +4453,9 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         ${faceQuestionHtml('sfLiked', '1. Did you like using STEM Bridge AI?', [[1, '😕', 'Not really'], [2, '🙂', 'A little'], [3, '😀', 'Yes!']])}
         ${faceQuestionHtml('sfClear', '2. Was the feedback easy to understand?', [[1, '😕', 'Hard'], [2, '🙂', 'OK'], [3, '😀', 'Easy']])}
         ${faceQuestionHtml('sfHelped', '3. Did it help you with your work?', [[1, '😕', 'No'], [2, '🙂', 'A bit'], [3, '😀', 'Yes!']])}
+        ${studentFeedbackMore ? `<fieldset class="fb-q"><legend>Tap what is true for you (optional)</legend><div class="fb-choices">${STUDENT_ANSWERS.map(([v, t]) =>
+          `<label class="fb-pill"><input type="checkbox" name="sfAnswer" value="${v}"><span>${escHtml(t)}</span></label>`).join('')}</div></fieldset>
+        ${pillQuestionHtml('sfGrade', 'Your grade (optional)', STUDENT_GRADES)}` : ''}
         <label class="fl" for="sfSchool">Your school (optional)</label>
         <input type="text" id="sfSchool" class="t-input" maxlength="80" autocomplete="off" placeholder="For example: Lincoln Middle School" />
         <p class="dash-note" style="margin-top:4px;">Type only the name of your school, not your own name. This helps us see where answers come from.</p>
@@ -4479,7 +4489,8 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight Apps Script can't answer
         body: JSON.stringify({ action: 'student_feedback', device: getDeviceCode(), liked: val('sfLiked'), clear: val('sfClear'), helped: val('sfHelped'),
-          school, website: document.getElementById('sfWebsite').value, page: APP_VERSION })
+          school, website: document.getElementById('sfWebsite').value, page: APP_VERSION,
+          ...(studentFeedbackMore ? { grade: val('sfGrade'), answers: [...document.querySelectorAll('#studentFbForm input[name="sfAnswer"]:checked')].map(el => el.value) } : {}) })
       });
       if (data && data.student_feedback === true) {
         safeSet('local', STUDENT_SENT_STORAGE, String(Date.now()));
@@ -5717,6 +5728,16 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Hide the tour": "Ocultar el recorrido",
     "Hi there! 👋 What's your name?": "¡Hola! 👋 ¿Cómo te llamas?",
     "Send us feedback": "Envíanos tu opinión",
+    "Tap what is true for you (optional)": "Toca lo que sea verdad para ti (opcional)",
+    "Your grade (optional)": "Tu grado (opcional)",
+    "It was fun": "Fue divertido",
+    "It helped me fix my work": "Me ayudó a corregir mi trabajo",
+    "It was hard to understand": "Fue difícil de entender",
+    "Too much to read": "Demasiado para leer",
+    "I want more games": "Quiero más juegos",
+    "I like the Stemmy Crew": "Me gusta la Stemmy Crew",
+    "I want more examples": "Quiero más ejemplos",
+    "Something did not work": "Algo no funcionó",
     "Stemmy Crew: please leave us feedback!": "Stemmy Crew: ¡por favor, déjanos tu opinión!",
     "It is very important for making our tool better.": "Es muy importante para mejorar nuestra herramienta.",
     "Type your name": "Escribe tu nombre",
