@@ -97,7 +97,7 @@ function doPost(e) {
     return handleFeedback_(data);
   }
 
-  // A student's anonymous answers (three face questions and an optional school name). No name, email or free text.
+  // A student's anonymous answers (three face questions and optional extras). No name or email is asked for.
   if (data.action === 'student_feedback') {
     return handleStudentFeedback_(data);
   }
@@ -1005,7 +1005,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.27.0';
+const SCRIPT_VERSION = '0.28.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -1053,7 +1053,7 @@ function schoolInfo_() {
     app: 'stem-bridge-ai',
     version: SCRIPT_VERSION,
     school: getSchoolName_(),
-    features: ['feedback', 'feedback_v2', 'student_feedback', 'student_feedback_more', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
+    features: ['feedback', 'feedback_v2', 'student_feedback', 'student_feedback_text', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
     setup: { pin: !!getPin_(), aiKey: aiConfigured_(), teacherSignIn: !!getClientId_() },
     ai: aiPublicInfo_()
   };
@@ -1411,18 +1411,15 @@ function handleFeedback_(data) {
 
 /* ── Students' anonymous feedback ──
    Three questions answered with a face (1 = not really, 2 = a little, 3 = yes), and optionally a grade band, ready-made
-   answers and wishes to tap and a school name, so the project can see where an answer came from. No name, no email and no free text. The page's random device code is
+   answers to tap, a short wish in the student's own words
+   and a school name, so the project can see where an answer came from. No name and no email are asked for; emails, links and phone numbers typed into the wish are removed before it is saved. The page's random device code is
    used only to limit how often one device can send (it is not stored). Rows go into the "StudentFeedback" tab. */
-const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion', 'Grade', 'Answers', 'Wishes'];
+const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion', 'Grade', 'Answers', 'Wish'];
 // The only grade bands and ready-made answers that are ever stored; anything else sent is dropped.
 const STUDENT_GRADES = { k2: 'Grades K-2', g35: 'Grades 3-5', g68: 'Grades 6-8', g912: 'Grades 9-12' };
 const STUDENT_ANSWERS = {
   fun: 'It was fun', fixed: 'It helped me fix my work', hard: 'It was hard to understand', long: 'Too much to read',
   crew: 'I like the Stemmy Crew', broke: 'Something did not work'
-};
-const STUDENT_WISHES = {
-  games: 'More games', examples: 'More examples', stemmies: 'More Stemmies', read: 'Read it aloud to me',
-  pictures: 'More pictures', math: 'Help with math'
 };
 const MAX_STUDENT_FEEDBACK_PER_DEVICE = 2;   // per 6 hours (the longest a script cache entry can last)
 const MAX_STUDENT_FEEDBACK_PER_HOUR = 200;   // across everyone, so a flood can't fill the Sheet
@@ -1437,7 +1434,7 @@ function getStudentFeedbackTab_() {
   }
   if (sheet.getRange(1, 9).getValue() === '') { // a tab made by an older script: add the new columns
     sheet.getRange('G:I').setNumberFormat('@');
-    sheet.getRange(1, 7, 1, 3).setValues([['Grade', 'Answers', 'Wishes']]);
+    sheet.getRange(1, 7, 1, 3).setValues([['Grade', 'Answers', 'Wish']]);
   }
   return sheet;
 }
@@ -1454,6 +1451,19 @@ function cleanSchoolName_(value) {
   return t.replace(/[^\p{L}\p{N} .,'&()\-]/gu, '').replace(/^[-=+@.,'&()\s]+/, '').trim();
 }
 
+// A student's own words: one short line with emails, links and phone-like numbers taken out. Names and street addresses
+// cannot be recognized this way, so the form asks students not to type them.
+function cleanStudentWish_(value) {
+  return cleanLine_(value, 400)
+    .replace(/\S*@\S+/g, '')
+    .replace(/(https?:\/\/|www\.)\S*/gi, '')
+    .replace(/\b[\w-]+\.(com|net|org|edu|gov|io)\b\S*/gi, '')
+    .replace(/\+?\(?\d(?:[\s().-]*\d){6,}/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[-=+@\s]+/, '')
+    .trim().slice(0, 200);
+}
+
 function handleStudentFeedback_(data) {
   if (String(data.website === undefined || data.website === null ? '' : data.website).trim() !== '') {
     return jsonOutput_({ ok: true, student_feedback: true }); // a bot filled the hidden box: pretend it worked, store nothing
@@ -1467,8 +1477,7 @@ function handleStudentFeedback_(data) {
     grade: Object.prototype.hasOwnProperty.call(STUDENT_GRADES, data.grade) ? STUDENT_GRADES[data.grade] : '',
     answers: Object.keys(STUDENT_ANSWERS).filter(k => Array.isArray(data.answers) && data.answers.indexOf(k) !== -1)
       .map(k => STUDENT_ANSWERS[k]).join('; '),
-    wishes: Object.keys(STUDENT_WISHES).filter(k => Array.isArray(data.wishes) && data.wishes.indexOf(k) !== -1)
-      .map(k => STUDENT_WISHES[k]).join('; ')
+    wish: cleanStudentWish_(data.wish)
   };
   if (entry.liked === '' && entry.clear === '' && entry.helped === '') {
     return jsonOutput_({ error: 'Please pick a face for at least one question.', code: 'empty' });
@@ -1483,7 +1492,7 @@ function handleStudentFeedback_(data) {
     return jsonOutput_({ error: 'You already sent your answers. Thank you!', code: 'rate' });
   }
   withScriptLock_(() => {
-    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version, entry.grade, entry.answers, entry.wishes]);
+    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version, entry.grade, entry.answers, entry.wish]);
   });
   cache.put(hourKey, String(Number(cache.get(hourKey) || 0) + 1), 3600);
   cache.put(deviceKey, String(Number(cache.get(deviceKey) || 0) + 1), 21600);
