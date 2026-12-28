@@ -6,6 +6,15 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.46.1] — 2026-12-28 — Stemmy Crew
+
+- The helpers are now called Stemmies, and the group is the Stemmy Crew. Sunny, Tek, Eddie and Mimi keep their names.
+- The helper's greeting now encourages the student instead of repeating that it can make mistakes.
+- The notice above each check button no longer says "It can be wrong". It still says that a computer program writes the feedback and asks students not to type names, addresses or phone numbers. The note under each result still says AI can make mistakes.
+- Spanish for the new texts has not been checked by a native speaker.
+
+---
+
 ## [0.46.0] — 2026-12-28 — Safety for Young Students
 
 - **An AI notice before every check.** Above the buttons in Science Writing, Coding Helper and Photo Check, the page says that a computer program writes the feedback, not a person, and asks students not to put names, addresses or phone numbers in their work.

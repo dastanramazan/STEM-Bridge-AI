@@ -921,7 +921,7 @@
 <!-- ═══════════════════════════════ AI TIP (first visit) ══ -->
 <section class="page" id="aiTip" hidden>
   <div class="ai-tip" role="note">
-    <p><b>🤝 AI is a helper, not a crutch.</b> Try it yourself first, check what the AI says (it can be wrong), and make the work your own.</p>
+    <p><b>🤝 AI is a helper, not a crutch.</b> Try it yourself first, check what the AI says, and make the work your own.</p>
     <button type="button" class="apikey-btn" onclick="dismissAiTip()">Got it</button>
   </div>
 </section>
@@ -1000,7 +1000,7 @@
         <div class="cc not-k1"><span id="wcc">0</span> characters</div>
         <div class="draft-note" id="draftNote-writingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('writingText')">Clear</button></div>
 
-        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.</span></div>
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.</span></div>
 
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
           ⚡ Check my writing
@@ -1126,7 +1126,7 @@
           📷 Photograph just the page, flat and in good light — no faces, and cover the student's name if you can. Photos are sent to the AI to read and are not saved by this app.
         </div>
 
-        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.</span></div>
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.</span></div>
 
         <button class="btn-main photo-btn" id="photoAnalyzeBtn" onclick="analyzePhoto()" disabled>
           ⚡ Check the Work
@@ -1175,7 +1175,7 @@
         <p class="code-note" id="codingTabNote">Tab adds 4 spaces, Shift+Tab removes them. To leave the box with the keyboard, press Esc, then Tab.</p>
         <div class="draft-note" id="draftNote-codingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('codingText')">Clear</button></div>
 
-        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.</span></div>
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.</span></div>
 
         <button class="btn-main coding-btn" id="tuteBtn" onclick="analyzeCoding()">
           💡 Help me with my code
@@ -2631,7 +2631,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.46.0';
+  const APP_VERSION = '0.46.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -4667,7 +4667,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     mimi: { name: 'Mimi', shape: 'circle', color: '#a77bf3', hat: 'cap' }
   };
   const BOT_SAY = {
-    hi: 'Show me your work. I am a computer helper and I can make mistakes.',
+    hi: 'Show me your work. Every try makes you stronger!',
     watch: 'I see you working. Keep going!',
     think: 'Let me look closely…',
     happy: 'Done! Pick one thing to try.',
@@ -4682,7 +4682,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
       const b = JSON.parse(safeGet('local', BOT_STORAGE) || 'null');
       if (b && CREW[b.id]) return { id: b.id, ...CREW[b.id] };
       if (b && b.id === 'mine' && BOT_SHAPES[b.shape] && BOT_COLORS[b.color] && BOT_HATS[b.hat])
-        return { id: 'mine', name: 'My bot', shape: b.shape, color: b.color, hat: b.hat };
+        return { id: 'mine', name: 'My Stemmy', shape: b.shape, color: b.color, hat: b.hat };
     } catch (e) { /* a broken saved choice: use the first helper */ }
     return { id: 'sunny', ...CREW.sunny };
   }
@@ -4701,12 +4701,12 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     const bar = document.getElementById('crewBar');
     bar.hidden = !botAllowed();
     const pick = (id, b) => `<button type="button" class="crew-pick" data-bot="${id}" aria-pressed="${myBot.id === id}">${botSvg(b)}<span>${escHtml(b.name)}</span></button>`;
-    bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your STEM Crew helper</p>`
+    bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your Stemmy</p>`
       + Object.entries(CREW).map(([id, b]) => pick(id, b)).join('')
       + (myBot.id === 'mine' ? pick('mine', myBot) : '')
-      + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own bot</button>`
+      + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own Stemmy</button>`
       + `<button type="button" class="apikey-btn crew-build not-k1 crew-bug">🐞 Play Find the bug</button>`
-      + `<button type="button" class="apikey-btn crew-build crew-teach">🤖 Teach the bot</button>`;
+      + `<button type="button" class="apikey-btn crew-build crew-teach">🤖 Teach a Stemmy</button>`;
     bar.querySelectorAll('.crew-pick').forEach(el => { el.onclick = () => { if (el.dataset.bot !== 'mine') chooseBot({ id: el.dataset.bot, ...CREW[el.dataset.bot] }); }; });
     bar.querySelector('.crew-build').onclick = openBotBuilder;
     bar.querySelector('.crew-bug').onclick = openBugGame;
@@ -4714,17 +4714,17 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
   }
   function openBotBuilder() {
     const dlg = document.getElementById('botDialog');
-    const draft = { id: 'mine', name: 'My bot', shape: myBot.shape, color: myBot.color, hat: myBot.hat };
+    const draft = { id: 'mine', name: 'My Stemmy', shape: myBot.shape, color: myBot.color, hat: myBot.hat };
     const rows = [['shape', 'Shape', BOT_SHAPES], ['color', 'Color', BOT_COLORS], ['hat', 'Extra', BOT_HATS]];
     const draw = focus => {
-      dlg.innerHTML = `<h2 id="botDialogTitle">Build your own bot</h2>${botSvg(draft, 'happy', 'preview')}`
+      dlg.innerHTML = `<h2 id="botDialogTitle">Build your own Stemmy</h2>${botSvg(draft, 'happy', 'preview')}`
         + rows.map(([key, title, options]) => `<div class="bot-row" role="group" aria-label="${title}">`
           + Object.entries(options).map(([value, o]) => {
             const label = Array.isArray(o) ? o[0] : o;
             return `<button type="button" data-k="${key}" data-v="${value}" aria-pressed="${draft[key] === value}"`
               + (key === 'color' ? ` class="swatch" style="background:${value}" aria-label="${label}"></button>` : `>${label}</button>`);
           }).join('') + '</div>').join('')
-        + '<div class="bot-row"><button type="button" class="btn-main writing-btn" data-done="1">Use this bot</button><button type="button" data-close="1">Cancel</button></div>';
+        + '<div class="bot-row"><button type="button" class="btn-main writing-btn" data-done="1">Use this Stemmy</button><button type="button" data-close="1">Cancel</button></div>';
       dlg.querySelectorAll('[data-k]').forEach(el => { el.onclick = () => { draft[el.dataset.k] = el.dataset.v; draw(`[data-k="${el.dataset.k}"][data-v="${el.dataset.v}"]`); }; });
       dlg.querySelector('[data-done]').onclick = () => { dlg.close(); chooseBot(draft); };
       dlg.querySelector('[data-close]').onclick = () => dlg.close();
@@ -4910,7 +4910,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
       if (done[L.goal]) { tell('win', L.win, L.winProp); botConfetti(); }
       else tell('think', TEACH_MORE, $('.teach-prop').textContent, true);
     };
-    dlg.innerHTML = `<h2 id="botDialogTitle">Teach the bot</h2><p>Tek does exactly what you say.</p>`
+    dlg.innerHTML = `<h2 id="botDialogTitle">Teach a Stemmy</h2><p>Tek does exactly what you say.</p>`
       + `<div class="bot-row teach-tabs"></div>`
       + `<div class="teach-stage"><div class="bug-who"><span class="teach-bot"></span><p class="teach-say" aria-live="polite"></p></div><div class="teach-prop" aria-hidden="true"></div></div>`
       + ('speechSynthesis' in window ? `<div class="bot-row"><button type="button" data-voice="1" aria-pressed="false">🔊 Voice</button></div>` : '')
@@ -5486,10 +5486,10 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
     "The safety check did not finish. Please try again.": "La revisión de seguridad no terminó. Inténtalo de nuevo.",
-    "A computer program (AI) writes this feedback, not a person. It can be wrong. Do not put names, addresses or phone numbers in your work.": "Esta retroalimentación la escribe un programa de computadora (IA), no una persona. Puede equivocarse. No pongas nombres, direcciones ni números de teléfono en tu trabajo.",
+    "A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.": "Esta retroalimentación la escribe un programa de computadora (IA), no una persona. No pongas nombres, direcciones ni números de teléfono en tu trabajo.",
     '🐞 Play Find the bug': '🐞 Jugar a Encuentra el error',
-    "🤖 Teach the bot": "🤖 Enseña al robot",
-    "Teach the bot": "Enseña al robot",
+    "🤖 Teach a Stemmy": "🤖 Enseña a un Stemmy",
+    "Teach a Stemmy": "Enseña a un Stemmy",
     "Tek does exactly what you say.": "Tek hace exactamente lo que dices.",
     "Sandwich": "Sándwich",
     "Plant": "Planta",
@@ -5594,11 +5594,11 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     'Fixed!': '¡Arreglado!',
     'You fixed all 3 bugs!': '¡Arreglaste los 3 errores!',
     'Now try your own work.': 'Ahora prueba con tu trabajo.',
-    'Pick your STEM Crew helper': 'Elige tu ayudante del STEM Crew',
-    '🛠️ Build your own bot': '🛠️ Crea tu propio robot',
-    'Build your own bot': 'Crea tu propio robot',
-    'My bot': 'Mi robot',
-    'Use this bot': 'Usar este robot',
+    'Pick your Stemmy': 'Elige tu Stemmy',
+    '🛠️ Build your own Stemmy': '🛠️ Crea tu propio Stemmy',
+    'Build your own Stemmy': 'Crea tu propio Stemmy',
+    'My Stemmy': 'Mi Stemmy',
+    'Use this Stemmy': 'Usar este Stemmy',
     'Change your helper': 'Cambiar de ayudante',
     'Shape': 'Forma',
     'Color': 'Color',
@@ -5621,7 +5621,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     'Pink': 'Rosa',
     'Green': 'Verde',
     'Show me your work.': 'Muéstrame tu trabajo.',
-    'I am a computer helper and I can make mistakes.': 'Soy un ayudante de computadora y puedo equivocarme.',
+    'Every try makes you stronger!': '¡Cada intento te hace más fuerte!',
     'I see you working.': 'Veo que estás trabajando.',
     'Keep going!': '¡Sigue así!',
     'Let me look closely…': 'Déjame mirar bien…',
@@ -5691,7 +5691,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Not you?": "¿No eres tú?",
     "Have a class code?": "¿Tienes un código de clase?",
     "AI is a helper, not a crutch.": "La IA es una ayuda, no hace el trabajo por ti.",
-    "Try it yourself first, check what the AI says (it can be wrong), and make the work your own.": "Primero inténtalo tú, comprueba lo que dice la IA (puede equivocarse) y haz que el trabajo sea tuyo.",
+    "Try it yourself first, check what the AI says, and make the work your own.": "Primero inténtalo tú, comprueba lo que dice la IA y haz que el trabajo sea tuyo.",
     "Got it": "Entendido",
     "Science Writing": "Escritura científica",
     "Coding Helper": "Ayuda con código",
