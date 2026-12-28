@@ -17,7 +17,8 @@ how student data is handled, `PRIVACY.md`.
   visitor's own key, kept only in `sessionStorage` (only the address and model name go to `localStorage`).
 - **Children:** Google's Gemini API and Vertex AI terms forbid services likely used by under-18s (checked 2026-12-25), so
   the page offers no Gemini key and never recommends Gemini; `Code.gs` still runs it for older school setups, marked
-  adults only. The default is Anthropic (`claude-haiku-5-5`). Every student-facing prompt carries `STUDENT_SAFETY_RULE`.
+  adults only. The default is Anthropic (`claude-haiku-5-5`). Every student check carries `STUDENT_SAFETY_RULE`; "Ask about your work" carries `STUDENT_SAFETY_BASE`
+  (the same rules without the `safety` flag, since its reply is plain text).
 - **The school picks its AI provider** in the Sheet setup form (`setting_AI_PROVIDER`, list `AI_PROVIDERS` in
   `Code.gs`): Google Gemini (its own path with backup models), Anthropic Claude (Messages API, `x-api-key`,
   `anthropic-version` `ANTHROPIC_VERSION`), OpenAI, OpenRouter, Groq, Mistral (OpenAI-style, preset address and
@@ -199,6 +200,9 @@ how student data is handled, `PRIVACY.md`.
   supply a finished answer, and to return `checkYourself` (one or two things
   to verify in a textbook, notes, or with the teacher). Every student result
   shows the "Check this yourself" box and the "AI can make mistakes" note.
+- Student-facing checks also carry `STUDENT_SAFETY_RULE` and return `safety` (`ok` or `adult`). On `adult`
+  (`needsAdult`) show only the fixed `safetyNoteHtml` text, never the AI's words, and log nothing. Keep both in any new
+  check of student work, and keep the `.ai-before` notice above each check button.
 - Student-facing prompts also carry `plainLanguageRule(grade)` (short sentences, a new term explained in
   about five words; full for grades 2-8, lighter for 9-12, none for K-1); keep it in every new prompt.
 - "Ask about your work" (`setupChat`/`sendChat`, on Science Writing, Coding Helper and Photo Check results, never on the sample): up to 5
