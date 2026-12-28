@@ -6,6 +6,14 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.46.0] — 2026-12-28 — Claude for students
+
+- **The AI for students is now Anthropic Claude** (`claude-haiku-5-5`): Google's Gemini API terms do not allow services that people under 18 are likely to use. The school script (0.26.0) lists Claude first; Gemini stays for older setups, marked adults only.
+- The "Use our own AI key" option no longer offers Gemini. An own Claude key now works with Photo Check.
+- Every student check and question now carries child safety rules for the AI. Not yet tested with a real key or with children.
+
+---
+
 ## 2026-12-25 — Documentation matches the app (no version change)
 
 - `research.md` now says Coding Helper covers 8 languages, not 6, and a repeated word in a study title is gone.

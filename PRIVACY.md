@@ -16,11 +16,11 @@ The app has no accounts and no passwords. It collects as little as it can.
 **For teachers and school administrators.** This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.
 
 - **What students enter.** A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Questions a student asks about their own feedback ("Ask about your work") go to the same AI and are not saved.
-- **Where it goes.** Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic, Google, or the provider they typed in.
+- **Where it goes.** Through your school's own Google Apps Script to the AI provider the school chose, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic or the provider they typed in.
 - **What your school's Google Sheet records.** Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.
 - **What stays on the device.** The name, the grade chosen, last scores, a number-only fingerprint used for the progress panel, a draft of the text being typed (Science Writing and Coding Helper, deleted after 3 days), and a teacher's answer keys and class list. Photos exist only in memory while in use.
 - **Accounts.** None for students. Teachers may sign in with Google; their email, name, classes, and assignments are kept in your school's Sheet.
-- **The AI provider matters most.** As far as we know, Google's free Gemini tier may use submitted content to improve its products, while paid tiers do not. Check Google's current terms. For real student work, especially photos, use a paid or district-approved key.
+- **The AI provider matters most.** Its terms decide what happens to submitted content and whether children may use it. The project's shared demo uses Anthropic Claude: under its [commercial terms](https://www.anthropic.com/legal/commercial-terms) Anthropic does not train models on this content, and it [normally deletes it within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) (longer if flagged for breaking its usage rules or required by law). Google's Gemini API [does not allow](https://ai.google.dev/gemini-api/terms) services that people under 18 are likely to use.
 - **No ads, analytics, or trackers.** GitHub, which hosts the page, sees ordinary visit logs such as IP addresses.
 - **Before using it with students.** Use a paid or district-approved AI key. Get any consent your school requires, especially for students under 13. Photograph only the page: no faces, and cover names. Delete Sheet rows when you no longer need them.
 - **Deleting data.** Delete the rows in your Sheet. Clear the browser's site data. For anything an AI provider received, follow that provider's deletion process.
@@ -65,22 +65,21 @@ the browser. They contain no student information.
 
 - **Default connection.** The browser sends the request to the teacher's own
   Google Apps Script, which forwards it to the AI provider the school chose in
-  its Sheet menu (Google Gemini, Anthropic Claude, OpenAI, OpenRouter, Groq,
+  its Sheet menu (Anthropic Claude, Google Gemini, OpenAI, OpenRouter, Groq,
   Mistral, or another OpenAI-style service), using a key that only the
   school's script holds. The script does not save what it forwards. The
-  project's own shared demo connection uses Google Gemini. When a school's
+  project's own shared demo connection uses Anthropic Claude. When a school's
   provider is not Gemini, the page's Privacy window names it.
 - **"Use our own AI key" (Settings).** The browser sends the request directly to
-  Anthropic (Claude), Google (Gemini) or any other provider the visitor chose by address
+  Anthropic (Claude) or any other provider the visitor chose by address
   (an OpenAI-style service), with the key the visitor entered. The key stays in that
   browser tab's session memory; only the provider's address and model name are
   remembered on the device.
-- Whatever is sent is then governed by that provider's terms. As far as we
-  know, Google's **free** Gemini tier may use submitted content to improve its
-  products, while paid tiers do not; **check Google's current terms yourself.**
-  For real student work, especially photos, use a paid Gemini key or an AI
-  provider your school has approved. If your school chose another provider,
-  that provider's terms apply instead.
+- Whatever is sent is then governed by that provider's terms. For real student work,
+  especially photos, use a provider your school has approved and whose terms allow
+  children. Google's Gemini API does not.
+- **Children under 13.** Laws such as COPPA apply to their personal information. Before students
+  use the tool, a school should get the parental consent or district approval its rules require.
 
 ## Other services the page contacts
 

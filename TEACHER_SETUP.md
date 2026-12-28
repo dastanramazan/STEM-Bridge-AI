@@ -4,7 +4,7 @@ The same one script does two jobs, both optional but recommended for a
 class trial:
 
 1. **Lets the app work with no setup for students** — a default AI
-   connection (Google Gemini's free tier) so nobody needs their own API
+   connection (the AI provider you choose) so nobody needs their own API
    key. Your key is only ever stored inside this script, never sent to
    student browsers.
 2. **Usage tracking** — keeps track of which students are using the app
@@ -28,10 +28,13 @@ my setup**. Google will ask you to approve permissions the first time (click
 **Advanced → Go to … (unsafe)**: this is your own copy). In the form:
 - type your school's name (students see it when they connect),
 - choose a **teacher PIN** (4 or more characters, no spaces),
-- choose your **AI provider** from the list (Google Gemini, Anthropic Claude, OpenAI, OpenRouter,
-  Groq, Mistral, or Other) and paste its **key**. The form shows where to get the key. Google Gemini
-  is the only one with a free key and no credit card: [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-  (sign in, click *Create API key*).
+- choose your **AI provider** and paste its **key**. For students, choose **Anthropic Claude**
+  (model `claude-haiku-5-5`): make a key at [console.anthropic.com](https://console.anthropic.com/settings/keys)
+  and add credit (no free tier). Anthropic lets products serve minors only with safeguards and
+  with compliance with laws such as COPPA; read its
+  [guidelines](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors).
+  **Do not use Google Gemini where anyone under 18 may use the tool:** [Google's terms](https://ai.google.dev/gemini-api/terms)
+  forbid it, on paid plans too. Check any other provider's rules about children first.
 
 Click **Save**. The form tells you whether the key works. Your PIN and key are
 saved privately in the script, not in the code.
@@ -125,21 +128,14 @@ If you prefer to paste the code yourself and keep your PIN and key in the script
    ```
    Change `'change-me-1234'` to a PIN only you know. This is the PIN you'll
    type into the Teacher Dashboard later — pick something students won't guess.
-5. Just below it, find this line:
-   ```
-   const GEMINI_API_KEY = 'paste-your-gemini-api-key-here';
-   ```
-   Get a free key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-   (no credit card needed — sign in with any Google account, click
-   "Create API Key") and paste it in between the quotes. This key stays
-   inside the script — it's never sent to student browsers, and students
-   never need one of their own to use the app.
+5. Leave the `GEMINI_` lines as they are. You add your AI key in the Sheet menu
+   (next section), so it stays inside the script and never reaches student browsers.
 6. Click the **Save** icon (or press Ctrl+S / Cmd+S).
 
 ### Choosing the AI provider
 
 Nothing in the code ties your school to one AI. In the Sheet menu **STEM Bridge AI → Set up /
-check my setup**, the **AI provider** list has Google Gemini, Anthropic Claude, OpenAI,
+check my setup**, the **AI provider** list has Anthropic Claude, OpenAI,
 OpenRouter, Groq and Mistral: pick one and paste its key; the address and a suggested model are
 filled in (change the model only if your provider says so). **Other** takes any service that
 accepts OpenAI-style chat requests (Azure OpenAI's v1 address, Together, a district gateway…):
@@ -159,7 +155,7 @@ fill in its address, model name and key. To switch later, pick another provider 
   in that browser tab). That calls the provider straight from the web page, and some providers
   do not allow that; the school Sheet menu above always works.
 - Student writing is sent to this provider, so read its terms first. The page's
-  Privacy window then names your provider (its host and model) instead of Gemini.
+  Privacy window then names your provider (its host and model).
 - Results from a different model are not comparable with the project's own checks of
   the writing rubric, which have not been done for any provider yet.
 
@@ -196,7 +192,7 @@ fill in its address, model name and key. To switch later, pick another provider 
 ## Step 5: Try it out
 
 1. Open the live app, enter a name, and run one analysis (writing or coding)
-   — no API key needed, since it now uses your default Gemini connection.
+   — no API key needed, since it now uses your default AI connection.
 2. Check your Google Sheet — a new row should appear in a tab called "Log".
 3. In the app, click **📊 Teacher Dashboard**, enter the PIN you set in
    Step 2, and confirm you see your test entry.
@@ -279,31 +275,24 @@ question is faster). It never records what the student wrote.
   where are in [PRIVACY.md](PRIVACY.md).)
 - **Your AI key never reaches a student's browser.** It lives only
   inside the Apps Script; the app talks to your script, and your script
-  talks to Gemini. This is meaningfully safer than putting a key directly
+  talks to the AI provider. This is meaningfully safer than putting a key directly
   in the app's code, where anyone could view the page source and copy it.
 - The Web App URL itself is still not secret (like a Google Form link —
   anyone with it could technically submit requests through it, using your
-  free Gemini quota), but they can't extract your actual key from it to
+  AI credit), but they can't extract your actual key from it to
   use anywhere else, and you can always add stricter checks in the script
   or just regenerate your key if you ever see unexpected usage. The
   **Dashboard's PIN check happens inside the script itself**, not in the
   page's visible code, so a student can't bypass it by viewing the page
   source.
-- **Busy signals are handled for you.** Google's free Gemini tier is
-  sometimes overloaded. When that happens, your script quietly retries,
-  then switches to a lighter backup model, before ever showing a student
-  an error. During a busy spell a response can take a few seconds longer.
-  If the backup model is busy too, the student sees a plain "AI service
-  is busy, try again" message.
+- **Busy signals are handled for you.** When the AI service is busy, your script quietly retries
+  before showing the student a plain "AI service is busy, try again" message.
 - **Photo Check and student privacy.** Photo Check sends a photo of a
-  student's page to Google's Gemini to be read. The app never stores or
+  student's page to your AI provider to be read. The app never stores or
   logs the photo (only the name and scores go to your Sheet), but the
-  photo does pass through Google. As far as we know, Google's free Gemini
-  tier may use submitted content to improve its products and the paid tier
-  does not — check Google's current Gemini API terms yourself. **Before
-  photographing real student work, switch your Gemini key to a paid
-  billing plan** (aistudio.google.com/apikey → set up billing) and set a
-  budget alert. Ask people to photograph only the page, with no faces, and
+  photo does pass through that provider. **Before photographing real student
+  work,** check that provider's terms, set a spending limit, ask people to
+  photograph only the page, with no faces, and
   to cover the student's name when possible, and check your school's
   student-privacy policy first.
 - **A stack of tests.** In Photo Check's Teacher mode choose **A stack of
@@ -393,7 +382,7 @@ question is faster). It never records what the student wrote.
   usage tracking are disabled — students would need to provide their own
   API key in ⚙️ Settings to use the app at all.
 - Leaving "Use our own AI key instead of the free shared one" (in ⚙️ Settings)
-  unchecked always uses your default Gemini connection —
+  unchecked always uses your default AI connection —
   checking it switches to whatever provider/key the visitor enters.
 - You can reset a student's remembered name from their device using the
   "Not you? Click here." link next to the name field (useful for shared

@@ -12,9 +12,12 @@ how student data is handled, `PRIVACY.md`.
   (`LOG_ENDPOINT`, script at `google-apps-script/Code.gs`), which holds the
   school's AI key and calls the provider the school chose (see below), returning Gemini's response shape
   plus one added field, `_stemModel` (the model that answered). With "Use our own AI key" in Settings the browser calls
-  Anthropic, Gemini or "Other provider" (an OpenAI-style address and model the visitor types; checked by
+  Anthropic or "Other provider" (an OpenAI-style address and model the visitor types; checked by
   `cleanProviderUrl`, the same rule as the school script, sent with `redirect: 'error'`) directly with the
   visitor's own key, kept only in `sessionStorage` (only the address and model name go to `localStorage`).
+- **Children:** Google's Gemini API and Vertex AI terms forbid services likely used by under-18s (checked 2026-12-25), so
+  the page offers no Gemini key and never recommends Gemini; `Code.gs` still runs it for older school setups, marked
+  adults only. The default is Anthropic (`claude-haiku-5-5`). Every student-facing prompt carries `STUDENT_SAFETY_RULE`.
 - **The school picks its AI provider** in the Sheet setup form (`setting_AI_PROVIDER`, list `AI_PROVIDERS` in
   `Code.gs`): Google Gemini (its own path with backup models), Anthropic Claude (Messages API, `x-api-key`,
   `anthropic-version` `ANTHROPIC_VERSION`), OpenAI, OpenRouter, Groq, Mistral (OpenAI-style, preset address and
