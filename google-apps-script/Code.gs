@@ -1411,14 +1411,18 @@ function handleFeedback_(data) {
 
 /* ── Students' anonymous feedback ──
    Three questions answered with a face (1 = not really, 2 = a little, 3 = yes), and optionally a grade band, ready-made
-   answers to tap and a school name, so the project can see where an answer came from. No name, no email and no free text. The page's random device code is
+   answers and wishes to tap and a school name, so the project can see where an answer came from. No name, no email and no free text. The page's random device code is
    used only to limit how often one device can send (it is not stored). Rows go into the "StudentFeedback" tab. */
-const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion', 'Grade', 'Answers'];
+const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion', 'Grade', 'Answers', 'Wishes'];
 // The only grade bands and ready-made answers that are ever stored; anything else sent is dropped.
 const STUDENT_GRADES = { k2: 'Grades K-2', g35: 'Grades 3-5', g68: 'Grades 6-8', g912: 'Grades 9-12' };
 const STUDENT_ANSWERS = {
   fun: 'It was fun', fixed: 'It helped me fix my work', hard: 'It was hard to understand', long: 'Too much to read',
-  games: 'I want more games', crew: 'I like the Stemmy Crew', examples: 'I want more examples', broke: 'Something did not work'
+  crew: 'I like the Stemmy Crew', broke: 'Something did not work'
+};
+const STUDENT_WISHES = {
+  games: 'More games', examples: 'More examples', stemmies: 'More Stemmies', read: 'Read it aloud to me',
+  pictures: 'More pictures', math: 'Help with math'
 };
 const MAX_STUDENT_FEEDBACK_PER_DEVICE = 2;   // per 6 hours (the longest a script cache entry can last)
 const MAX_STUDENT_FEEDBACK_PER_HOUR = 200;   // across everyone, so a flood can't fill the Sheet
@@ -1429,11 +1433,11 @@ function getStudentFeedbackTab_() {
   if (!sheet) {
     sheet = ss.insertSheet('StudentFeedback');
     sheet.appendRow(STUDENT_FEEDBACK_HEADERS);
-    sheet.getRange('E:H').setNumberFormat('@'); // text columns stay plain text; the three face answers stay numbers
+    sheet.getRange('E:I').setNumberFormat('@'); // text columns stay plain text; the three face answers stay numbers
   }
-  if (sheet.getRange(1, 7).getValue() === '') { // a tab made by an older script: add the two new columns
-    sheet.getRange('G:H').setNumberFormat('@');
-    sheet.getRange(1, 7, 1, 2).setValues([['Grade', 'Answers']]);
+  if (sheet.getRange(1, 9).getValue() === '') { // a tab made by an older script: add the new columns
+    sheet.getRange('G:I').setNumberFormat('@');
+    sheet.getRange(1, 7, 1, 3).setValues([['Grade', 'Answers', 'Wishes']]);
   }
   return sheet;
 }
@@ -1462,7 +1466,9 @@ function handleStudentFeedback_(data) {
     version: cleanLine_(data.page, 12),
     grade: Object.prototype.hasOwnProperty.call(STUDENT_GRADES, data.grade) ? STUDENT_GRADES[data.grade] : '',
     answers: Object.keys(STUDENT_ANSWERS).filter(k => Array.isArray(data.answers) && data.answers.indexOf(k) !== -1)
-      .map(k => STUDENT_ANSWERS[k]).join('; ')
+      .map(k => STUDENT_ANSWERS[k]).join('; '),
+    wishes: Object.keys(STUDENT_WISHES).filter(k => Array.isArray(data.wishes) && data.wishes.indexOf(k) !== -1)
+      .map(k => STUDENT_WISHES[k]).join('; ')
   };
   if (entry.liked === '' && entry.clear === '' && entry.helped === '') {
     return jsonOutput_({ error: 'Please pick a face for at least one question.', code: 'empty' });
@@ -1477,7 +1483,7 @@ function handleStudentFeedback_(data) {
     return jsonOutput_({ error: 'You already sent your answers. Thank you!', code: 'rate' });
   }
   withScriptLock_(() => {
-    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version, entry.grade, entry.answers]);
+    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version, entry.grade, entry.answers, entry.wishes]);
   });
   cache.put(hourKey, String(Number(cache.get(hourKey) || 0) + 1), 3600);
   cache.put(deviceKey, String(Number(cache.get(deviceKey) || 0) + 1), 21600);

@@ -96,7 +96,7 @@ how student data is handled, `PRIVACY.md`.
 ## Feedback form
 
 - Students have their own anonymous form (`student_feedback`): three face questions, an optional grade band and
-  ready-made answers from a fixed list (only when `?action=info` lists `student_feedback_more`), and an optional school name,
+  ready-made answers and wishes from fixed lists (only when `?action=info` lists `student_feedback_more`), and an optional school name,
   no name, email or free text (`cleanSchoolName_` drops emails, links, long numbers). It posts to
   `DEFAULT_LOG_ENDPOINT`, is shown only when `?action=info` lists `student_feedback`, and the device code is used
   only to rate-limit, never stored. Never send students to the adult form. A card at the bottom (`#feedbackNudge`)

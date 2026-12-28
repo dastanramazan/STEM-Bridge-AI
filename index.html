@@ -4418,8 +4418,9 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         of their school. No name, email or free text. ── */
   const STUDENT_GRADES = [['k2', 'K–2'], ['g35', '3–5'], ['g68', '6–8'], ['g912', '9–12']];
   const STUDENT_ANSWERS = [['fun', 'It was fun'], ['fixed', 'It helped me fix my work'], ['hard', 'It was hard to understand'],
-    ['long', 'Too much to read'], ['games', 'I want more games'], ['crew', 'I like the Stemmy Crew'],
-    ['examples', 'I want more examples'], ['broke', 'Something did not work']];
+    ['long', 'Too much to read'], ['crew', 'I like the Stemmy Crew'], ['broke', 'Something did not work']];
+  const STUDENT_WISHES = [['games', 'More games'], ['examples', 'More examples'], ['stemmies', 'More Stemmies'],
+    ['read', 'Read it aloud to me'], ['pictures', 'More pictures'], ['math', 'Help with math']];
   const STUDENT_SENT_STORAGE = 'stemBridgeStudentFeedbackAt';
 
   function closeStudentFeedback() { document.getElementById('studentFeedbackOverlay').hidden = true; }
@@ -4455,6 +4456,8 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         ${faceQuestionHtml('sfHelped', '3. Did it help you with your work?', [[1, '😕', 'No'], [2, '🙂', 'A bit'], [3, '😀', 'Yes!']])}
         ${studentFeedbackMore ? `<fieldset class="fb-q"><legend>Tap what is true for you (optional)</legend><div class="fb-choices">${STUDENT_ANSWERS.map(([v, t]) =>
           `<label class="fb-pill"><input type="checkbox" name="sfAnswer" value="${v}"><span>${escHtml(t)}</span></label>`).join('')}</div></fieldset>
+        <fieldset class="fb-q"><legend>What would you like to see here? (optional)</legend><div class="fb-choices">${STUDENT_WISHES.map(([v, t]) =>
+          `<label class="fb-pill"><input type="checkbox" name="sfWish" value="${v}"><span>${escHtml(t)}</span></label>`).join('')}</div></fieldset>
         ${pillQuestionHtml('sfGrade', 'Your grade (optional)', STUDENT_GRADES)}` : ''}
         <label class="fl" for="sfSchool">Your school (optional)</label>
         <input type="text" id="sfSchool" class="t-input" maxlength="80" autocomplete="off" placeholder="For example: Lincoln Middle School" />
@@ -4490,7 +4493,7 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight Apps Script can't answer
         body: JSON.stringify({ action: 'student_feedback', device: getDeviceCode(), liked: val('sfLiked'), clear: val('sfClear'), helped: val('sfHelped'),
           school, website: document.getElementById('sfWebsite').value, page: APP_VERSION,
-          ...(studentFeedbackMore ? { grade: val('sfGrade'), answers: [...document.querySelectorAll('#studentFbForm input[name="sfAnswer"]:checked')].map(el => el.value) } : {}) })
+          ...(studentFeedbackMore ? { grade: val('sfGrade'), answers: [...document.querySelectorAll('#studentFbForm input[name="sfAnswer"]:checked')].map(el => el.value), wishes: [...document.querySelectorAll('#studentFbForm input[name="sfWish"]:checked')].map(el => el.value) } : {}) })
       });
       if (data && data.student_feedback === true) {
         safeSet('local', STUDENT_SENT_STORAGE, String(Date.now()));
@@ -5734,9 +5737,14 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "It helped me fix my work": "Me ayudó a corregir mi trabajo",
     "It was hard to understand": "Fue difícil de entender",
     "Too much to read": "Demasiado para leer",
-    "I want more games": "Quiero más juegos",
+    "What would you like to see here? (optional)": "¿Qué te gustaría ver aquí? (opcional)",
+    "More games": "Más juegos",
+    "More examples": "Más ejemplos",
+    "More Stemmies": "Más Stemmies",
+    "Read it aloud to me": "Que me lo lea en voz alta",
+    "More pictures": "Más dibujos",
+    "Help with math": "Ayuda con matemáticas",
     "I like the Stemmy Crew": "Me gusta la Stemmy Crew",
-    "I want more examples": "Quiero más ejemplos",
     "Something did not work": "Algo no funcionó",
     "Stemmy Crew: please leave us feedback!": "Stemmy Crew: ¡por favor, déjanos tu opinión!",
     "It is very important for making our tool better.": "Es muy importante para mejorar nuestra herramienta.",
