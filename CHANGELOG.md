@@ -6,6 +6,18 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.46.0] — 2026-12-28 — Safety for Young Students
+
+- **An AI notice before every check.** Above the buttons in Science Writing, Coding Helper and Photo Check, the page says that a computer program writes the feedback, not a person, and asks students not to put names, addresses or phone numbers in their work.
+- **Safety rules sent to the AI** with each check of student work: keep it suitable for children, never pose as a person, do not ask for or repeat personal information, give no links, and add no steps to a risky experiment.
+- **A message to talk to an adult.** If the AI marks a student's work as a sign that someone may be hurt, unsafe or very upset, the page shows a fixed message instead of the result. No scores are shown and nothing is logged. A reply that does not answer the safety question is not shown; the student is asked to try again. A teacher checking a photo is asked to read the page.
+- The AI can miss such signs or mark ordinary work by mistake, and no one is notified. This has been tested only with simulated AI replies.
+- The teacher lesson page explains what to do when a student sees this message.
+- Spanish for the new student texts has not been checked by a native speaker.
+- No change to the school script.
+
+---
+
 ## 2026-12-25 — Documentation matches the app (no version change)
 
 - `research.md` now says Coding Helper covers 8 languages, not 6, and a repeated word in a study title is gone.
