@@ -6,6 +6,45 @@ All notable changes are documented here. Dates are the dates of the commits in t
 
 ---
 
+## [0.47.1] — 2026-12-28 — Two overlaps
+
+- Fixed: in Coding Helper the note about K-5 and block coding lay over the bottom of the grade list. The same spacing is fixed for the note under the grade list in Science Writing.
+- Fixed: the focus ring of the language list in the top bar crossed the border of the box around it. The ring now goes round the whole box.
+
+---
+
+## [0.47.0] — 2026-12-28 — Feedback next to the name
+
+- Beside the greeting on the first screen, the Stemmy Crew now asks visitors what they think, with one button for students (the anonymous three-face form) and one for teachers and parents (the adult form, which has a box for ideas). The adult button is hidden in student mode, and the invitation is hidden in teacher mode.
+- Sunny, Tek, Eddie and Mimi go round in a circle beside the invitation, and the one in front waves. With the device's "reduce motion" setting, they stand still.
+- Fixed: in the student form each face was drawn inside a second box.
+- Spanish for the new texts has not been checked by a native speaker.
+- The student form can also take a grade band, ready-made answers to tap (such as "It was fun") and a short wish in the student's own words ("What would you like to see here?", up to 200 characters). No name or email is asked for. The script removes emails, links and phone numbers from the wish; it cannot recognize names or addresses. These appear only once the project's script is updated to 0.28.0.
+- School script 0.28.0: saves the new answers in the StudentFeedback tab. The same script carries the setup-form changes prepared for Claude (Claude listed first with `claude-haiku-5-5`, Gemini last and marked for adults only), so it needs pasting only once.
+
+---
+
+## [0.46.1] — 2026-12-28 — Stemmy Crew
+
+- The helpers are now called Stemmies, and the group is the Stemmy Crew. Sunny, Tek, Eddie and Mimi keep their names.
+- The helper's greeting now encourages the student instead of repeating that it can make mistakes.
+- The notice above each check button no longer says "It can be wrong". It still says that a computer program writes the feedback and asks students not to type names, addresses or phone numbers. The note under each result still says AI can make mistakes.
+- Spanish for the new texts has not been checked by a native speaker.
+
+---
+
+## [0.46.0] — 2026-12-28 — Safety for Young Students
+
+- **An AI notice before every check.** Above the buttons in Science Writing, Coding Helper and Photo Check, the page says that a computer program writes the feedback, not a person, and asks students not to put names, addresses or phone numbers in their work.
+- **Safety rules sent to the AI** with each check of student work: keep it suitable for children, never pose as a person, do not ask for or repeat personal information, give no links, and add no steps to a risky experiment.
+- **A message to talk to an adult.** If the AI marks a student's work as a sign that someone may be hurt, unsafe or very upset, the page shows a fixed message instead of the result. No scores are shown and nothing is logged. A reply that does not answer the safety question is not shown; the student is asked to try again. A teacher checking a photo is asked to read the page.
+- The AI can miss such signs or mark ordinary work by mistake, and no one is notified. This has been tested only with simulated AI replies.
+- The teacher lesson page explains what to do when a student sees this message.
+- Spanish for the new student texts has not been checked by a native speaker.
+- No change to the school script.
+
+---
+
 ## 2026-12-25 — Documentation matches the app (no version change)
 
 - `research.md` now says Coding Helper covers 8 languages, not 6, and a repeated word in a study title is gone.

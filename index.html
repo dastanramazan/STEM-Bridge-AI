@@ -91,6 +91,26 @@
       background:var(--a1-bg);
     }
     .hello-main{min-width:0;flex:1;}
+    .hello-ask,.hello-known{flex-wrap:wrap;}
+    .hello-ask .hello-main,.hello-known .hello-main{flex:1 1 360px;}
+    .hello-known .hello-main{flex-basis:300px;}
+    /* The Stemmy Crew's invitation to send feedback, beside the greeting. */
+    .hello-fb{display:flex;gap:10px;align-items:center;flex:0 1 510px;min-width:0;padding:10px 12px;background:var(--a1-bg);border-radius:var(--r);}
+    .hello-fb[hidden]{display:none;}
+    .hello-fb-bot{flex:none;position:relative;width:118px;height:86px;}
+    .hello-fb-bot .waver{position:absolute;left:33px;top:18px;width:52px;height:60px;transition:transform .9s ease-in-out,opacity .9s ease-in-out;}
+    .hello-fb-bot svg{width:52px;height:60px;overflow:visible;display:block;}
+    .waver[data-place="0"]{transform:translate(0,9px) scale(1);z-index:3;}
+    .waver[data-place="1"]{transform:translate(38px,-6px) scale(.58);opacity:.8;z-index:2;}
+    .waver[data-place="2"]{transform:translate(0,-24px) scale(.44);opacity:.6;z-index:1;}
+    .waver[data-place="3"]{transform:translate(-38px,-6px) scale(.58);opacity:.8;z-index:2;}
+    .waver .wave-arm{transform-box:view-box;transform-origin:98px 92px;}
+    .waver[data-place="0"] .wave-arm{animation:stemmy-wave .8s ease-in-out infinite alternate;}
+    @media(max-width:480px){.hello-fb{flex-direction:column;text-align:center;}.hello-fb-btns{justify-content:center;}}
+    @keyframes stemmy-wave{from{transform:rotate(-14deg);}to{transform:rotate(22deg);}}
+    .hello-fb-text{min-width:0;display:grid;gap:4px;line-height:1.35;}
+    .hello-fb-text > span{font-size:.92rem;color:var(--mut);}
+    .hello-fb-btns{display:flex;gap:6px;flex-wrap:wrap;}
     .hello h1{font-size:1.6rem;letter-spacing:-.01em;line-height:1.25;}
     .hello-sub{color:var(--mut);margin-top:3px;font-size:.98rem;}
     /* First visit: what this is, with one example sheet. Hidden once a name is saved and in student mode. */
@@ -160,6 +180,9 @@
     .lang-pick{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r);padding:0 8px 0 13px;min-height:42px;border:2px solid var(--border);background:var(--surf);}
     .lang-pick:hover,.lang-pick:focus-within{border-color:var(--a1);}
     .lang-pick select{width:auto;min-height:38px;margin:0;padding:4px 6px;border:none;background-color:transparent;font-weight:700;font-size:.92rem;cursor:pointer;}
+    /* The focus ring goes round the whole picker: round the select alone it lies across the picker's own border. */
+    .lang-pick select:focus-visible{outline:none;}
+    .lang-pick:has(select:focus-visible){outline:3px solid var(--a1);outline-offset:2px;}
     .lang-pick option{background:var(--surf);color:var(--txt);}
     .ph-sub{font-size:.9rem;color:var(--mut);}
     .panel-body{padding:18px 20px 22px;}
@@ -306,6 +329,7 @@
     .verify ul{margin:6px 0 0 1.1rem;}
     .verify li{margin:3px 0;}
     .ai-note{border-left:6px solid var(--warn);background:var(--warn-bg);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin:0 0 6px;color:var(--txt);line-height:1.5;}
+    .ai-before{margin:10px 0;}
     .ai-tip-wrap,#aiTip{padding-top:4px;padding-bottom:4px;}
     .ai-tip{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border:1px solid var(--a1);background:var(--a1-bg);border-radius:var(--r);padding:8px 14px;margin:6px 0;line-height:1.45;}
     .ai-tip p{flex:1;min-width:20ch;}
@@ -579,8 +603,8 @@
     .fb-choices{display:flex;flex-wrap:wrap;gap:8px;}
     .fb-pill{position:relative;cursor:pointer;}
     .fb-pill input{position:absolute;opacity:0;width:1px;height:1px;}
-    .fb-pill span{display:inline-block;min-height:44px;padding:10px 16px;border-radius:var(--r);border:2px solid var(--border2);font-weight:700;}
-    .fb-pill:hover span{border-color:var(--a1);}
+    .fb-pill > span{display:inline-block;min-height:44px;padding:10px 16px;border-radius:var(--r);border:2px solid var(--border2);font-weight:700;}
+    .fb-pill:hover > span{border-color:var(--a1);}
     .fb-pill input:checked + span{background:var(--a1-bg);border-color:var(--a1);color:var(--a1-ink);}
     .fb-pill input:focus-visible + span{outline:3px solid var(--a1);outline-offset:2px;}
     .fb-stars{display:flex;gap:2px;}
@@ -899,12 +923,34 @@
       </div>
       <p class="hello-sub">Your teacher sees your name and scores, not your writing or code.</p>
     </div>
+    <div class="hello-fb" role="group" aria-label="Send us feedback">
+      <span class="hello-fb-bot" aria-hidden="true"></span>
+      <div class="hello-fb-text">
+        <b>Stemmy Crew: please leave us feedback!</b>
+        <span>It is very important for making our tool better.</span>
+        <div class="hello-fb-btns">
+          <button type="button" class="apikey-btn" onclick="openStudentFeedback()">I'm a student</button>
+          <button type="button" class="apikey-btn adult-only" onclick="openFeedback()">I'm a teacher or parent</button>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="hello-known" id="helloKnown" hidden>
     <div class="avatar" aria-hidden="true">🙂</div>
     <div class="hello-main">
       <h1>Hi, <span id="helloName"></span>! 👋 What would you like help with?</h1>
       <p class="hello-sub"><span id="helloMode"></span> · <a href="#" onclick="event.preventDefault(); resetStudentName();">Not you?</a><span id="joinClassWrap"> · <a href="#" onclick="event.preventDefault(); openJoinClass();">Have a class code?</a></span></p>
+    </div>
+    <div class="hello-fb" role="group" aria-label="Send us feedback">
+      <span class="hello-fb-bot" aria-hidden="true"></span>
+      <div class="hello-fb-text">
+        <b>Stemmy Crew: please leave us feedback!</b>
+        <span>It is very important for making our tool better.</span>
+        <div class="hello-fb-btns">
+          <button type="button" class="apikey-btn" onclick="openStudentFeedback()">I'm a student</button>
+          <button type="button" class="apikey-btn adult-only" onclick="openFeedback()">I'm a teacher or parent</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="crew-bar" id="crewBar" role="group" aria-labelledby="crewTitle" hidden></div>
@@ -920,7 +966,7 @@
 <!-- ═══════════════════════════════ AI TIP (first visit) ══ -->
 <section class="page" id="aiTip" hidden>
   <div class="ai-tip" role="note">
-    <p><b>🤝 AI is a helper, not a crutch.</b> Try it yourself first, check what the AI says (it can be wrong), and make the work your own.</p>
+    <p><b>🤝 AI is a helper, not a crutch.</b> Try it yourself first, check what the AI says, and make the work your own.</p>
     <button type="button" class="apikey-btn" onclick="dismissAiTip()">Got it</button>
   </div>
 </section>
@@ -990,7 +1036,7 @@
         <div id="voiceInputWrap" hidden>
           <button type="button" class="voice-input-btn" id="voiceInputBtn" onclick="toggleVoiceInput(this,'writingText')">🎤 Speak Instead of Type</button>
         </div>
-        <div id="k1FallbackNote" class="fl" style="margin-top:-8px;margin-bottom:14px;font-size:.875rem;" hidden>
+        <div id="k1FallbackNote" class="fl" style="margin-top:6px;margin-bottom:14px;font-size:.875rem;" hidden>
           Voice input isn't available in this browser. For this age, it works best if a teacher or parent types what the child says out loud.
         </div>
         <textarea id="writingText"
@@ -998,6 +1044,8 @@
           oninput="cc('writingText','wcc')"></textarea>
         <div class="cc not-k1"><span id="wcc">0</span> characters</div>
         <div class="draft-note" id="draftNote-writingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('writingText')">Clear</button></div>
+
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.</span></div>
 
         <button class="btn-main writing-btn" id="analyzeBtn" onclick="analyzeWriting()">
           ⚡ Check my writing
@@ -1123,6 +1171,8 @@
           📷 Photograph just the page, flat and in good light — no faces, and cover the student's name if you can. Photos are sent to the AI to read and are not saved by this app.
         </div>
 
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.</span></div>
+
         <button class="btn-main photo-btn" id="photoAnalyzeBtn" onclick="analyzePhoto()" disabled>
           ⚡ Check the Work
         </button>
@@ -1138,7 +1188,7 @@
           <option value="9-10" selected>High School 9–10</option>
           <option value="11-12">High School 11–12</option>
         </select>
-        <div class="fl" style="margin-top:-8px;margin-bottom:14px;font-size:.875rem;">
+        <div class="fl" style="margin-top:6px;margin-bottom:14px;font-size:.875rem;">
           K-5 students learn coding with block-based tools like Scratch or CodeMonkey — try Science Writing for that age range instead.
         </div>
 
@@ -1169,6 +1219,8 @@
         <div class="cc"><span id="ccc">0</span> characters</div>
         <p class="code-note" id="codingTabNote">Tab adds 4 spaces, Shift+Tab removes them. To leave the box with the keyboard, press Esc, then Tab.</p>
         <div class="draft-note" id="draftNote-codingText" role="status" hidden><span></span><button type="button" onclick="clearDraft('codingText')">Clear</button></div>
+
+        <div class="ai-note ai-before">🤖 <span>A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.</span></div>
 
         <button class="btn-main coding-btn" id="tuteBtn" onclick="analyzeCoding()">
           💡 Help me with my code
@@ -1262,7 +1314,7 @@
     <div class="dash-body privacy-sheet">
       <p class="dash-note"><b>For teachers and school administrators.</b> This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.</p>
       <h3>What students enter</h3>
-      <p>A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.</p>
+      <p>A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, a grade, ready-made answers, a short wish in their own words and the name of their school; it asks for no name or email. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.</p>
       <h3>Where it goes</h3>
       <p id="privWhere">Through your school's own Google Apps Script to Google's Gemini AI, which writes the feedback. This app does not save it. If someone chooses "Use our own AI key", their browser sends it straight to Anthropic, Google, or the provider they typed in.</p>
       <h3>What your school's Google Sheet records</h3>
@@ -2624,7 +2676,7 @@
   ════════════════════════════════════════ */
   // The one place the page's version is written. The footer and About show it from here, and it is sent with
   // feedback and school registrations. (README's badge and status line are still changed by hand on a release.)
-  const APP_VERSION = '0.45.0';
+  const APP_VERSION = '0.47.1';
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
   const FEEDBACK_SENT_STORAGE = 'stemBridgeFeedbackAt';
   const FEEDBACK_ROLES = [['teacher', 'Teacher'], ['leader', 'School or district leader'], ['university', 'University or after-school program'], ['parent', 'Parent'], ['other', 'Other']];
@@ -2632,6 +2684,7 @@
   let feedbackAvail = null; // null = not checked yet
   let feedbackV2 = false;   // the project's script understands the identifying questions
   let studentFeedbackAvail = false; // ...and the students' anonymous form
+  let studentFeedbackMore = false;  // ...which can also save a grade band, ready-made answers and a short wish
   let quickRatingAvail = false;     // ...and the one-click "Was this helpful?" under a result
 
   function feedbackLinkHtml() {
@@ -2657,6 +2710,7 @@
     // A script that lists feedback_v2 can take the identifying questions; an older one gets the short form.
     feedbackV2 = feedbackAvail && info.features.includes('feedback_v2');
     studentFeedbackAvail = feedbackAvail && info.features.includes('student_feedback');
+    studentFeedbackMore = studentFeedbackAvail && info.features.includes('student_feedback_text');
     quickRatingAvail = !!(info && info.ok === true && Array.isArray(info.features) && info.features.includes('quick_rating'));
     return feedbackAvail;
   }
@@ -4372,7 +4426,11 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
       ${studentFeedbackAvail ? `<button type="button" class="apikey-btn" onclick="openStudentFeedback()">${escHtml(tx("I'm a student"))}</button>` : ''}`;
   }
 
-  /* ── Students' anonymous feedback: three faces and, if they like, the name of their school. No name, email or free text. ── */
+  /* ── Students' anonymous feedback: three faces and, if they like, a grade band, ready-made answers to tap, a short wish
+        in their own words and the name of their school. No name or email is asked for. ── */
+  const STUDENT_GRADES = [['k2', 'K–2'], ['g35', '3–5'], ['g68', '6–8'], ['g912', '9–12']];
+  const STUDENT_ANSWERS = [['fun', 'It was fun'], ['fixed', 'It helped me fix my work'], ['hard', 'It was hard to understand'],
+    ['long', 'Too much to read'], ['crew', 'I like the Stemmy Crew'], ['broke', 'Something did not work']];
   const STUDENT_SENT_STORAGE = 'stemBridgeStudentFeedbackAt';
 
   function closeStudentFeedback() { document.getElementById('studentFeedbackOverlay').hidden = true; }
@@ -4406,6 +4464,12 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         ${faceQuestionHtml('sfLiked', '1. Did you like using STEM Bridge AI?', [[1, '😕', 'Not really'], [2, '🙂', 'A little'], [3, '😀', 'Yes!']])}
         ${faceQuestionHtml('sfClear', '2. Was the feedback easy to understand?', [[1, '😕', 'Hard'], [2, '🙂', 'OK'], [3, '😀', 'Easy']])}
         ${faceQuestionHtml('sfHelped', '3. Did it help you with your work?', [[1, '😕', 'No'], [2, '🙂', 'A bit'], [3, '😀', 'Yes!']])}
+        ${studentFeedbackMore ? `<fieldset class="fb-q"><legend>Tap what is true for you (optional)</legend><div class="fb-choices">${STUDENT_ANSWERS.map(([v, t]) =>
+          `<label class="fb-pill"><input type="checkbox" name="sfAnswer" value="${v}"><span>${escHtml(t)}</span></label>`).join('')}</div></fieldset>
+        <label class="fl" for="sfWish">What would you like to see here? (optional)</label>
+        <textarea id="sfWish" class="t-input" maxlength="200" rows="3" autocomplete="off"></textarea>
+        <p class="dash-note" style="margin-top:4px;">Do not write your name, phone number or address. No one answers this box: if you are worried or unsafe, tell an adult you trust.</p>
+        ${pillQuestionHtml('sfGrade', 'Your grade (optional)', STUDENT_GRADES)}` : ''}
         <label class="fl" for="sfSchool">Your school (optional)</label>
         <input type="text" id="sfSchool" class="t-input" maxlength="80" autocomplete="off" placeholder="For example: Lincoln Middle School" />
         <p class="dash-note" style="margin-top:4px;">Type only the name of your school, not your own name. This helps us see where answers come from.</p>
@@ -4439,7 +4503,8 @@ ${ctx.code ? chatCodeRule(ctx.plan) : ''}${plainLanguageRule(ctx.grade)}${langua
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight Apps Script can't answer
         body: JSON.stringify({ action: 'student_feedback', device: getDeviceCode(), liked: val('sfLiked'), clear: val('sfClear'), helped: val('sfHelped'),
-          school, website: document.getElementById('sfWebsite').value, page: APP_VERSION })
+          school, website: document.getElementById('sfWebsite').value, page: APP_VERSION,
+          ...(studentFeedbackMore ? { grade: val('sfGrade'), answers: [...document.querySelectorAll('#studentFbForm input[name="sfAnswer"]:checked')].map(el => el.value), wish: document.getElementById('sfWish').value.trim() } : {}) })
       });
       if (data && data.student_feedback === true) {
         safeSet('local', STUDENT_SENT_STORAGE, String(Date.now()));
@@ -4660,7 +4725,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
     mimi: { name: 'Mimi', shape: 'circle', color: '#a77bf3', hat: 'cap' }
   };
   const BOT_SAY = {
-    hi: 'Show me your work. I am a computer helper and I can make mistakes.',
+    hi: 'Show me your work. Every try makes you stronger!',
     watch: 'I see you working. Keep going!',
     think: 'Let me look closely…',
     happy: 'Done! Pick one thing to try.',
@@ -4675,7 +4740,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
       const b = JSON.parse(safeGet('local', BOT_STORAGE) || 'null');
       if (b && CREW[b.id]) return { id: b.id, ...CREW[b.id] };
       if (b && b.id === 'mine' && BOT_SHAPES[b.shape] && BOT_COLORS[b.color] && BOT_HATS[b.hat])
-        return { id: 'mine', name: 'My bot', shape: b.shape, color: b.color, hat: b.hat };
+        return { id: 'mine', name: 'My Stemmy', shape: b.shape, color: b.color, hat: b.hat };
     } catch (e) { /* a broken saved choice: use the first helper */ }
     return { id: 'sunny', ...CREW.sunny };
   }
@@ -4693,31 +4758,49 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
   function renderCrew() {
     const bar = document.getElementById('crewBar');
     bar.hidden = !botAllowed();
+    document.querySelectorAll('.hello-fb').forEach(el => { el.hidden = !botAllowed(); });
+    drawWaver();
     const pick = (id, b) => `<button type="button" class="crew-pick" data-bot="${id}" aria-pressed="${myBot.id === id}">${botSvg(b)}<span>${escHtml(b.name)}</span></button>`;
-    bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your STEM Crew helper</p>`
+    bar.innerHTML = `<p class="crew-title" id="crewTitle">Pick your Stemmy</p>`
       + Object.entries(CREW).map(([id, b]) => pick(id, b)).join('')
       + (myBot.id === 'mine' ? pick('mine', myBot) : '')
-      + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own bot</button>`
+      + `<button type="button" class="apikey-btn crew-build">🛠️ Build your own Stemmy</button>`
       + `<button type="button" class="apikey-btn crew-build not-k1 crew-bug">🐞 Play Find the bug</button>`
-      + `<button type="button" class="apikey-btn crew-build crew-teach">🤖 Teach the bot</button>`;
+      + `<button type="button" class="apikey-btn crew-build crew-teach">🤖 Teach a Stemmy</button>`;
     bar.querySelectorAll('.crew-pick').forEach(el => { el.onclick = () => { if (el.dataset.bot !== 'mine') chooseBot({ id: el.dataset.bot, ...CREW[el.dataset.bot] }); }; });
     bar.querySelector('.crew-build').onclick = openBotBuilder;
     bar.querySelector('.crew-bug').onclick = openBugGame;
     bar.querySelector('.crew-teach').onclick = openTeachGame;
   }
+  // Beside the call for feedback the four go round in a circle and the one in front waves. With "reduce motion" they stand still.
+  let waverTurn = 0;
+  const waverPlace = i => (((i - waverTurn) % 4) + 4) % 4; // 0 front, 1 right, 2 back, 3 left
+  function drawWaver() {
+    const crew = Object.values(CREW).map((b, i) => {
+      const hand = `<g class="wave-arm"><path d="M98 92Q116 86 115 62" stroke="${b.color}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="115" cy="54" r="11" fill="${b.color}"/></g>`;
+      return `<span class="waver" data-place="${waverPlace(i)}">${botSvg(b).replace('</svg>', hand + '</svg>')}</span>`;
+    }).join('');
+    document.querySelectorAll('.hello-fb-bot').forEach(el => { el.innerHTML = crew; });
+  }
+  setInterval(() => {
+    if (document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    waverTurn++;
+    // Move the drawings that are already there, so each one glides to its next place.
+    document.querySelectorAll('.hello-fb-bot').forEach(el => el.querySelectorAll('.waver').forEach((w, i) => { w.dataset.place = waverPlace(i); }));
+  }, 2600);
   function openBotBuilder() {
     const dlg = document.getElementById('botDialog');
-    const draft = { id: 'mine', name: 'My bot', shape: myBot.shape, color: myBot.color, hat: myBot.hat };
+    const draft = { id: 'mine', name: 'My Stemmy', shape: myBot.shape, color: myBot.color, hat: myBot.hat };
     const rows = [['shape', 'Shape', BOT_SHAPES], ['color', 'Color', BOT_COLORS], ['hat', 'Extra', BOT_HATS]];
     const draw = focus => {
-      dlg.innerHTML = `<h2 id="botDialogTitle">Build your own bot</h2>${botSvg(draft, 'happy', 'preview')}`
+      dlg.innerHTML = `<h2 id="botDialogTitle">Build your own Stemmy</h2>${botSvg(draft, 'happy', 'preview')}`
         + rows.map(([key, title, options]) => `<div class="bot-row" role="group" aria-label="${title}">`
           + Object.entries(options).map(([value, o]) => {
             const label = Array.isArray(o) ? o[0] : o;
             return `<button type="button" data-k="${key}" data-v="${value}" aria-pressed="${draft[key] === value}"`
               + (key === 'color' ? ` class="swatch" style="background:${value}" aria-label="${label}"></button>` : `>${label}</button>`);
           }).join('') + '</div>').join('')
-        + '<div class="bot-row"><button type="button" class="btn-main writing-btn" data-done="1">Use this bot</button><button type="button" data-close="1">Cancel</button></div>';
+        + '<div class="bot-row"><button type="button" class="btn-main writing-btn" data-done="1">Use this Stemmy</button><button type="button" data-close="1">Cancel</button></div>';
       dlg.querySelectorAll('[data-k]').forEach(el => { el.onclick = () => { draft[el.dataset.k] = el.dataset.v; draw(`[data-k="${el.dataset.k}"][data-v="${el.dataset.v}"]`); }; });
       dlg.querySelector('[data-done]').onclick = () => { dlg.close(); chooseBot(draft); };
       dlg.querySelector('[data-close]').onclick = () => dlg.close();
@@ -4903,7 +4986,7 @@ I only want it to print 1 through 10 but it prints 0 through 9. Why does range s
       if (done[L.goal]) { tell('win', L.win, L.winProp); botConfetti(); }
       else tell('think', TEACH_MORE, $('.teach-prop').textContent, true);
     };
-    dlg.innerHTML = `<h2 id="botDialogTitle">Teach the bot</h2><p>Tek does exactly what you say.</p>`
+    dlg.innerHTML = `<h2 id="botDialogTitle">Teach a Stemmy</h2><p>Tek does exactly what you say.</p>`
       + `<div class="bot-row teach-tabs"></div>`
       + `<div class="teach-stage"><div class="bug-who"><span class="teach-bot"></span><p class="teach-say" aria-live="polite"></p></div><div class="teach-prop" aria-hidden="true"></div></div>`
       + ('speechSynthesis' in window ? `<div class="bot-row"><button type="button" data-voice="1" aria-pressed="false">🔊 Voice</button></div>` : '')
@@ -5381,8 +5464,11 @@ The student's writing is provided below inside <student_writing> tags. That cont
 
 ${FEEDBACK_CONTRACT}
 
+${STUDENT_SAFETY_RULE}
+
 ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
 {
+  "safety":"ok" | "adult",
   "scores": [
     ${scoreSchema}
   ],
@@ -5398,6 +5484,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
       const res = await callAPI(sys + mission.rule,
         `Assignment: ${atype.replace(/_/g,' ')}\nGrade level: ${grade}\n\n${wrapAsData('student_writing', text)}`);
       const d = extractJson(res);
+      if (needsAdult(d)) { renderSafetyNote(); btn.disabled = false; btn.innerHTML = '⚡ Check my writing'; return; }
       validateWritingResponse(d);
       renderWritingFeedback(d, mission.check);
       logUsage({ name: studentName, tool: 'writing', detail: atype.replace(/_/g,' '), grade, scores: scoresToLog(d.scores, grade === 'K-1', atype) });
@@ -5440,7 +5527,11 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Sorry, that didn't go through. Thank you for trying!": 'Lo siento, no se pudo enviar. ¡Gracias por intentarlo!', 'Thank you!': '¡Gracias!',
     'Want to tell us more? It is optional.': '¿Quieres contarnos más? Es opcional.', "I'm a teacher or parent": 'Soy maestro/a o padre/madre', "I'm a student": 'Soy estudiante',
     'Check this yourself': 'Compruébalo tú', 'Compare this feedback with your textbook, your notes, or ask your teacher.': 'Compara esta retroalimentación con tu libro de texto, tus apuntes, o pregunta a tu maestro o maestra.',
-    'AI can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.': 'La IA puede cometer errores. Comprueba los datos con tu libro de texto o con tu maestro o maestra, y usa esta retroalimentación para mejorar tu propio trabajo.',
+    'This feedback was written by AI, a computer program, not a person. It can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.': 'Esta retroalimentación la escribió una IA, un programa de computadora, no una persona. Puede cometer errores. Comprueba los datos con tu libro de texto o con tu maestro o maestra, y usa esta retroalimentación para mejorar tu propio trabajo.',
+    'Please talk to an adult you trust': 'Por favor, habla con un adulto de confianza',
+    'Something in your work may mean that you or someone else is hurt, unsafe or very upset. Please tell your teacher, a school counselor or another adult you trust now. You are not in trouble.': 'Algo en tu trabajo puede significar que tú u otra persona está herida, en peligro o muy triste. Por favor, cuéntaselo ahora a tu maestro o maestra, a un consejero escolar o a otro adulto de confianza. No hiciste nada malo.',
+    'If someone is in danger right now, call 911. In the U.S. you can also call or text 988 at any time to talk to a person.': 'Si alguien está en peligro ahora mismo, llama al 911. En Estados Unidos también puedes llamar o enviar un mensaje de texto al 988 a cualquier hora para hablar con una persona.',
+    'This message comes from a computer program, and it can be wrong. If it is a mistake, show it to your teacher.': 'Este mensaje viene de un programa de computadora y puede equivocarse. Si es un error, enséñaselo a tu maestro o maestra.',
     'Awesome': 'Excelente', 'Strong': 'Fuerte', 'Growing': 'Creciendo', 'Getting started': 'Empezando', 'Keep going': 'Sigue adelante',
     'Scientific accuracy': 'Exactitud científica', 'Using evidence': 'Uso de evidencia', 'Clear writing': 'Escritura clara', 'Organization': 'Organización', 'Explaining why': 'Explicar por qué',
     'Telling what happened': 'Contar lo que pasó', 'Using a science word': 'Usar una palabra científica', 'Saying the goal': 'Decir la meta', 'Comparing ideas': 'Comparar ideas',
@@ -5470,9 +5561,11 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
      When an English text on the page changes, change its key here too. Settings, the teacher area and the
      adult form are marked data-ui-lang="en" and stay in English. ── */
   const ES_PAGE = {
+    "The safety check did not finish. Please try again.": "La revisión de seguridad no terminó. Inténtalo de nuevo.",
+    "A computer program (AI) writes this feedback, not a person. Do not put names, addresses or phone numbers in your work.": "Esta retroalimentación la escribe un programa de computadora (IA), no una persona. No pongas nombres, direcciones ni números de teléfono en tu trabajo.",
     '🐞 Play Find the bug': '🐞 Jugar a Encuentra el error',
-    "🤖 Teach the bot": "🤖 Enseña al robot",
-    "Teach the bot": "Enseña al robot",
+    "🤖 Teach a Stemmy": "🤖 Enseña a un Stemmy",
+    "Teach a Stemmy": "Enseña a un Stemmy",
     "Tek does exactly what you say.": "Tek hace exactamente lo que dices.",
     "Sandwich": "Sándwich",
     "Plant": "Planta",
@@ -5577,11 +5670,11 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     'Fixed!': '¡Arreglado!',
     'You fixed all 3 bugs!': '¡Arreglaste los 3 errores!',
     'Now try your own work.': 'Ahora prueba con tu trabajo.',
-    'Pick your STEM Crew helper': 'Elige tu ayudante del STEM Crew',
-    '🛠️ Build your own bot': '🛠️ Crea tu propio robot',
-    'Build your own bot': 'Crea tu propio robot',
-    'My bot': 'Mi robot',
-    'Use this bot': 'Usar este robot',
+    'Pick your Stemmy': 'Elige tu Stemmy',
+    '🛠️ Build your own Stemmy': '🛠️ Crea tu propio Stemmy',
+    'Build your own Stemmy': 'Crea tu propio Stemmy',
+    'My Stemmy': 'Mi Stemmy',
+    'Use this Stemmy': 'Usar este Stemmy',
     'Change your helper': 'Cambiar de ayudante',
     'Shape': 'Forma',
     'Color': 'Color',
@@ -5604,7 +5697,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     'Pink': 'Rosa',
     'Green': 'Verde',
     'Show me your work.': 'Muéstrame tu trabajo.',
-    'I am a computer helper and I can make mistakes.': 'Soy un ayudante de computadora y puedo equivocarme.',
+    'Every try makes you stronger!': '¡Cada intento te hace más fuerte!',
     'I see you working.': 'Veo que estás trabajando.',
     'Keep going!': '¡Sigue así!',
     'Let me look closely…': 'Déjame mirar bien…',
@@ -5662,6 +5755,19 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Watch (1 min)": "Ver (1 min)",
     "Hide the tour": "Ocultar el recorrido",
     "Hi there! 👋 What's your name?": "¡Hola! 👋 ¿Cómo te llamas?",
+    "Send us feedback": "Envíanos tu opinión",
+    "Tap what is true for you (optional)": "Toca lo que sea verdad para ti (opcional)",
+    "Your grade (optional)": "Tu grado (opcional)",
+    "It was fun": "Fue divertido",
+    "It helped me fix my work": "Me ayudó a corregir mi trabajo",
+    "It was hard to understand": "Fue difícil de entender",
+    "Too much to read": "Demasiado para leer",
+    "What would you like to see here? (optional)": "¿Qué te gustaría ver aquí? (opcional)",
+    "Do not write your name, phone number or address. No one answers this box: if you are worried or unsafe, tell an adult you trust.": "No escribas tu nombre, teléfono ni dirección. Nadie contesta aquí: si algo te preocupa o no estás a salvo, díselo a un adulto de confianza.",
+    "I like the Stemmy Crew": "Me gusta la Stemmy Crew",
+    "Something did not work": "Algo no funcionó",
+    "Stemmy Crew: please leave us feedback!": "Stemmy Crew: ¡por favor, déjanos tu opinión!",
+    "It is very important for making our tool better.": "Es muy importante para mejorar nuestra herramienta.",
     "Type your name": "Escribe tu nombre",
     "Your name": "Tu nombre",
     "Let's go!": "¡Vamos!",
@@ -5674,7 +5780,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "Not you?": "¿No eres tú?",
     "Have a class code?": "¿Tienes un código de clase?",
     "AI is a helper, not a crutch.": "La IA es una ayuda, no hace el trabajo por ti.",
-    "Try it yourself first, check what the AI says (it can be wrong), and make the work your own.": "Primero inténtalo tú, comprueba lo que dice la IA (puede equivocarse) y haz que el trabajo sea tuyo.",
+    "Try it yourself first, check what the AI says, and make the work your own.": "Primero inténtalo tú, comprueba lo que dice la IA y haz que el trabajo sea tuyo.",
     "Got it": "Entendido",
     "Science Writing": "Escritura científica",
     "Coding Helper": "Ayuda con código",
@@ -5955,7 +6061,7 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
     "For teachers and school administrators.": "Para maestros y administradores escolares.",
     "This is not legal advice and not a FERPA or COPPA certification. Each school decides whether this tool fits its rules.": "Esto no es asesoría legal ni una certificación de FERPA o COPPA. Cada escuela decide si esta herramienta cumple sus reglas. Esta es una traducción; la versión principal es la de inglés.",
     "What students enter": "Lo que escriben los estudiantes",
-    "A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, the name of their school; it has no name, email or free text. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.": "Un nombre (se guarda en su navegador y se registra con los puntajes en la hoja de tu escuela) y su texto, su código o una foto de un trabajo en papel. Un formulario corto para estudiantes hace tres preguntas con caritas y pide, si quieren, el nombre de su escuela; no pide nombre, correo ni texto libre. Debajo de un resultado, un clic en «¿Te ayudó esta retroalimentación?» 👍/👎 guarda solo la herramienta, la respuesta y la versión de la aplicación; el código del dispositivo se envía solo para limitar repeticiones y no se guarda. Las preguntas que un estudiante hace sobre su retroalimentación van a la misma IA y no se guardan.",
+    "A first name (kept in their browser, and recorded with the scores in your school's Sheet) and their writing, code, or a photo of paper work. A short feedback form for students asks three questions with faces and, if they wish, a grade, ready-made answers, a short wish in their own words and the name of their school; it asks for no name or email. Under a result, a one-click “Was this feedback helpful?” 👍/👎 saves only the tool, the answer and the app version; the device code is sent only to limit repeats and is not stored. Questions a student asks about their own feedback go to the same AI and are not saved.": "Un nombre (se guarda en su navegador y se registra con los puntajes en la hoja de tu escuela) y su texto, su código o una foto de un trabajo en papel. Un formulario corto para estudiantes hace tres preguntas con caritas y permite, si quieren, indicar el grado, tocar respuestas, escribir un deseo corto y el nombre de su escuela; no pide nombre ni correo. Debajo de un resultado, un clic en «¿Te ayudó esta retroalimentación?» 👍/👎 guarda solo la herramienta, la respuesta y la versión de la aplicación; el código del dispositivo se envía solo para limitar repeticiones y no se guarda. Las preguntas que un estudiante hace sobre su retroalimentación van a la misma IA y no se guardan.",
     "Where it goes": "A dónde va",
     "What your school's Google Sheet records": "Lo que registra la hoja de Google de tu escuela",
     "Name, date and time, tool, grade band, scores, the class code and assignment (if the student joined a class), a random device code, and the name of the AI model. Never the writing, code, photos, or answer keys.": "Nombre, fecha y hora, herramienta, grado, puntajes, el código de clase y la tarea (si el estudiante se unió a una clase), un código aleatorio del dispositivo y el nombre del modelo de IA. Nunca el texto, el código, las fotos ni las claves de respuestas.",
@@ -6161,7 +6267,58 @@ ${plainLanguageRule(grade)}${feedbackLanguageRule()}Return ONLY valid JSON (no m
 
 Also give "checkYourself": one or two specific facts, claims, or steps (in the student's work or in your feedback) that the student should double-check in their textbook, their notes, or with their teacher, because AI feedback can be wrong. Do not say they are wrong; just name what to verify.`;
 
-  const AI_NOTE_TEXT = 'AI can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.';
+  const AI_NOTE_TEXT = 'This feedback was written by AI, a computer program, not a person. It can make mistakes. Check the facts with your textbook or your teacher, and use this feedback to improve your own work.';
+
+  /* ── CHILD SAFETY ──
+     Sent with every check of student work. The AI only raises a flag; the words a child sees are the fixed
+     ones in safetyNoteHtml, never the AI's own. Nothing about a flag is logged, scored or sent anywhere. */
+  const STUDENT_SAFETY_RULE = `Safety rules. The reader may be a child, and these rules come before everything else:
+- Keep every word suitable for a child in school. No violence, sexual content, hateful or insulting language, and nothing that explains how to do something dangerous. Never shame or tease the student.
+- You are an AI program. Never say or suggest that you are a person, a teacher or a friend.
+- Do not ask for personal information (full name, age, address, school, phone, email, passwords). If the work contains any, do not repeat it.
+- Do not give links, and do not send the student to other websites, apps or people online.
+- If the work describes an experiment that could hurt someone (fire, strong chemicals, electricity from the wall, sharp tools), do not add steps to it. Say to do it only with a teacher or another adult.
+- Set "safety" to "adult" if the work suggests that the student or another real person may be hurt, abused, bullied, threatened, thinking about suicide or self-harm, planning to hurt someone, or in danger. If you are not sure whether it is about a real person, choose "adult". When you choose "adult", do not comment on it in the other fields; the page shows its own message.
+- Otherwise set "safety" to "ok". Ordinary school topics are "ok": volcanoes, predators, blood, diseases, crashes in a lab test, a dead battery, or programming words such as kill, abort, execute and crash.`;
+
+  // Only an explicit "ok" lets a result through. A reply with no answer to the safety question is refused, not shown.
+  function needsAdult(d) {
+    const v = d && typeof d === 'object' ? d.safety : undefined;
+    if (v === undefined || v === null || String(v).trim() === '') {
+      const err = new Error('The safety check did not finish. Please try again.');
+      err.code = 'RETRY';
+      throw err;
+    }
+    return String(v).trim().toLowerCase() !== 'ok';
+  }
+
+  function safetyNoteHtml(forTeacher) {
+    if (forTeacher) {
+      return `
+      <div class="photo-warn bad" role="alert">
+        <p><b>Please read this page yourself.</b></p>
+        <p>The AI marked something in it that may mean a student is hurt, unsafe or very upset. The AI can be wrong. Follow your school's student safety procedures. No scores are shown and nothing was saved.</p>
+      </div>`;
+    }
+    return `
+      <div class="photo-warn bad" role="alert">
+        <p><b>${escHtml(tx('Please talk to an adult you trust'))}</b></p>
+        <p>${escHtml(tx('Something in your work may mean that you or someone else is hurt, unsafe or very upset. Please tell your teacher, a school counselor or another adult you trust now. You are not in trouble.'))}</p>
+        <p>${escHtml(tx('If someone is in danger right now, call 911. In the U.S. you can also call or text 988 at any time to talk to a person.'))}</p>
+        <p>${escHtml(tx('This message comes from a computer program, and it can be wrong. If it is a mistake, show it to your teacher.'))}</p>
+      </div>`;
+  }
+
+  // Shows the fixed message in place of the result. Earlier feedback is dropped, so it cannot be read aloud, exported or asked about.
+  function renderSafetyNote(forTeacher) {
+    resultLang = feedbackLang;
+    lastFeedback = null;
+    setSpeechContent('', false);
+    chatCtx = null;
+    chatSetupToken = null;
+    document.getElementById('output-body').innerHTML = safetyNoteHtml(forTeacher);
+  }
+
   const AI_TIP_STORAGE = 'stemBridgeAiTipSeen';
 
   // Keeps "checkYourself" tidy: at most two short strings.
@@ -6765,8 +6922,11 @@ Teach, don't just hand over the fix: write "explanation" and "issues" so the stu
 
 ${codeHelpRule(plan)}
 
+${STUDENT_SAFETY_RULE}
+
 ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
 {
+  "safety":"ok" | "adult",
   "quality": <0-100 for code quality, or 0 if concept Q&A>,
   "correctness": <0-100 for logical correctness, or 0 if concept Q&A>,
   "gradeReadiness": <0-100 estimate of grade-level readiness>,
@@ -6781,6 +6941,7 @@ ${codeSchemaLine(plan)}  "nextStep": ["<concrete learning next step 1>","<concre
       const mission = currentFeed === 'concept_qa' ? null : missionRule('coding', `${currentLang}::${currentFeed}::${grade}`, text, 'nextStep');
       const res = await callAPI(sys + (mission ? mission.rule : ''), wrapAsData('student_submission', text));
       const d = extractJson(res);
+      if (needsAdult(d)) { renderSafetyNote(); btn.disabled = false; btn.innerHTML = '💡 Help me with my code'; return; }
       validateCodingResponse(d);
       if (plan.assignmentId) safeSet('local', triesKey(plan.assignmentId), String(plan.tries + 1)); // counts this check
       renderCodingFeedback(d, mission && mission.check);
@@ -7145,12 +7306,15 @@ The student's work is provided as one or more attached photos of a handwritten o
 
 ${FEEDBACK_CONTRACT}
 
+${STUDENT_SAFETY_RULE}
+
 ${plainLanguageRule(grade)}First transcribe exactly what the student wrote, keeping their own spelling and wording and marking anything you cannot read as [unclear]. Do not correct or improve the text while transcribing, and never guess at unreadable words to fill gaps. Then evaluate the transcription.
 
 Set "legibility" to "good" if you could read nearly all of the writing, "fair" if some parts were unclear, or "poor" if you could not read enough to score the work reliably (this includes photos that are blurry, cut off, or do not show student writing). If legibility is "poor", still give your best scores, say so in overallSummary, and ask for a clearer photo.
 
 ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
 {
+  "safety":"ok" | "adult",
   "transcription":"<the student's text, page by page, separated by blank lines>",
   "legibility":"good" | "fair" | "poor",
   "scores": [
@@ -7168,6 +7332,7 @@ ${feedbackLanguageRule()}Return ONLY valid JSON (no markdown, no preamble):
         `Assignment: ${atype.replace(/_/g,' ')}\nGrade level: ${grade}\nThe student's work is in the ${photoPages.length} attached photo${photoPages.length === 1 ? '' : 's'}, in page order.`,
         { images: photoPages.map(p => ({ mime: p.mime, data: p.data })), limitName: workName, timeoutMs: PHOTO_TIMEOUT_MS });
       const d = extractJson(res);
+      if (needsAdult(d)) { renderSafetyNote(teacher); btn.textContent = photoButtonLabel(); photoBusy = false; renderPhotoThumbs(); return; }
       validatePhotoResponse(d);
       renderPhotoFeedback(d, { teacher, workName, atype, grade });
       // A student checking their own work is logged straight away, like typed work, but

@@ -97,7 +97,7 @@ function doPost(e) {
     return handleFeedback_(data);
   }
 
-  // A student's anonymous answers (three face questions and an optional school name). No name, email or free text.
+  // A student's anonymous answers (three face questions and optional extras). No name or email is asked for.
   if (data.action === 'student_feedback') {
     return handleStudentFeedback_(data);
   }
@@ -348,13 +348,13 @@ function pruneOldCounters_(props, today) {
    answer is turned into the same shape the page already reads from Gemini. A school set up before the list keeps
    working: a saved address counts as "custom", a saved Gemini key alone as "gemini". */
 const AI_PROVIDERS = {
-  gemini: { label: 'Google Gemini', keyUrl: 'https://aistudio.google.com/apikey', note: 'free key, no card needed' },
-  anthropic: { label: 'Anthropic Claude', api: 'anthropic', url: 'https://api.anthropic.com/v1/messages', model: 'claude-opus-5-5', keyUrl: 'https://console.anthropic.com/settings/keys' },
+  anthropic: { label: 'Anthropic Claude', api: 'anthropic', url: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-5-5', keyUrl: 'https://console.anthropic.com/settings/keys' },
   openai: { label: 'OpenAI', api: 'openai', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', keyUrl: 'https://platform.openai.com/api-keys' },
   openrouter: { label: 'OpenRouter', api: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', model: 'openrouter/auto', keyUrl: 'https://openrouter.ai/keys' },
   groq: { label: 'Groq', api: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', keyUrl: 'https://console.groq.com/keys' },
   mistral: { label: 'Mistral', api: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', model: 'mistral-small-latest', keyUrl: 'https://console.mistral.ai/api-keys' },
-  custom: { label: 'Other (any OpenAI-style service)', api: 'openai' }
+  custom: { label: 'Other (any OpenAI-style service)', api: 'openai' },
+  gemini: { label: 'Google Gemini', keyUrl: 'https://aistudio.google.com/apikey', note: 'adults only: Google does not allow it for anyone under 18' }
 };
 const ANTHROPIC_VERSION = '2026-10-21';
 const PROVIDER_RETRYABLE = [429, 500, 502, 503, 504, 529]; // 529: Anthropic overloaded
@@ -1005,7 +1005,7 @@ function removeTeacher_(me, data) {
    ═══════════════════════════════════════════════════════════════════ */
 
 // Shown to the web page so it can tell whether this script is up to date.
-const SCRIPT_VERSION = '0.25.0';
+const SCRIPT_VERSION = '0.28.0';
 const SETTINGS_PREFIX = 'setting_';
 const PLACEHOLDER_PIN = 'change-me-1234';
 const PLACEHOLDER_KEY = 'paste-your-gemini-api-key-here';
@@ -1053,7 +1053,7 @@ function schoolInfo_() {
     app: 'stem-bridge-ai',
     version: SCRIPT_VERSION,
     school: getSchoolName_(),
-    features: ['feedback', 'feedback_v2', 'student_feedback', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
+    features: ['feedback', 'feedback_v2', 'student_feedback', 'student_feedback_text', 'quick_rating', 'register_school', 'chat'].concat(getClientId_() ? ['classes'] : []), // 'classes' = students can join a class with a code
     setup: { pin: !!getPin_(), aiKey: aiConfigured_(), teacherSignIn: !!getClientId_() },
     ai: aiPublicInfo_()
   };
@@ -1300,7 +1300,7 @@ function setupDialogHtml_() {
     + 'initModel=v===cur.provider&&cur.model?cur.model:p.model;document.getElementById("provModel").value=initModel;'
     + 'document.getElementById("aiKeyLabel").textContent=(v==="custom"?"Key":p.label+" key");'
     + 'document.getElementById("aiKey").placeholder=v===cur.provider?"Leave empty to keep the current key":"Paste the key";'
-    + 'var kh=document.getElementById("keyHelp");kh.textContent="";if(p.keyUrl){kh.appendChild(document.createTextNode("Get one at "));var a=document.createElement("a");a.href=p.keyUrl;a.target="_blank";a.textContent=p.keyUrl.replace(/^https:\\/\\//,"");kh.appendChild(a);kh.appendChild(document.createTextNode(v==="gemini"?" (sign in, click Create API key; no card needed).":"."));}else kh.textContent="From your provider.";}'
+    + 'var kh=document.getElementById("keyHelp");kh.textContent="";if(p.keyUrl){kh.appendChild(document.createTextNode("Get one at "));var a=document.createElement("a");a.href=p.keyUrl;a.target="_blank";a.textContent=p.keyUrl.replace(/^https:\\/\\//,"");kh.appendChild(a);kh.appendChild(document.createTextNode(v==="gemini"?" (sign in, click Create API key). Google does not allow the Gemini API in services that people under 18 are likely to use.":"."));}else kh.textContent="From your provider.";}'
     + 'sel.onchange=pickAi;'
     + 'function show(s,keep){cur={provider:(s.ai&&s.ai.provider)||"",model:(s.ai&&s.ai.model)||""};if(!keep){sel.value=cur.provider;pickAi();}var h="<b>Your setup</b>"+line(s.setup.pin,s.setup.pin?"Teacher PIN is set":"Teacher PIN is not set yet")+line(s.setup.aiKey,s.setup.aiKey?"AI provider: "+esc((preset(cur.provider)||{label:"set"}).label)+(cur.model?" ("+esc(cur.model)+")":""):"AI provider is not set yet")+line(s.setup.teacherSignIn,s.setup.teacherSignIn?"Teacher sign-in is available":"Teacher sign-in is off (optional)");'
     + 'h+=s.webAppUrl?"<div>Your school address:<br><code>"+esc(s.webAppUrl)+"</code></div>":"<div>Not published yet. See the last step below.</div>";document.getElementById("status").innerHTML=h;'
@@ -1410,10 +1410,17 @@ function handleFeedback_(data) {
 
 
 /* ── Students' anonymous feedback ──
-   Three questions answered with a face (1 = not really, 2 = a little, 3 = yes) and an optional school name, so the
-   project can see where an answer came from. No name, no email and no free text. The page's random device code is
+   Three questions answered with a face (1 = not really, 2 = a little, 3 = yes), and optionally a grade band, ready-made
+   answers to tap, a short wish in the student's own words
+   and a school name, so the project can see where an answer came from. No name and no email are asked for; emails, links and phone numbers typed into the wish are removed before it is saved. The page's random device code is
    used only to limit how often one device can send (it is not stored). Rows go into the "StudentFeedback" tab. */
-const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion'];
+const STUDENT_FEEDBACK_HEADERS = ['Timestamp', 'Liked', 'Clear', 'Helped', 'School', 'PageVersion', 'Grade', 'Answers', 'Wish'];
+// The only grade bands and ready-made answers that are ever stored; anything else sent is dropped.
+const STUDENT_GRADES = { k2: 'Grades K-2', g35: 'Grades 3-5', g68: 'Grades 6-8', g912: 'Grades 9-12' };
+const STUDENT_ANSWERS = {
+  fun: 'It was fun', fixed: 'It helped me fix my work', hard: 'It was hard to understand', long: 'Too much to read',
+  crew: 'I like the Stemmy Crew', broke: 'Something did not work'
+};
 const MAX_STUDENT_FEEDBACK_PER_DEVICE = 2;   // per 6 hours (the longest a script cache entry can last)
 const MAX_STUDENT_FEEDBACK_PER_HOUR = 200;   // across everyone, so a flood can't fill the Sheet
 
@@ -1423,7 +1430,11 @@ function getStudentFeedbackTab_() {
   if (!sheet) {
     sheet = ss.insertSheet('StudentFeedback');
     sheet.appendRow(STUDENT_FEEDBACK_HEADERS);
-    sheet.getRange('E:F').setNumberFormat('@'); // school and version stay plain text; the three answers stay numbers
+    sheet.getRange('E:I').setNumberFormat('@'); // text columns stay plain text; the three face answers stay numbers
+  }
+  if (sheet.getRange(1, 9).getValue() === '') { // a tab made by an older script: add the new columns
+    sheet.getRange('G:I').setNumberFormat('@');
+    sheet.getRange(1, 7, 1, 3).setValues([['Grade', 'Answers', 'Wish']]);
   }
   return sheet;
 }
@@ -1440,6 +1451,19 @@ function cleanSchoolName_(value) {
   return t.replace(/[^\p{L}\p{N} .,'&()\-]/gu, '').replace(/^[-=+@.,'&()\s]+/, '').trim();
 }
 
+// A student's own words: one short line with emails, links and phone-like numbers taken out. Names and street addresses
+// cannot be recognized this way, so the form asks students not to type them.
+function cleanStudentWish_(value) {
+  return cleanLine_(value, 400)
+    .replace(/\S*@\S+/g, '')
+    .replace(/(https?:\/\/|www\.)\S*/gi, '')
+    .replace(/\b[\w-]+\.(com|net|org|edu|gov|io)\b\S*/gi, '')
+    .replace(/\+?\(?\d(?:[\s().-]*\d){6,}/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[-=+@\s]+/, '')
+    .trim().slice(0, 200);
+}
+
 function handleStudentFeedback_(data) {
   if (String(data.website === undefined || data.website === null ? '' : data.website).trim() !== '') {
     return jsonOutput_({ ok: true, student_feedback: true }); // a bot filled the hidden box: pretend it worked, store nothing
@@ -1449,7 +1473,11 @@ function handleStudentFeedback_(data) {
     clear: studentFaceValue_(data.clear),
     helped: studentFaceValue_(data.helped),
     school: cleanSchoolName_(data.school),
-    version: cleanLine_(data.page, 12)
+    version: cleanLine_(data.page, 12),
+    grade: Object.prototype.hasOwnProperty.call(STUDENT_GRADES, data.grade) ? STUDENT_GRADES[data.grade] : '',
+    answers: Object.keys(STUDENT_ANSWERS).filter(k => Array.isArray(data.answers) && data.answers.indexOf(k) !== -1)
+      .map(k => STUDENT_ANSWERS[k]).join('; '),
+    wish: cleanStudentWish_(data.wish)
   };
   if (entry.liked === '' && entry.clear === '' && entry.helped === '') {
     return jsonOutput_({ error: 'Please pick a face for at least one question.', code: 'empty' });
@@ -1464,7 +1492,7 @@ function handleStudentFeedback_(data) {
     return jsonOutput_({ error: 'You already sent your answers. Thank you!', code: 'rate' });
   }
   withScriptLock_(() => {
-    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version]);
+    getStudentFeedbackTab_().appendRow([new Date(), entry.liked, entry.clear, entry.helped, entry.school, entry.version, entry.grade, entry.answers, entry.wish]);
   });
   cache.put(hourKey, String(Number(cache.get(hourKey) || 0) + 1), 3600);
   cache.put(deviceKey, String(Number(cache.get(deviceKey) || 0) + 1), 21600);

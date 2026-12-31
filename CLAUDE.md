@@ -56,14 +56,14 @@ how student data is handled, `PRIVACY.md`.
   for a student's own feedback. The font file and its licence are in `fonts/`: never link Google Fonts or another font host.
   `updateHero()` shows the headline only with no saved name and outside student mode.
 
-- **STEM Crew** (`/* ── STEM CREW */` in the script): student-side helper drawn as inline SVG, four characters or a built one,
+- **Stemmy Crew** (`/* ── STEM CREW */` in the script; one helper is a Stemmy, not a "bot", in student-facing text): student-side helper drawn as inline SVG, four characters or a built one,
   choice in `stemBridgeBot` (`localStorage`, removed by "Not you?"). It is a program, not a friend: no feelings, no streaks,
   cheers only for checking a changed text. Hidden in teacher mode. Its texts need `ES_PAGE` keys.
 - **Fix one thing** (`missionRule`, `missionFor`): the next step of a typed result is the student's mission. A checked revision of
   the same work (same student and task, fingerprint at least `REVISION`, text not identical) adds the old mission to the prompt as data
   and asks for `missionDone`; anything but true/false shows a plain new mission. No confetti while it is still open. Page
   memory only. Not for samples, photos or "Explain an idea".
-- **Teach the bot** (`TEACH_LEVELS`, `openTeachGame`): the student orders steps and Tek follows them literally. No AI, no
+- **Teach a Stemmy** (`TEACH_LEVELS`, `openTeachGame`): the student orders steps and Tek follows them literally. No AI, no
   storage, no logging, no points; the voice starts off. Every level text needs `ES_PAGE` keys. Shown in the K–1 view too.
 - **Find the bug** (`BUG_ROUNDS`, `openBugGame`): hand-written puzzles opened from the crew bar. No AI, no storage, no logging,
   no points or streaks, and a round ends after three. Every puzzle text needs `ES_PAGE` keys.
@@ -95,8 +95,10 @@ how student data is handled, `PRIVACY.md`.
 
 ## Feedback form
 
-- Students have their own anonymous form (`student_feedback`): three face questions and an optional school name,
-  no name, email or free text (`cleanSchoolName_` drops emails, links, long numbers). It posts to
+- Students have their own anonymous form (`student_feedback`): three face questions, an optional grade band and
+  ready-made answers from a fixed list and one short optional wish in their own words, which the owner asked for (only when `?action=info` lists `student_feedback_text`;
+  `cleanStudentWish_` removes emails, links and phone numbers), and an optional school name; never ask for a name or email
+  (`cleanSchoolName_` drops emails, links, long numbers). It posts to
   `DEFAULT_LOG_ENDPOINT`, is shown only when `?action=info` lists `student_feedback`, and the device code is used
   only to rate-limit, never stored. Never send students to the adult form. A card at the bottom (`#feedbackNudge`)
   asks once after 2 minutes of the tab being visible and only after a real result; "Not now" or ignoring it waits 3 days; opening a form or
@@ -196,6 +198,9 @@ how student data is handled, `PRIVACY.md`.
   supply a finished answer, and to return `checkYourself` (one or two things
   to verify in a textbook, notes, or with the teacher). Every student result
   shows the "Check this yourself" box and the "AI can make mistakes" note.
+- Student-facing checks also carry `STUDENT_SAFETY_RULE` and return `safety` (`ok` or `adult`). On `adult`
+  (`needsAdult`) show only the fixed `safetyNoteHtml` text, never the AI's words, and log nothing. Keep both in any new
+  check of student work, and keep the `.ai-before` notice above each check button.
 - Student-facing prompts also carry `plainLanguageRule(grade)` (short sentences, a new term explained in
   about five words; full for grades 2-8, lighter for 9-12, none for K-1); keep it in every new prompt.
 - "Ask about your work" (`setupChat`/`sendChat`, on Science Writing, Coding Helper and Photo Check results, never on the sample): up to 5
